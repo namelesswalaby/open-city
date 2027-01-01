@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold | clock | rest]      each a made fault: must print FAIL
+##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture | sit | down | soles | prop | face | few | fists | lips]      each a made fault: must print FAIL. --break=each: all of them, one after another
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -10,6 +10,7 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const DIR := "res://mods/base/animations/"
 const TICK := 1.0 / 30.0
+const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few", "fists", "lips"]
 var wrong: Array[String] = []
 var count := 0
 
@@ -80,8 +81,8 @@ func palm(f: Figure) -> Vector3:
 
 
 ## The right hand as the chest has it: the body's own sway under the move goes by each machine's own count, as it always did.
-func from_chest(f: Figure) -> Vector3:
-	return (f.human.frames[2] as Transform3D).affine_inverse() * hand(f, "_r")
+func from_chest(f: Figure, side := "_r") -> Vector3:
+	return (f.human.frames[2] as Transform3D).affine_inverse() * hand(f, side)
 
 
 func run() -> void:
@@ -104,16 +105,44 @@ func run() -> void:
 	Moves.broke = arg("break")
 	var config: Dictionary = Mods.data("figures").get("base:person", {}).get("moves", {})
 	check(not config.is_empty(), "the person's file says nothing of moves")
+	if Moves.broke == "each":
+		await each(config)
+		return
+	await everything(config)
+	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
+	get_tree().quit(0 if wrong.is_empty() else 1)
+
+
+## Every made fault in turn, each in a run of its own over the same checks. FAIL says that every one was found; one that was not is a PASS by name.
+func each(config: Dictionary) -> void:
+	var missed := []
+	for fault: String in FAULTS:
+		wrong.clear()
+		Moves.kept.clear()
+		Moves.refused.clear()
+		Moves.told = NAN
+		Moves.broke = fault
+		await everything(config)
+		print("NPC_ANIM_CLIPS fault %s: %d wrong" % [fault, wrong.size()])
+		if wrong.is_empty():
+			missed.append(fault)
+	print("NPC_ANIM_CLIPS: %s" % ("FAIL, as it must: each of the %d made faults is found" % FAULTS.size() if missed.is_empty() else "PASS with a made fault in it: %s" % [missed]))
+	get_tree().quit(1 if missed.is_empty() else 0)
+
+
+func everything(config: Dictionary) -> void:
 	files()
 	refusals()
 	walking()
 	far_off()
 	poses(config)
 	bouts(config)
+	glances(config)
+	gestures(config)
 	sleeves(config)
 	resting(config)
-	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
-	get_tree().quit(0 if wrong.is_empty() else 1)
+	hands_and_knees(config)
+	await seats(config)
 
 
 func files() -> void:
@@ -246,6 +275,149 @@ func bouts(config: Dictionary) -> void:
 	f.get_parent().free()
 
 
+## Talking, somebody now and then shrugs or points the way, and a guest sees the same. With a greeting they wave, once. Waiting, each thing
+## has its turn, and nobody does one that takes a hand with a bag in it.
+func gestures(config: Dictionary) -> void:
+	var row: Dictionary = config.poses.talk
+	var f := person(21, Vector3(0, 0, -18))
+	var twin := person(21, Vector3(3, 0, -18))
+	var moves = f.human.moves
+	moves._full = [false, false]
+	twin.human.moves._full = [false, false]
+	var all := config.duplicate()            # (somebody who does every one of them)
+	all.few = {}
+	moves._config = all
+	twin.human.moves._config = all
+	f.pose = "talk"
+	twin.pose = "talk"
+	var turn := float(row.bouts[0]) + float(row.bouts[1])
+	var done := {}
+	var apart := 0.0
+	var part := 0
+	Moves.told = 2000.0
+	for k in 40:                        # the start of every turn at talking in five minutes, and two seconds of those with a gesture
+		Moves.told = (floorf((2000.0 + moves._own * 977.0) / turn) + k) * turn - moves._own * 977.0 + 0.01
+		var which: String = moves.gesture(row, Moves.told)
+		if which == "" or done.has(which):
+			continue
+		moves.drop()
+		twin.human.moves.drop()
+		for i in int(2.0 / TICK):
+			Moves.told += TICK
+			live(f, TICK)
+			if i * TICK > 0.4:           # (the guest sees them a little later)
+				live(twin, TICK)
+		done[which] = moves.name == which and moves.weight == 1.0
+		part += 1 if done[which] else 0
+		apart = maxf(apart, from_chest(f).distance_to(from_chest(twin)))
+	check(part == row.gestures.size(), "talking, they do %d of the %d gestures" % [part, row.gestures.size()])
+	check(apart < 0.02, "a guest sees a gesture elsewhere in it (a hand %.3f m off)" % apart)
+	f.pose = ""
+	twin.pose = ""
+	Moves.told = NAN                    # (nothing but the greeting)
+	for i in 60:
+		live(f, TICK)
+	var wave: String = config.said.greeting.move
+	var high := -9.0
+	var starts := 0
+	var was := false
+	moves.said("greeting")
+	for i in int((moves.find(wave).length + 4.0) / TICK):
+		live(f, TICK)
+		var on: bool = moves.name == wave and moves.weight > 0.5
+		starts += 1 if on and not was else 0
+		was = on
+		if on:
+			high = maxf(high, hand(f, "_r").y)
+	check(starts == 1 and not was, "with a greeting they wave %d times%s" % [starts, ", and never stop" if was else ""])
+	check(high > f.human.pos("chest").y + 0.2, "waving, the wrist comes no higher than %.2f m" % high)
+	moves.said("greeting")              # (a fight breaks out in the middle of a wave)
+	for i in 30:
+		live(f, TICK)
+	var waved: bool = moves.name == wave
+	f.pose = "guard"
+	for i in 30:
+		live(f, TICK)
+	check(waved and moves._asked == "" and moves.name != wave, "with their fists up they still wave")
+	f.pose = ""
+	moves._full = [false, true]
+	moves.said("greeting")
+	check(moves._asked == "", "somebody with a bag in that hand waves it")
+	var seen := {false: {}, true: {}}
+	for n in range(1, 30):
+		for full in [false, true]:
+			var m := Moves.new()
+			m.setup(config, "res://mods/base", n)
+			m._full = [false, full]
+			for k in 12:
+				seen[full][m.glance_move(500.0 + k * 20.0)] = true
+	check(seen[false].has_all(config.glance.moves.keys()), "waiting, they only ever do %s" % [seen[false].keys()])
+	check(seen[true].keys().all(func(w): return w == "" or not str(config.glance.moves[w]).contains("r")), "with a bag in the right hand they do %s" % [seen[true].keys()])
+	f.get_parent().free()
+	twin.get_parent().free()
+
+
+## Somebody who waits looks at their watch now and then: at the same time on a guest's machine, once, and then back to what they did.
+func glances(config: Dictionary) -> void:
+	var row: Dictionary = config.glance
+	var who := {true: -1, false: -1}
+	for n in range(1, 400):                 # one who folds their arms and has a watch, and one who has none
+		var m := Moves.new()
+		m.setup(config, "res://mods/base", n)
+		var has := fposmod(m._own * 7.3, 1.0) < float(row.share)
+		if who[has] < 0 and m._own < float(config.stand.share):
+			who[has] = n
+	var f := person(who[true], Vector3(0, 0, -15))
+	var twin := person(who[true], Vector3(3, 0, -15))
+	var other := person(who[false], Vector3(6, 0, -15))
+	var moves = f.human.moves
+	if moves._full[0] or moves._full[1]:
+		check(false, "the one picked to look at a watch carries something")
+	# Six seconds before the look.
+	Moves.told = 500.0
+	while moves.glance_move(Moves.told + 6.0) != "check_watch" or moves.glance_at(Moves.told + 6.0) < 0.0 or moves.glance_at(Moves.told + 5.8) >= 0.0:
+		Moves.told += 0.1
+		if Moves.told > 1500.0:
+			check(false, "nobody looks at a watch in a thousand seconds: is the move there?")
+			for one in [f, twin, other]:
+				one.get_parent().free()
+			Moves.told = NAN
+			return
+	live(twin, 1.3)                         # (the guest saw them first a while before)
+	var seen := 0
+	var starts := 0
+	var others := 0
+	var apart := 0.0
+	var high := -9.0
+	var leap := 0.0
+	var was := hand(f, "_l")
+	for i in int((6.0 + moves._ease() * 2.0 + float(moves.find("check_watch").length) + 2.0) / TICK):
+		Moves.told += TICK
+		for one in [f, twin, other]:
+			live(one, TICK)
+		if i == 120:
+			check(moves.name == "fold_arms" and moves.weight == 1.0, "before the look at the watch they do not fold their arms")
+		var on: bool = moves.name == "check_watch" and moves.weight > 0.5
+		starts += 1 if on and seen == 0 else 0
+		if on:
+			seen += 1
+			high = maxf(high, hand(f, "_l").y)
+			apart = maxf(apart, maxf(from_chest(f).distance_to(from_chest(twin)), from_chest(f, "_l").distance_to(from_chest(twin, "_l"))))      # (the left wrist is the one that moves)
+		others += 1 if row.moves.has(other.human.moves.name) else 0
+		leap = maxf(leap, hand(f, "_l").distance_to(was))
+		was = hand(f, "_l")
+	var long := seen * TICK
+	check(long > 3.0 and long < 5.0, "the look at the watch takes %.1f s" % long)
+	check(high > f.human.pos("chest").y, "looking at the watch, the wrist comes no higher than %.2f m" % high)
+	check(apart < 0.02, "a guest sees the look at the watch elsewhere in it (a hand %.3f m off)" % apart)
+	check(leap < 0.14, "looking at the watch, a hand jumps %.2f m in a frame" % leap)
+	check(others == 0, "somebody with no watch looks at it")
+	check(moves.name == "fold_arms" and moves.weight == 1.0, "after the look at the watch they do not fold their arms again")
+	for one in [f, twin, other]:
+		one.get_parent().free()
+	Moves.told = NAN
+
+
 ## Nobody folds arms as thick as the suit's sleeves: they go through each other.
 func sleeves(config: Dictionary) -> void:
 	for thick in [0.12, 0.187]:
@@ -292,6 +464,8 @@ func poses(config: Dictionary) -> void:
 	for pose in config.poses:
 		n += 1
 		var row: Dictionary = config.poses[pose]
+		if pose == "sit":                                      # (seats())
+			continue
 		var who := picks(config, row, true)
 		var f := person(who, Vector3(0, 0, n * 3.0))
 		var twin := person(who, Vector3(3, 0, n * 3.0))        # the same person on a guest's machine: it is told only the pose
@@ -300,7 +474,7 @@ func poses(config: Dictionary) -> void:
 		live(twin, 0.5)
 		twin.human.clock += 1.3                                # (which first saw them at another time)
 		Moves.told = 400.0 + n
-		while row.has("bouts") and not (moves.speaks(row.bouts, Moves.told) and moves.speaks(row.bouts, Moves.told + 1.1)):
+		while row.has("bouts") and not (moves.speaks(row.bouts, Moves.told) and moves.speaks(row.bouts, Moves.told + 1.1) and moves.gesture(row, Moves.told) == ""):
 			Moves.told += 0.1                                  # (their turn to speak)
 		var rest := hand(f, "_r")
 		var rest_l := hand(f, "_l")
@@ -405,6 +579,185 @@ func poses(config: Dictionary) -> void:
 	live(once, 2.5)
 	check(once.human.moves.weight == 0.0, "a move done once does not end")
 	once.get_parent().free()
+
+
+## Waiting, with a thing in the hand: the cup is there while they drink, upright but for the drink itself, and gone after; not everybody
+## has one. Down on a knee the hips come down, no shoe goes into the ground, and nobody kneels on a stair. A laugh is in the face too.
+func hands_and_knees(config: Dictionary) -> void:
+	var has := {}
+	for n in range(1, 400):
+		var m := Moves.new()
+		m.setup(config, "res://mods/base", n)
+		for what in config.few:
+			has[what] = int(has.get(what, 0)) + (1 if m.does(what) else 0)
+	for what in config.few:
+		check(absf(has[what] / 399.0 - float(config.few[what])) < 0.08, "%s: %d in 399 do it" % [what, has[what]])
+	var at := 0.0
+	for what: String in ["sip_coffee", "smoke", "read_map", "tie_shoe", "laugh"]:
+		at += 3.0
+		var f := person(21, Vector3(40, 0, at))
+		var moves = f.human.moves
+		moves._full = [false, false]
+		var mine := config.duplicate(true)
+		mine.few = {}
+		mine.stand.share = 0.0
+		mine.glance.share = 1.1
+		mine.glance.moves = {what: "r"}
+		moves._config = mine
+		var every: float = moves._glance_every()
+		Moves.told = ceilf(500.0 / every) * every - moves._own * 977.0 + every * ceilf(moves._own * 977.0 / every) - 1.5
+		moves.still = 9.0
+		var shown := 0
+		var worst := 0.0
+		var off_hand := 0.0
+		var low := 9.0
+		var sank := 0.0
+		var leap := 0.0
+		var felt := 0.0
+		var apart := 0.0
+		var were := [f.human.pos("hand_r"), f.human.pos("hips"), f.human.pos("shoe_l"), f.human.pos("shoe_r")]
+		var long: float = moves.find(what).length
+		for i in int((long + 3.5) / TICK):
+			Moves.told += TICK
+			live(f, TICK)
+			var thing = moves._props.get(what)
+			if is_instance_valid(thing) and thing.visible:
+				shown += 1
+				off_hand = maxf(off_hand, palm(f).distance_to(thing.position))
+				var row: Dictionary = config.props[what]
+				for span: Array in row.get("at_mouth", []):
+					if moves.time > span[0] + 0.05 and moves.time < span[1] - 0.05:
+						apart = maxf(apart, (thing.transform * Moves._v3(row.lip)).distance_to(f.human.frames[4].orthonormalized() * Moves.MOUTH))
+				if f.human.pos("hand_r").y < f.human.pos("chest").y - 0.1:
+					worst = maxf(worst, rad_to_deg(thing.basis.y.angle_to(Vector3.UP)))
+			low = minf(low, f.human.pos("hips").y)
+			var now := [f.human.pos("hand_r"), f.human.pos("hips"), f.human.pos("shoe_l"), f.human.pos("shoe_r")]
+			for k in 4:
+				leap = maxf(leap, now[k].distance_to(were[k]))
+			were = now
+			for side in ["_l", "_r"]:
+				var shoe: Transform3D = f.human.frames[f.human.Geometry.AT["shoe" + side]]
+				for end in [Moves.TOE, Moves.HEEL]:
+					sank = minf(sank, (shoe * end).y)
+			felt = maxf(felt, 1.0 if moves._face_of != null else 0.0)
+		var thing_after = moves._props.get(what)
+		check(moves.weight == 0.0 and (not is_instance_valid(thing_after) or not thing_after.visible), "%s: it does not end" % what)
+		check(leap < 0.16, "%s: a hand, a shoe or the hips jump %.2f m in a frame" % [what, leap])
+		check(sank > -0.02, "%s: a shoe is %.3f m in the ground" % [what, -sank])
+		if config.props.has(what):
+			check(shown * TICK > long * 0.4, "%s: what it is done with is in sight for %.1f s" % [what, shown * TICK])
+			check(off_hand < (0.3 if config.props[what].get("both", false) else 0.08), "%s: it is %.2f m from the palm" % [what, off_hand])
+			check(apart < 0.01, "%s: at the mouth it stops %.2f m short of the lips" % [what, apart])
+		if what == "sip_coffee":
+			check(worst < 40.0, "the coffee is spilled: the cup is tipped %.0f degrees, and not at the mouth" % worst)
+		if what == "tie_shoe":
+			check(low < 0.62, "tying a shoe, the hips come no lower than %.2f m" % low)
+			moves.level = false
+			check(moves.glance_move(Moves.told) == "", "they kneel on a stair")
+		if what == "laugh":
+			check(felt > 0.0, "laughing, the face does not change")
+		f.get_parent().free()
+	Moves.told = NAN
+
+
+## On a seat: they let themselves down onto it with their feet where they stay, sit one of the ways that suit it, the same on a guest's
+## machine, shoes on the ground whatever the seat's height, and are out of it at once when they get up. A player on a seat does none of it.
+func seats(config: Dictionary) -> void:
+	var row: Dictionary = config.poses.sit
+	var often := {}
+	var wrong_way := 0
+	for n in range(1, 200):
+		var m := Moves.new()
+		m.setup(config, "res://mods/base", n)
+		for k in 5:
+			var t := 300.0 + k * 70.0
+			var way: String = m.way_to_sit(t, {"back": true, "room": true})
+			often[way] = int(often.get(way, 0)) + 1
+			wrong_way += 1 if (row.back as Array).has(m.way_to_sit(t, {"back": false, "room": true})) else 0
+			wrong_way += 1 if (row.room as Array).has(m.way_to_sit(t, {"back": true, "room": false})) else 0
+			wrong_way += 1 if not (row.aboard as Array).has(m.way_to_sit(t, {"back": true, "room": false}, true)) else 0
+	check(often.has_all(row.ways.keys()), "sitting, they only ever do %s" % [often.keys()])
+	check(int(often.get("sit_upright", 999)) < 100, "%d of 995 sit bolt upright" % int(often.get("sit_upright", 999)))
+	check(wrong_way == 0, "%d ways to sit do not suit the seat" % wrong_way)
+	var base := Vector3(80, 0, 0)
+	_solid(self, Vector3(40, 1, 40), base + Vector3(0, -0.5, 0))
+	var at := 0.0
+	for high: float in [0.45, 0.52]:
+		for way: String in row.ways:
+			at += 2.5
+			var pair := []
+			for side in 2:
+				var place := base + Vector3(-3.0 + side * 6.0, 0, at - 12.0)
+				_solid(self, Vector3(1.3, 0.06, 0.42), place + Vector3(0, high - 0.03, 0))
+				_solid(self, Vector3(1.3, 0.3, 0.05), place + Vector3(0, high + 0.3, -0.25))
+				var f := person(21, place)
+				f.human.moves._full = [false, false]
+				var mine := config.duplicate(true)
+				mine.poses.sit.ways = {way: 1.0}
+				f.human.moves._config = mine
+				pair.append(f)
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			Moves.told = 700.0
+			var f: Figure = pair[0]
+			var rig = f.human
+			for each in pair:
+				live(each, 1.5)
+				each.pose = "sit"
+				each.get_parent().position.y = high - rig.seat_drop
+			live(f, TICK)
+			var leap := 0.0
+			var slid := 0.0
+			var hip: Vector3 = rig.pos("hips")
+			var feet := [rig.pos("shoe_l"), rig.pos("shoe_r")]
+			var took := 0.0
+			for i in 90:
+				Moves.told += TICK
+				live(f, TICK)
+				if i > 20:                        # (the guest sees it a little later)
+					live(pair[1], TICK)
+				if rig.sitting < 1.0:
+					took += TICK
+					leap = maxf(leap, rig.pos("hips").distance_to(hip))
+					for k in 2:
+						slid = maxf(slid, rig.pos(["shoe_l", "shoe_r"][k]).distance_to(feet[k]))
+				hip = rig.pos("hips")
+			check(took > 1.0, "%s: they are down on the seat in %.1f s" % [way, took])
+			check(leap < 0.09, "%s: sitting down, the hips jump %.2f m in a frame" % [way, leap])
+			check(slid < 0.14, "%s: sitting down, a shoe slides %.2f m" % [way, slid])
+			for i in 60:
+				Moves.told += TICK
+				live(f, TICK)
+				live(pair[1], TICK)
+			check(rig.moves.name == way and rig.moves.weight == 1.0, "%s: seated, they are in \"%s\"" % [way, rig.moves.name])
+			check(hand(f, "_l").distance_to(hand(pair[1], "_l")) + hand(f, "_r").distance_to(hand(pair[1], "_r")) < 0.02, "%s: a guest sees the hands elsewhere" % way)
+			var soles := []
+			for side in ["_l", "_r"]:
+				soles.append(rig.to_global(rig.pos("shoe" + side)).y - 0.08)
+			check(minf(soles[0], soles[1]) > -0.02 and minf(soles[0], soles[1]) < 0.02, "%s on a seat %.2f m high: the lower shoe is %.3f m off the ground" % [way, high, minf(soles[0], soles[1])])
+			check(rig.to_global(rig.pos("hips")).y > high + 0.03, "%s: the hips are in the seat" % way)
+			f.pose = ""
+			f.get_parent().position.y = 0.0
+			live(f, 0.6)
+			check(rig.moves.weight == 0.0 and not rig.moves._seated and absf(rig.pos("shoe_l").y - 0.08) < 0.01, "%s: up again, and they are still in it" % way)
+			if way == "sit_back" and high == 0.45:
+				f.get_parent().remove_from_group("npcs")
+				f.pose = "sit"
+				live(f, 1.0)
+				check(rig.sitting == 1.0 and rig.moves.weight == 0.0, "a player sits down and is given a way to sit")
+			for each in pair:
+				each.get_parent().free()
+	Moves.told = NAN
+
+
+func _solid(on: Node, size: Vector3, at: Vector3) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	body.add_child(shape)
+	on.add_child(body)
+	body.position = at
 
 
 ## What a person costs to draw a frame, with the recorded moves and without: forty people each way, turn about.

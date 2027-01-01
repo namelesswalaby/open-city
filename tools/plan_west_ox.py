@@ -36,7 +36,7 @@ COLORS = {
 
 def ground_plan():
     # Reserve both sidewalks and the full future four-lane bridge approach.
-    roads = {"row_5_1": (12, [(ground.WIDE, ground.MAIN), (ground.RIVER_ROAD, ground.MAIN)])}
+    roads = {"west_ox_bridge": (12, [(ground.WIDE, ground.MAIN), (ground.RIVER_ROAD, ground.MAIN)])}
     for a, b in ground.STREETS:
         run = [(100*i-50, 100*j-50) for i, j in (a, b)]
         axis = 0 if a[0] == b[0] else 1
@@ -300,7 +300,7 @@ def military():
 
     # One roadside inspection bay. Keep the through lanes clear. Cars come off the bridge heading west, under the
     # canopy's four 3.5 m lanes, to an arm in each. The blocks past the arms make the slalom.
-    yield lot("Checkpoint", "row_5_1",
+    yield lot("Checkpoint", "west_ox_bridge",
               item("Checkpoint booth", "west_ox_checkpoint_booth", -8500, 7925, "S"),
               *[item("Sandbags", "west_ox_checkpoint_sandbags", x, 7927, "S") for x in (-8505, -8495)],
               item("Inspection canopy", "west_ox_checkpoint_canopy", -8500, 7900, "E"),

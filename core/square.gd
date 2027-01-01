@@ -124,6 +124,7 @@ void fragment() {
 """
 var broken_things: Dictionary = {} # "cx,cz,n" -> true: street things broken this game (the host's word, shared; see break_thing)
 var _ground_shader: Shader
+const WORN_IMAGE := "res://mods/base/textures/ground_worn.png"   # the wear of the streets (art/ground_worn.py)
 var _ground_indices := PackedInt32Array()
 var hole_off := OS.get_cmdline_user_args().has("--lines-break=hole")   # made fault: the metro's holes (M5) not cut, the ground left whole (tools/lines.gd's "mouth" and "the way down" must FAIL)
 var _ranks: Dictionary = {}      # a stretch of road (see _road_key) -> {"rank", "speed"}, for the map's main roads
@@ -1734,6 +1735,8 @@ func _ground_material_of(look: Dictionary) -> ShaderMaterial:
 	if _ground_shader == null:
 		_ground_shader = Shader.new()
 		_ground_shader.code = Look.with_snap(GROUND_SHADER)
+		# The wear's picture belongs to the shader, not to each square's material: a kept square's file (core/baked.gd) holds plain values only.
+		_ground_shader.set_default_texture_parameter("worn_image", load(WORN_IMAGE))
 	var m := ShaderMaterial.new()
 	m.shader = _ground_shader
 	for p: String in look:
@@ -1758,6 +1761,9 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	m["ring"] = (1.0 if block.get("pavement_ring", true) else 0.0)
 	m["half_size"] = (cell_size * 0.5)
 	m["road_half"] = (ROAD_HALF)
+	# The streets and sidewalks are worn by where they are on the map, so the wear runs on from square to square.
+	# A map that says "worn_streets": false has them clean.
+	m["worn"] = Vector4(k.x * cell_size, k.y * cell_size, 1.0 if map.get("worn_streets", true) else 0.0, 0.0)
 	m["lot_half"] = (float(block.get("paint_reach", LOT)))      # ("paint_reach": 50 paints a block to its very edge)
 	m["pad_y"] = (float(cell_at(k)["pad"]))
 	m["water_y"] = (water_of(k))
@@ -1844,6 +1850,8 @@ uniform float water_y = 0.0;
 uniform int rect_count = 0;
 uniform vec4 rects[40];
 uniform vec4 rect_cols[40] : source_color;
+uniform sampler2D worn_image : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec4 worn = vec4(0.0);  // the streets' wear: the square's middle on the map (x, z), 1 worn or 0 clean
 uniform vec4 rect_lines[40];   // a slab's stripes: (period, line width, 1 along x / 0 along z, -); period 0 is a plain slab
 varying vec3 lp;
 
@@ -1885,7 +1893,8 @@ void fragment() {
 		}
 	}
 	// Beach: land near the waterline turns to sand, and darkens with depth below it.
-	col = mix(col, sand, clamp((water_y + 1.2 - world_y) / 1.0, 0.0, 1.0));
+	float beach = clamp((water_y + 1.2 - world_y) / 1.0, 0.0, 1.0);
+	col = mix(col, sand, beach);
 
 	float west = p.x + half_size;
 	float east = half_size - p.x;
@@ -1937,6 +1946,46 @@ void fragment() {
 			if (lined > 0.5 && stop > 4.3 && stop < 4.75 && across > 0.35 && (lined > 1.5 || fract(across / 1.3 + 0.2) < 0.55)) {
 				col = vec3(0.80);
 			}
+		}
+	}
+	if (worn.z > 0.5) {
+		// Wear (art/ground_worn.py): r asphalt, g concrete, b cracks and tar. The picture is 8 m across; a second,
+		// slow look at it makes the patches and keeps the repeat from showing. Grass, sand and coloured slabs stay as they are.
+		vec2 q = worn.xy + p;
+		vec3 wear = texture(worn_image, q / 8.0).rgb;
+		float slow = texture(worn_image, q.yx / 61.0 + 0.37).r + texture(worn_image, q / 37.0).g - 1.0;
+		float blur = smoothstep(0.3, 1.2, max(fwidth(q.x), fwidth(q.y)));          // one slab is under a pixel far off: no shimmer
+		bool street = corner ? junction > 0.5 : (on_x || on_z);
+		vec3 seen = OUTPUT_IS_SRGB ? col : pow(col, vec3(1.0 / 2.2));             // as the map's files write a color: what a thing is must not hang on the renderer
+		float bright = max(max(seen.r, seen.g), seen.b);
+		float grey = bright - min(min(seen.r, seen.g), seen.b);
+		if (street || (m < lot_half && beach < 0.5 && bright < 0.4 && grey < 0.04)) {            // a street, or a lot laid in asphalt
+			col *= (1.0 + (wear.r - 0.5) * 2.4) * (1.0 + slow * 1.5) * (1.0 + (wear.b - 0.5) * 2.0);
+			if (street) {
+				// A hole dug and filled again, darker with a tarred edge, in about half the 12 m pieces of street.
+				vec2 piece = floor(q / 12.0);
+				vec4 luck = fract(sin(vec4(dot(piece, vec2(12.9898, 78.233)), dot(piece, vec2(39.346, 11.135)), dot(piece, vec2(73.156, 52.235)), dot(piece, vec2(26.651, 91.17)))) * 43758.5453);
+				vec2 half_hole = vec2(0.5 + 1.3 * luck.y, 0.4 + 1.3 * luck.z);
+				vec2 in_hole = half_hole - abs(q - piece * 12.0 - mix(half_hole, 12.0 - half_hole, luck.zw));
+				float hole = min(in_hole.x, in_hole.y);
+				float soft = 0.02 + max(fwidth(q.x), fwidth(q.y)) * 0.7;
+				float dug = smoothstep(-soft, soft, hole) * step(luck.x, 0.5);
+				col *= 1.0 - dug * (0.17 + 0.18 * (1.0 - smoothstep(0.03, 0.03 + soft * 2.0, hole)));
+				float off = half_size - m;             // metres from the road's middle: two paler wheel tracks a lane, oil between them, dirt at the curb
+				float tracks = corner ? smoothstep(4.0, 7.0, half_size - min(abs(p.x), abs(p.y))) : 1.0;   // they fade out across a junction
+				col *= 1.0 + tracks * (0.10 * (exp(-pow((off - 2.3) / 0.45, 2.0)) + exp(-pow((off - 4.1) / 0.45, 2.0))) - 0.12 * exp(-pow((off - 3.2) / 0.40, 2.0)));
+				col *= mix(0.62, 1.0, smoothstep(0.0, 0.7, road_half - off));
+			}
+			if (street && bright > 0.58) {
+				col = mix(asphalt, col, smoothstep(0.36, 0.47, wear.r + slow * 0.6));  // the paint is worn through in places
+			}
+		} else if (ring > 0.5 && beach < 0.5 && m >= lot_half && m < half_size - road_half) {
+			float one = mix(fract(sin(dot(mod(floor(q / 2.0), 512.0), vec2(12.9898, 78.233))) * 43758.5453), 0.5, blur);   // every slab was poured on its own day
+			col *= (0.80 + 0.14 * one) * vec3(1.0, 0.985, 0.95);
+			col *= (1.0 + (wear.g - 0.5) * 2.6) * (1.0 + slow * 2.0) * (1.0 + (wear.b - 0.5) * (one > 0.6 ? 1.3 : 0.0));
+			col *= mix(0.72, 1.0, smoothstep(0.0, 0.9, m - lot_half));                  // dirt along the foot of the walls
+		} else if (m < lot_half && beach < 0.5 && bright < 0.65 && grey < 0.055) {                      // a lot laid in concrete: the same, with no slabs
+			col *= (1.0 + (wear.g - 0.5) * 2.2) * (1.0 + slow * 1.6) * (1.0 + (wear.b - 0.5) * 1.2);
 		}
 	}
 	col *= mix(1.0, 0.5, clamp((water_y - world_y) / 4.0, 0.0, 1.0));

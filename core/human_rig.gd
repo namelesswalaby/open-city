@@ -26,6 +26,8 @@ var train: Node3D
 var last_phase := -1
 var seat_drop := 0.82
 var seat_time := 0.35
+var stood := 0.0                  # seconds on their feet, as drawn: somebody first seen on a seat does not sit down on it
+var going_down := {}              # the move they are sitting down in
 var seat_anchor := Vector3.ZERO
 var seat_yaw := 0.0
 var floor_body: CollisionObject3D
@@ -52,6 +54,7 @@ const STUMP_ON := {"head": "chest", "upper_arm_l": "collar_l", "upper_arm_r": "c
 	"thigh_l": "hips", "thigh_r": "hips", "shin_l": "thigh_l", "shin_r": "thigh_r"}
 const NOTHING := Basis(Vector3(0.0001, 0, 0), Vector3(0, 0.0001, 0), Vector3(0, 0, 0.0001))    # (a bone drawn at this size is not seen)
 var gone := {}                    # bones cut off -> true: drawn as nothing from then on
+var soft := false                 # a skin whose points follow more than one bone (core/painted_rig.gd)
 var stumps := {}                  # part -> the node on the stump it left (the raw end)
 var blood := "#8a0a0a"
 static var blocks_again := false  # made fault (tools/limb_match.gd, --limbmatch-break=blocks): what was drawn before 2026-12-23
@@ -127,6 +130,8 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	clock = (f.pick % 101) * 0.237
 	build_skin(Geometry.material(f.roles, wardrobe, fixed))
 	for node in f._model.find_children("*", "MeshInstance3D", true, false):
+		if is_instance_valid(f.held) and (node == f.held or f.held.is_ancestor_of(node)):
+			continue                       # (this body came after the gun in its hand, which stays in sight)
 		original[node] = node.layers
 		_set_layers(node, 0)
 	fit_limp(f)
@@ -221,7 +226,11 @@ func show_original(show_body: bool) -> void:
 
 func apply_pose(values: Array) -> void:
 	for i in values.size():
-		set_bone_pose(i, values[i] if not gone.has(i) else Transform3D(NOTHING, values[i].origin))
+		set_bone_pose(i, values[i] if not gone.has(i) else gone_pose(i, values))
+
+## Where a bone that is cut off is put: drawn as nothing at its joint. (A smooth skin does otherwise: core/painted_rig.gd.)
+func gone_pose(i: int, values: Array) -> Transform3D:
+	return Transform3D(NOTHING, values[i].origin)
 
 # The existing nine local bodies still solve contacts. Fit their joints to
 # this skin, with hands and shoes included in the lower limb collision boxes.
@@ -285,7 +294,7 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 			var xf := get_bone_pose(i)
 			if bones.has(i):
 				box = box.merge(xf * (design.bounds[Geometry.BONES[i]] as AABB))
-			else:
+			elif not soft:
 				xf = Transform3D(NOTHING, at)
 			out.set_bone_pose(i, xf)
 		out.set_meta("box", box)
@@ -485,7 +494,7 @@ func draw(f, delta: float) -> void:
 		f.animate(delta)
 		if not pieces:
 			if distant:
-				surface.mesh = design.near
+				surface.mesh = near_mesh()
 				distant = false
 			if sitting > 0.0:
 				surface.set_instance_shader_parameter("seat_plane", -5.0)
@@ -529,7 +538,7 @@ func draw(f, delta: float) -> void:
 			f.motion.draw(f, delta, false)
 	if simple != distant:
 		distant = simple
-		surface.mesh = design.far if simple else design.near
+		surface.mesh = design.far if simple else near_mesh()
 		last_phase = -1
 	if simple:
 		moves.drop()
@@ -554,8 +563,9 @@ func draw(f, delta: float) -> void:
 		copy_action(f)
 	else:
 		if seated or sitting > 0.0:
-			seat_motion(seated, delta, f.carrier())
+			seat_motion(seated, delta, f.carrier(), f.get_parent() != null and f.get_parent().is_in_group("npcs"))
 		else:
+			stood += delta
 			walk(distance / (2.0 * step_length), moving, gap < 900.0)
 		var answering: bool = f.motion != null and Time.get_ticks_msec() - f.motion.reply_at < 3600
 		if f.motion != null and f.motion.applied:
@@ -567,14 +577,34 @@ func draw(f, delta: float) -> void:
 			elif (f.pose == "talk" and moves.weight < 1.0) or answering:
 				copy_arms(f)
 		if sitting > 0.0 or seated:
-			moves.drop()
+			var wanted_hands: bool = answering or (f.motion != null and f.motion.checking > 0.001)
+			moves.sit(self, f, delta, seated and sitting >= 1.0, wanted_hands, is_instance_valid(train) and seated, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.parts.has("head") else Basis.IDENTITY)
 		else:
+			if moves._seated:
+				moves.drop()
+			moves.level = absf(pos("shoe_l").y - pos("shoe_r").y) < 0.03
 			moves.follow(f, delta, (answering and f.pose != "phone") or (f.motion != null and f.motion.checking > 0.001))
 			moves.lay(self, moving, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.pose != "phone" and f.parts.has("head") else Basis.IDENTITY,
 				Moves.city_clock(f) if moves.weight > 0.0 else NAN)
 	if not rise_from.is_empty():
 		rising(delta)
 	apply_pose(frames)
+
+## The skin drawn near by. (A painted person's hands close on what they hold: core/painted_rig.gd.)
+func near_mesh() -> Mesh:
+	return design.near
+
+## Close the hands: the name of a hold for the left and for the right, "" for a hand hanging open. Only a painted person has any.
+func closed(_left: String, _right: String) -> void:
+	pass
+
+## What the figure holds has changed (core/figure.gd, hold()).
+func holding(_f) -> void:
+	pass
+
+## The face: smile, mouth open, brows up, eyes narrowed. Only a painted person's moves (core/painted_rig.gd).
+func feel(_how: Vector4) -> void:
+	pass
 
 func pos(key: String) -> Vector3:
 	return frames[Geometry.AT[key]].origin
@@ -709,7 +739,7 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 	if by > 0.0:
 		moves.swing(self, phase, by)
 
-func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
+func seat_motion(on: bool, delta: float, carrier: Node3D, unhurried := false) -> void:
 	# The game moves the standing origin to the seat top minus drop. During
 	# entry it is still moving. On exit it snaps to the nearest free spot.
 	# Blend the visible pelvis out from the old seat in the new local space.
@@ -720,8 +750,14 @@ func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
 		if train:
 			seat_anchor = train.to_local(seat_anchor)
 			seat_yaw -= train.global_rotation.y
-	sitting = move_toward(sitting, 1.0 if on else 0.0, delta / seat_time)
-	var u := smoothstep(0, 1, sitting)
+	# Somebody of the city's who was on their feet sits down as people do, feet first (core/moves.gd, get_down()).
+	if sitting == 0.0:
+		going_down = moves.gets_down() if on and unhurried and carrier == null and stood > 1.0 else {}
+	if not on or sitting >= 1.0:
+		going_down = {}
+	stood = 0.0
+	sitting = move_toward(sitting, 1.0 if on else 0.0, delta / (seat_time if going_down.is_empty() else maxf(0.1, float(going_down.to) - float(going_down.from))))
+	var u := smoothstep(0, 1, sitting) if going_down.is_empty() else 1.0
 	var effort := sin(u * PI)
 	# Let the actor resume control immediately. Visually turn towards the
 	# new heading only once the legs have cleared the front edge.
@@ -766,6 +802,8 @@ func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
 		var knee := pos("shin" + SIDES[i]) + Vector3(0.02 * s, 0.107, -0.035)
 		var hand := rest.lerp(lap.lerp(knee, effort), smoothstep(0.02, 0.76, u))
 		arm(i, hand, turn(-s * 0.41 * u, -0.16 - u, -s * (0.13 + 0.35 * u)), chest * Vector3(s * 0.8, -0.61, -1.21))
+	if not going_down.is_empty():
+		moves.get_down(self, going_down, sitting)
 
 func part_transform(f, key: String) -> Transform3D:
 	return global_transform.affine_inverse() * f.parts[key].global_transform

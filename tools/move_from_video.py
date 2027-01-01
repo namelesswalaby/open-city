@@ -2,7 +2,7 @@
 """Turn a video of one person into a move for the game's people (core/moves.gd; the steps: docs/moves_from_video.md).
 
     python tools/move_from_video.py clip.mp4 --model pose_landmarker_heavy.task --out mods/base/animations --name check_watch
-        --source "Gemini video, made for this game" --license MIT [--from 1.0] [--to 4.5] [--once]
+        --source "Gemini video, made for this game" --license MIT [--from 1.0] [--to 4.5] [--once] [--stands]
 
 MediaPipe (Apache 2.0; `pip install mediapipe opencv-python-headless`) finds 33 points of the body in every frame, with depth. This
 makes them turns of the game's joints, evens out the trembling, and joins the end to the beginning unless --once. MediaPipe and
@@ -15,6 +15,7 @@ NOSE, EAR, SHOULDER, ELBOW, WRIST, PINKY, INDEX, HIP, KNEE, ANKLE, HEEL, TOE = 0
 
 
 def sub(a, b): return [x - y for x, y in zip(a, b)]
+def add(a, b): return [x + y for x, y in zip(a, b)]
 def mid(a, b): return [(x + y) / 2 for x, y in zip(a, b)]
 def dot(a, b): return sum(x * y for x, y in zip(a, b))
 def cross(a, b): return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]
@@ -109,30 +110,148 @@ def turned_front(track):
     return [[[c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]] for p in f] for f in track]
 
 
-def joints(f):
+def joints(f, tips=False, rolls=None):
+    """One picture's turns. `rolls`: each wrist's roll in the picture before, kept here from one to the next: a wrist at the far end of its roll
+    goes on from there, and does not spring to the other end."""
+    rolls = {} if rolls is None else rolls
     hip, neck = mid(f[HIP], f[HIP + 1]), mid(f[SHOULDER], f[SHOULDER + 1])
     back = sub(neck, hip)
     q = {"chest": basis(sub(f[SHOULDER], f[SHOULDER + 1]), back)}
     # The hips stay near upright: the film shows the back's lean, not where in the back it bends.
     q["hips"] = basis(sub(f[HIP], f[HIP + 1]), [back[0] * 0.3, back[1], back[2] * 0.3])
     q["waist"] = slerp(q["hips"], q["chest"], 0.5)
-    ears = mid(f[EAR], f[EAR + 1]); left = sub(f[EAR], f[EAR + 1])
+    ears = mid(f[EAR], f[EAR + 1]); bow = sub(ears, neck); left = sub(f[EAR], f[EAR + 1])
     nose = sub(f[NOSE], ears)                    # a level head's nose is a little under its ears
     up = cross(unit(nose), unit(left)); tip = 0.2
     q["head"] = basis(left, [u * math.cos(tip) + n * math.sin(tip) for u, n in zip(unit(up), unit(nose))])
     for i, side in enumerate(("_l", "_r")):
         q["upper" + side] = hang(q["chest"], sub(f[ELBOW + i], f[SHOULDER + i]))
         q["fore" + side] = hang(q["upper" + side], sub(f[WRIST + i], f[ELBOW + i]))
-        q["hand" + side] = slerp(q["fore" + side], hang(q["fore" + side], sub(mid(f[PINKY + i], f[INDEX + i]), f[WRIST + i])), 0.5)
+        fore = q["fore" + side]
+        hand = slerp(fore, hang(fore, sub(mid(f[PINKY + i], f[INDEX + i]), f[WRIST + i])), 0.5)
+        # How the wrist is rolled: the first finger's side of a hand that hangs is ahead (+Z). The forearm takes half of it.
+        over = rot(inv(hand), sub(f[INDEX + i], f[PINKY + i]))
+        roll = math.atan2(over[0], over[2])
+        if side in rolls:
+            roll += math.tau * round((rolls[side] - roll) / math.tau)
+        rolls[side] = roll
+        roll = max(-2.4, min(2.4, roll))
+        q["fore" + side] = mul(fore, [0.0, math.sin(roll / 4), 0.0, math.cos(roll / 4)])
+        q["hand" + side] = mul(hand, [0.0, math.sin(roll / 2), 0.0, math.cos(roll / 2)])
         q["thigh" + side] = hang(q["hips"], sub(f[KNEE + i], f[HIP + i]))
         q["shin" + side] = hang(q["thigh" + side], sub(f[ANKLE + i], f[KNEE + i]))
         ahead = sub(f[TOE + i], f[HEEL + i])
-        q["shoe" + side] = basis(cross([0, 1, 0], ahead), [0, 1, 0])
-    return q
+        across = cross([0, 1, 0], ahead)
+        q["shoe" + side] = basis(across, cross(ahead, across) if tips else [0, 1, 0])
+    return q, math.atan2(bow[2], bow[1])
 
 
-def convert(track, times, loop):
-    frames = [joints(f) for f in turned_front(evened(track, times, 0.07))]
+def read_points(path, film, times):
+    """Joints that somebody else read from the same film (Gemini does it from ten labelled stills: docs/moves_from_video.md), put at
+    the film's own times, as the 33 points. In centimetres, +X the person's left, +Z ahead. Which way the palms face is the film's."""
+    with open(path) as f:
+        given = json.load(f)
+    at = {name: i + 1 for i, name in enumerate(given["order"])}
+    rows, film = given["rows"], turned_front(film)
+    def where(name, t):
+        k = max(i for i in range(len(rows) - 1) if rows[i][0] <= t or i == 0)
+        u = min(1.0, max(0.0, (t - rows[k][0]) / (rows[k + 1][0] - rows[k][0])))
+        return [(a + (b - a) * u) / 100 for a, b in zip(rows[k][at[name]], rows[k + 1][at[name]])]
+    out = []
+    for f, t in zip(film, times):
+        new = [list(p) for p in f]                  # (the legs stay the film's)
+        new[NOSE] = where("nose", t)
+        for i, side in enumerate(("_l", "_r")):
+            for point, name in ((EAR, "ear"), (SHOULDER, "shoulder"), (ELBOW, "elbow"), (WRIST, "wrist"), (HIP, "hip")):
+                new[point + i] = where(name + side, t)
+            tips, across = where("fingers" + side, t), sub(f[INDEX + i], f[PINKY + i])
+            new[INDEX + i] = [a + b / 2 for a, b in zip(tips, across)]
+            new[PINKY + i] = [a - b / 2 for a, b in zip(tips, across)]
+            for point in (KNEE, ANKLE, HEEL, TOE):
+                new[point + i] = [a + b - c for a, b, c in zip(f[point + i], new[HIP + i], f[HIP + i])]
+        out.append(new)
+    return out
+
+
+def read_stills(path):
+    """The same, where the joints came with the way each palm faces ("palm_l", "palm_r"): no film is needed then. The legs stand, unless
+    hips, knees and ankles came too (a kneel, a seat): then "planted" ("l" or "r") names the foot that never leaves its place, and "free" one that is off the ground."""
+    with open(path) as f:
+        given = json.load(f)
+    at = {name: i + 1 for i, name in enumerate(given["order"])}
+    rows = given["rows"]
+    times = [rows[0][0] + i / 20 for i in range(math.ceil((rows[-1][0] - rows[0][0]) * 20 - 1e-6) + 1)]      # (the last still is always reached)
+    def where(name, t):
+        k = max(i for i in range(len(rows) - 1) if rows[i][0] <= t + 1e-6)
+        u = min(1.0, (t - rows[k][0]) / (rows[k + 1][0] - rows[k][0])); u = u * u * (3 - 2 * u)
+        return [(a + (b - a) * u) / 100 for a, b in zip(rows[k][at[name]], rows[k + 1][at[name]])]
+    out = []
+    for t in times:
+        f = [[0.0, 0.0, 0.0]] * 33
+        f[NOSE] = where("nose", t)
+        for i, side in enumerate(("_l", "_r")):
+            for point, name in ((EAR, "ear"), (SHOULDER, "shoulder"), (ELBOW, "elbow"), (WRIST, "wrist")):
+                f[point + i] = where(name + side, t)
+            tips = where("fingers" + side, t); along = unit(sub(tips, f[WRIST + i])); palm = where("palm" + side, t)
+            palm = unit(sub(palm, [c * dot(palm, along) for c in along]))
+            thumb = cross(palm, along) if i == 0 else cross(along, palm)      # from the little finger to the first
+            f[INDEX + i] = [a + 0.04 * b for a, b in zip(tips, thumb)]
+            f[PINKY + i] = [a - 0.04 * b for a, b in zip(tips, thumb)]
+            x = 0.1 if i == 0 else -0.1
+            f[HIP + i] = [x, 0.0, 0.0]; f[KNEE + i] = [x, -0.42, 0.01]; f[ANKLE + i] = [x, -0.83, 0.0]
+            f[HEEL + i] = [x, -0.85, -0.05]; f[TOE + i] = [x, -0.85, 0.15]
+            if "knee" + side in at:
+                f[HIP + i], f[KNEE + i], f[ANKLE + i] = [where(n + side, t) for n in ("hip", "knee", "ankle")]
+                # A heel that lifts tips the shoe onto its toes: 8 cm up is flat, 14 cm more is on the toes.
+                tip = math.radians(70) * max(0.0, min(1.0, (f[ANKLE + i][1] - 0.08) / 0.14))
+                f[HEEL + i] = f[ANKLE + i]; f[TOE + i] = add(f[ANKLE + i], [0.0, -0.2 * math.sin(tip), 0.2 * math.cos(tip)])
+                if side[1:] in given.get("free", ""):        # a foot off the ground goes on square from its shin
+                    shin = unit(sub(f[ANKLE + i], f[KNEE + i])); toes = unit(sub([0.0, 0.0, 1.0], [c * shin[2] for c in shin]))
+                    f[TOE + i] = [a + 0.2 * b for a, b in zip(f[ANKLE + i], toes)]
+        out.append(f)
+    return out, times, given.get("planted", "")
+
+
+def within(move):
+    """No hand or forearm turned further on the one before it than the game allows (LIMITS in core/moves.gd)."""
+    turns = move["turns"]
+    for side in ("_l", "_r"):
+        for bone, on, most in (("fore", "upper", 168.0), ("hand", "fore", 113.0)):
+            worst = 0.0
+            for k, q in enumerate(turns[bone + side]):
+                own = mul(inv(turns[on + side][k]), q)
+                own = own if own[3] >= 0 else [-c for c in own]
+                bend = 2 * math.degrees(math.acos(min(1.0, own[3]))); worst = max(worst, bend)
+                if bend > most:
+                    turns[bone + side][k] = [round(c, 4) for c in mul(turns[on + side][k], slerp([0.0, 0.0, 0.0, 1.0], own, most / bend))]
+            if worst > most:
+                print("%s is turned %.0f degrees: held to %.0f" % (bone + side, worst, most))
+    return move
+
+
+def upright(frames, bows, sinks):
+    """A film that begins with somebody standing straight and looking ahead: whatever lean or turn is read there is the
+    reading's own mistake, so it is taken out of the whole film (the arms go with the chest). A head bent to look down is read much too level, but
+    the ears are seen to sink towards the shoulders: that sinking is added to its bend."""
+    wrong = {b: inv(frames[0][b]) for b in ("hips", "waist", "chest", "head")}
+    for q, bow in zip(frames, bows):
+        was = q["chest"]
+        for b in wrong:
+            q[b] = unit(mul(q[b], wrong[b]))
+        sink = (bow - bows[0]) / 2 if sinks else 0.0
+        q["head"] = unit(mul(q["head"], [math.sin(sink), 0.0, 0.0, math.cos(sink)]))
+        mend = mul(q["chest"], inv(was))
+        for b in q:
+            if b[:-2] in ("upper", "fore", "hand"):
+                q[b] = unit(mul(mend, q[b]))
+    return frames
+
+
+def convert(track, times, loop, stands=False, sinks=True, planted=""):
+    rolls = {}
+    frames, bows = zip(*[joints(f, bool(planted), rolls) for f in turned_front(evened(track, times, 0.07))])
+    if stands:
+        upright(frames, bows, sinks)
     for a, b in zip(frames, frames[1:]):
         for bone in b:
             if dot(a[bone], b[bone]) < 0:
@@ -162,18 +281,44 @@ def convert(track, times, loop):
     for k in range(count):
         drop = [rot(turns["thigh" + s][k], [0, -0.42, 0])[1] + rot(turns["shin" + s][k], [0, -0.41, 0])[1] for s in ("_l", "_r")]
         hips.append([0.0, round(-min(drop) / 0.83, 4), 0.0])
+    if planted:          # the hips go where that foot lets them
+        foot = [add(rot(turns["thigh_" + planted][k], [0, -0.42, 0]), rot(turns["shin_" + planted][k], [0, -0.41, 0])) for k in range(count)]
+        for at_hips, here in zip(hips, foot):
+            at_hips[0] = round((foot[0][0] - here[0]) / 0.83, 4); at_hips[2] = round((foot[0][2] - here[2]) / 0.83, 4)
     return {"length": round(length, 4), "loop": loop, "hips": hips, "turns": {b: [[round(c, 4) for c in q] for q in turns[b]] for b in turns}}
+
+
+def faces(rows, times):
+    """The face's four numbers at each of these times, from rows that begin with their time."""
+    out = []
+    for t in times:
+        n = min(max(1, sum(row[0] <= t for row in rows)), len(rows) - 1)
+        a, b = rows[n - 1], rows[n]
+        by = min(1.0, max(0.0, (t - a[0]) / max(0.0001, b[0] - a[0])))
+        out.append([round(x + (y - x) * by, 3) for x, y in zip(a[1:], b[1:])])
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("video"); ap.add_argument("--model", required=True); ap.add_argument("--out", required=True); ap.add_argument("--name", required=True)
+    ap.add_argument("video", help="the film, or \"stills\": all of it is in --points, palms too"); ap.add_argument("--model", default=""); ap.add_argument("--out", required=True); ap.add_argument("--name", required=True)
     ap.add_argument("--source", required=True); ap.add_argument("--license", required=True)
     ap.add_argument("--from", dest="start", type=float, default=0.0); ap.add_argument("--to", type=float, default=0.0)
     ap.add_argument("--once", action="store_true", help="done once, not over and over")
+    ap.add_argument("--stands", action="store_true", help="it begins with the person standing straight, looking ahead")
+    ap.add_argument("--points", default="", help="a .json of joints read from the same film by Gemini, used in place of MediaPipe's")
     args = ap.parse_args()
-    track, times = points(args.video, args.model, args.start, args.to)
-    move = {"source": args.source, "license": args.license, **convert(track, times, not args.once)}
+    planted = ""
+    if args.video == "stills":
+        track, times, planted = read_stills(args.points)
+    else:
+        track, times = points(args.video, args.model, args.start, args.to)
+    if args.points and args.video != "stills":
+        track = read_points(args.points, evened(track, times, 0.07), times)
+    move = {"source": args.source, "license": args.license, **within(convert(track, times, not args.once, args.stands, not args.points, planted))}
+    face = json.load(open(args.points)).get("face") if args.points else None
+    if face and any(any(row[1:]) for row in face):          # [time, smile, mouth open, brows, eyes narrowed], read off at the move's own frames
+        move["face"] = faces(face, [move["length"] * k / (len(move["hips"]) - 1) for k in range(len(move["hips"]))])
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, args.name + ".json"), "w", newline="\n") as f:
         json.dump(move, f, separators=(",", ":")); f.write("\n")
