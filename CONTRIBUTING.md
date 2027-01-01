@@ -577,3 +577,5 @@ backlog. Things a newcomer will meet early:
 - `core/main.gd` is very long and does too many jobs.
 - `tools/wedged_unit.gd` (scene `tools/wedged_unit.tscn`): a police car against a wall on the side it is turning to gets
   clear of it, at a street corner and on a pad; `--unit-break=wedged` must FAIL.
+- `tools/fire_turns.gd` (scene `tools/fire_turns.tscn`): only so many of the police fire at one player at once, on a pad,
+  in the street (`--fire-turns-street=4`) and with a guest; `--turns-break=off` and `--turns-break=keep` must FAIL.

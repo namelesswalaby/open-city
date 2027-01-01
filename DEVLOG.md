@@ -93086,6 +93086,66 @@ No version: nothing in the game changes.
 
 **Backlog.** Those four. The patrol car in a chase that the player is no part of (`mods/base/scripts/chases.gd`) backs out the old way, and traffic has a way of its own.
 
+## Windows 846 (2027-01-01 02:00): the police take turns shooting
+
+*Written by Claude, in a cloud session. It began on the Mac (`save/1227/sherry-fire-turns`); it is finished, checked and landed here.*
+
+**Version.** 0.1.1096.
+
+**What a player now has.** Only some of the police fire at you at once: two up to three stars, then 3 at four, 4 at five, 6 at six and 8 at seven. The rest keep their guns on you and wait for a turn. walaby chose this (2027-01-01: "Build up with the heat"). Four stars is now deadlier than three, which walaby also asked for: county deputies hit harder.
+
+**What changed.**
+- `mods/base/police/response.json`: `fire_at_once` for each level, and `fire_turn`, 3 s, how long a turn lasts while somebody else waits.
+- `mods/base/scripts/police.gd`: `fire_turn` hands out the turns. Officers on foot, shots from police vehicles and the metro's officers share one count for each wanted player. A turn goes back at once when its holder cannot fire: down, out of range, no clear line, or a vehicle that is pulling up or shot to pieces. A free one goes to whoever had theirs longest ago.
+- `core/npc.gd`: an officer asks for a turn before firing. `could_fire` and `is_officer` are new.
+- `mods/base/npcs/county_deputy.json`: `aim_damage` 0.135 to 0.25. Only the police's ladder at four stars uses this kind.
+- `tools/fire_turns.gd`: a new check, in the sweep three times: alone, in the street with the game sending its own police, and with a guest.
+
+Most of the police firing at one player at once, in the street:
+
+| Stars | Before | Now | Allowed |
+|---|---|---|---|
+| 2, a gun out | 4 | 2 | 2 |
+| 3 | 8 to 12 | 2 | 2 |
+| 4 | 12 | 3 | 3 |
+| 5 | 13 | 4 | 4 |
+| 6 | 21 | 6 | 6 |
+| 7 | 5 | 5 | 8 |
+
+How long a player lives standing still, full health to dead:
+
+| Stars | Before | Now | walaby's target |
+|---|---|---|---|
+| 3 | 2.4 s | 10.0 and 10.7 s | 12 s |
+| 4 | 4.4 s | 8.0 s (the middle of ten runs, 4.9 to 9.2 s) | 8 s |
+| 5 | 2.0 s | 7.2 s | 5 s |
+| 6 | 0.8 s | 3.4 s | 3 s |
+| 7 | 1.5 and 3.1 s | 3.1 and 3.8 s | 1.5 s |
+
+**Verified.**
+- The turns, on a test floor: FIRE_TURNS: PASS (run 9a5fc0cc6e, on main e4e638354)
+- In the street at four stars, the game sending its own police, never more than three firing at once: FIRE_TURNS: PASS (run 4b9ef1db09, on main e4e638354)
+- The same with no limit, as before this change: FIRE_TURNS: FAIL (1) (run 9521c9a352, made fault --turns-break=off)
+- With a guest, a second copy of the game with `--fire-turns-guest`, both players wanted, four officers after each: FIRE_TURNS: PASS (run c65b5f4295, with ..., on main e4e638354)
+- The other police checks: POLICE: PASS (run 0cd7f912de, on main e4e638354), ARREST: PASS (run f5d86e13ec, on main e4e638354)
+- The climb to six stars: WANTED: PASS (run d27407607f, on main e4e638354)
+- A police car against a wall gets clear: WEDGED_UNIT: PASS (run 5c465ec96a)
+- Standing still at four stars, 5.8 s in this run; the ten run from 4.9 s, with deputies 2 to 5 m from the player, to 9.2 s, with most 8 to 11 m off: HARMLADDER: FAIL (12) (run 29f5108f85, with --harmladder-only=4 --harmladder-secs=150, on main e4e638354). Red, and landed all the same: it is a part of the harm ladder, which is red on main, asked for level four alone
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6be48c822b)
+
+**Not verified.** Windows, and how it feels in play. Most lives in the table are one run each, so they are rough. No check covers a level that changes in the middle of a fight, a chase by car, or a vehicle that pulls up while it holds a turn.
+
+**Falls short.**
+- At seven stars only about five androids come, so the eight allowed holds nobody back.
+- The `harm_ladder` check is red on main and stays red. Five and seven stars are further from their targets than the 20% it allows.
+- Each wanted player has their own count: two wanted friends in one car at three stars can draw four shooters, two for each.
+
+**Known.**
+- Police cars wedged at a street corner more often with this change, 5 of 17 runs of `wanted` against 1 of 20 on main. Nothing in it steers a vehicle; why it was more often is not known. The mend is the entry before this one (Windows 859), and with both in, none wedged in 20 climbs up the ladder.
+- `policeguns` fails now and then: 1 of 6 runs on main and 1 of 3 with this change, where an officer had been knocked down.
+
+**Backlog.** Five and seven stars nearer their targets.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
