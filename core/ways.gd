@@ -1804,9 +1804,10 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			# The bridge rule, B6 and B7: a deck's rails fitted end to end over the whole
 			# stretch, and carried on along an approach off the deck.
 			var rail_span := Vector2(0.0, stretch_len) if deck else Vector2.ZERO if not carry_rails else approach(edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
+			var lapped: bool = not rail_seams and is_zero_approx(float(spec.get("turn", 0.0))) and not Mods.data("street")[str(spec["id"])].has("breaks")      # (one that stands turned, or that breaks away piece by piece, keeps its own solids)
 			for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
-				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0, "bare": not rail_seams})
-			if not rail_seams:
+				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0, "bare": lapped})
+			if lapped:
 				_fitted_solids(job, p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span, stretch_len)
 			continue
 		var sweep = Mods.data("street")[str(spec["id"])].get("sweep")
