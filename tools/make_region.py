@@ -383,7 +383,8 @@ if RING_1968:
                 kind = "crossing"
             WALABYS_CELLS.append({"at": [x, z], "block": "base:walabys_" + kind})
 
-HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
+HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},      # (stays first: the map's mark for the mill reads this line)
+              {"at": [9, -3], "block": "base:eastfield_row"},      # the shops beside the Mega Mart, painted: tools/make_eastfield_row.py (a sample for the older city)
               # The Wend ferry's landings (item 242), on squares of open water: tools/make_ferry.py writes the blocks
               # and the route, and holds these squares in its LANDINGS (change both together).
               {"at": [-22, -26], "block": "base:ferry_coldacre"}, {"at": [-9, -3], "block": "base:ferry_yards"},
