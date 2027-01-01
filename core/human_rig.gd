@@ -46,6 +46,11 @@ var fall_from: Array[Basis] = []
 var was_down := false
 var last_down := Transform3D.IDENTITY
 var rise_from: Array[Transform3D] = []
+var _carried: Node3D               # what was held by the risen hand in the last frame, and not by the arm it hangs on
+var _carried_home: Transform3D     # its own place on that arm
+var _lay_in_hand: Variant = null   # where it lay in the right hand while they were down
+var _lay: Node3D                   # and which thing that was
+static var stays_on_arm := false   # checks: what is held hangs on the standing arm while they get up, as it did before 2027-01-01
 var rise_time := 0.0
 var moves := Moves.new()          # the recorded moves laid over what is worked out here (core/moves.gd)
 var pace := 0.0                   # metres a second, for the walk
@@ -281,6 +286,7 @@ func joint_of(part_name: String) -> Transform3D:
 ## skin (human_geometry.gd, limb_meshes), in the same clothes, in the pose it was cut in (else null).
 ## The old model's own mesh, `part`, stays hidden in the piece (a hole, a gun in the hand hang from it).
 func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3D:
+	put_back()
 	for node in original.keys():
 		if is_instance_valid(node) and (node == part or part.is_ancestor_of(node)):
 			_set_layers(node, original[node] if blocks_again else 0)
@@ -474,7 +480,31 @@ func rising(delta: float) -> void:
 		arm(i, target, start.basis.orthonormalized().slerp(frames[palm].basis, tuck), Vector3(0.66 * s, -0.32, -1))
 	legs(root, hip)
 
+# The hand comes up with the risen body, while the arm a held thing hangs on
+# already stands: until they are up, the thing goes where the hand is.
+func get_up(f, delta: float) -> void:
+	var held: Node3D = f.held if is_instance_valid(f.held) and f.held.is_inside_tree() else null
+	var at := in_right_hand(held) if held != null else Transform3D.IDENTITY
+	rising(delta)
+	if held == null or rise_from.is_empty() or stays_on_arm:
+		return
+	if _lay_in_hand is Transform3D and is_instance_valid(_lay) and _lay == held:
+		at = _lay_in_hand.interpolate_with(at, smoothstep(0, 0.57, rise_time / 0.64))
+	_carried = held
+	_carried_home = held.transform
+	held.global_transform = global_transform * frames[Geometry.AT.hand_r] * at
+
+func in_right_hand(held: Node3D) -> Transform3D:
+	return (global_transform * frames[Geometry.AT.hand_r]).affine_inverse() * held.global_transform
+
+# Back to its own place on the arm: before each frame, and before that arm comes off.
+func put_back() -> void:
+	if is_instance_valid(_carried) and _carried.get_parent() != null:
+		_carried.transform = _carried_home
+	_carried = null
+
 func draw(f, delta: float) -> void:
+	put_back()
 	if lifting:
 		position = Vector3.ZERO
 		rotation = Vector3.ZERO
@@ -511,10 +541,12 @@ func draw(f, delta: float) -> void:
 			ragdoll(f)
 			if global_basis.y.normalized().y < 0.62 and f.lost.is_empty():
 				last_down = global_transform
+				_lay_in_hand = in_right_hand(f.held) if is_instance_valid(f.held) and f.held.is_inside_tree() else null
+				_lay = f.held if _lay_in_hand != null else null
 				was_down = true
 				rise_from.clear()
 			elif not rise_from.is_empty():
-				rising(delta)
+				get_up(f, delta)
 			apply_pose(frames)
 		return
 	was_down = false
@@ -598,7 +630,7 @@ func draw(f, delta: float) -> void:
 			moves.lay(self, moving, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.pose != "phone" and f.parts.has("head") else Basis.IDENTITY,
 				Moves.city_clock(f) if moves.weight > 0.0 else NAN)
 	if not rise_from.is_empty():
-		rising(delta)
+		get_up(f, delta)
 	apply_pose(frames)
 
 ## The skin drawn near by. (A painted person's hands close on what they hold: core/painted_rig.gd.)

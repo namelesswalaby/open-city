@@ -1,0 +1,291 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/eastfield_row_signs_n.glb" id="eastfield_row_signs_n"]
+[ext_resource type="PackedScene" path="res://mods/base/models/eastfield_row_signs_s.glb" id="eastfield_row_signs_s"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b_k_painted_glass.glb" id="kit_shopfront_corner_b_k_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_painted_glass.glb" id="kit_shopfront_corner_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_w_painted_glass.glb" id="kit_shopfront_corner_w_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_20_painted_glass.glb" id="kit_shopfront_narrow_20_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_b_20_painted_glass.glb" id="kit_shopfront_narrow_b_20_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_c_20_painted_glass.glb" id="kit_shopfront_narrow_c_20_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_d_20_painted_glass.glb" id="kit_shopfront_narrow_d_20_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_e_painted_glass.glb" id="kit_shopfront_narrow_e_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_f_painted_glass.glb" id="kit_shopfront_narrow_f_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_25_painted_glass.glb" id="kit_shopfront_wide_25_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_25_painted_glass.glb" id="kit_shopfront_wide_b_25_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_d_painted_glass.glb" id="kit_shopfront_wide_d_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_e_painted_glass.glb" id="kit_shopfront_wide_e_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/tree_street_painted.glb" id="tree_street_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/tree_street_painted_b.glb" id="tree_street_painted_b"]
+
+[node name="eastfield_row" type="Node3D"]
+script = ExtResource("block")
+title = "Eastfield Row"
+ground_color = Color(0.42, 0.41, 0.39, 1)
+more = {"street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": false, "lamps_out": ["sw", "ne"]}
+metadata/_about = "Written by tools/make_eastfield_row.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Court" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(77.0, 17.2)
+color = Color(0.2, 0.2, 0.21, 1)
+
+[node name="CourtSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45, 0, 13.6)
+script = ExtResource("paint")
+size = Vector2(62.1, 10.0)
+color = Color(0.2, 0.2, 0.21, 1)
+
+[node name="WayInSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 25.8)
+script = ExtResource("paint")
+size = Vector2(7.0, 34.4)
+color = Color(0.2, 0.2, 0.21, 1)
+
+[node name="WayInNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0, 0, -25.8)
+script = ExtResource("paint")
+size = Vector2(7.0, 34.4)
+color = Color(0.2, 0.2, 0.21, 1)
+
+[node name="BaysWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 0, 15.6)
+script = ExtResource("paint")
+size = Vector2(18.4, 5.2)
+color = Color(0.8, 0.79, 0.74, 1)
+stripes = 2.6
+stripe_width = 0.11
+
+[node name="BaysEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7, 0, 15.6)
+script = ExtResource("paint")
+size = Vector2(18.2, 5.2)
+color = Color(0.8, 0.79, 0.74, 1)
+stripes = 2.6
+stripe_width = 0.11
+
+[node name="GreenWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.05, 0, 0.4)
+script = ExtResource("paint")
+size = Vector2(7.1, 7.6)
+color = Color(0.34, 0.4, 0.25, 1)
+
+[node name="GreenEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 0, 1.0)
+script = ExtResource("paint")
+size = Vector2(6.0, 8.4)
+color = Color(0.34, 0.4, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Shop1" parent="Buildings" instance=ExtResource("kit_shopfront_corner_b_k_painted_glass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0, 24.0)
+metadata/pad = "shops"
+metadata/height = 17.4
+metadata/walk_in = true
+metadata/front = 15.0
+metadata/about = "Eastfield Hardware"
+
+[node name="Shop2" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_c_20_painted_glass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.25, 0, 29.0)
+metadata/pad = "shops"
+metadata/height = 9.2
+metadata/walk_in = true
+metadata/front = 10.0
+metadata/about = "Platform Shoes"
+
+[node name="Shop3" parent="Buildings" instance=ExtResource("kit_shopfront_wide_25_painted_glass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, 26.5)
+metadata/pad = "shops"
+metadata/height = 13.2
+metadata/walk_in = true
+metadata/front = 12.5
+metadata/about = "Lost Property"
+
+[node name="Shop4" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_b_20_painted_glass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, 29.0)
+metadata/pad = "shops"
+metadata/height = 11.0
+metadata/walk_in = true
+metadata/front = 10.0
+metadata/about = "Timetable Books"
+
+[node name="Shop5" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_d_20_painted_glass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 0, 29.0)
+metadata/pad = "shops"
+metadata/height = 5.4
+metadata/walk_in = true
+metadata/front = 10.0
+metadata/about = "Last Train Pizza"
+
+[node name="Shop6" parent="Buildings" instance=ExtResource("kit_shopfront_wide_b_25_painted_glass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 26.5)
+metadata/pad = "shops"
+metadata/height = 14.1
+metadata/walk_in = true
+metadata/front = 12.5
+metadata/about = "Junction Furniture"
+
+[node name="Shop7" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_20_painted_glass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.25, 0, 29.0)
+metadata/pad = "shops"
+metadata/height = 8.8
+metadata/walk_in = true
+metadata/front = 10.0
+metadata/about = "Buffer Stop Barbers"
+
+[node name="Shop8" parent="Buildings" instance=ExtResource("kit_shopfront_corner_w_painted_glass")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.5, 0, -24.0)
+metadata/pad = "shops"
+metadata/height = 15.6
+metadata/walk_in = true
+metadata/front = 15.0
+metadata/about = "The Signal Box"
+
+[node name="Shop9" parent="Buildings" instance=ExtResource("kit_shopfront_wide_d_painted_glass")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.0, 0, -24.0)
+metadata/pad = "shops"
+metadata/height = 9.5
+metadata/walk_in = true
+metadata/front = 15.0
+metadata/about = "Sleeper Mattress"
+
+[node name="Shop10" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_f_painted_glass")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.75, 0, -24.0)
+metadata/pad = "shops"
+metadata/height = 8.5
+metadata/walk_in = true
+metadata/front = 15.0
+metadata/about = "Whistle Stop Lunch"
+
+[node name="Shop11" parent="Buildings" instance=ExtResource("kit_shopfront_wide_e_painted_glass")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.5, 0, -24.0)
+metadata/pad = "shops"
+metadata/height = 12.5
+metadata/walk_in = true
+metadata/front = 15.0
+metadata/about = "Left Luggage"
+
+[node name="Shop12" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_e_painted_glass")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.25, 0, -24.0)
+metadata/pad = "shops"
+metadata/height = 12.0
+metadata/walk_in = true
+metadata/front = 15.0
+metadata/about = "Conductor Uniforms"
+
+[node name="Shop13" parent="Buildings" instance=ExtResource("kit_shopfront_corner_painted_glass")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -31.5, 0, -24.0)
+metadata/pad = "shops"
+metadata/height = 17.3
+metadata/walk_in = true
+metadata/front = 15.0
+metadata/about = "Eastfield Pharmacy"
+
+[node name="SignsS" parent="Buildings" instance=ExtResource("eastfield_row_signs_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 39.0)
+metadata/pad = false
+
+[node name="SignsN" parent="Buildings" instance=ExtResource("eastfield_row_signs_n")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -39.0)
+metadata/pad = false
+
+[node name="Bins1" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, -6.6)
+metadata/pad = false
+
+[node name="Bins2" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.8, 0, 11.0)
+metadata/pad = false
+
+[node name="Tree1" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(0.9816, 0, 0.1908, 0, 1, 0, -0.1908, 0, 0.9816, -20.2, 0, 42.2)
+metadata/pad = false
+
+[node name="Tree2" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.5299, 0, 0.848, 0, 1, 0, -0.848, 0, 0.5299, -2.0, 0, 42.2)
+metadata/pad = false
+
+[node name="Tree3" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, 22.0, 0, 42.2)
+metadata/pad = false
+
+[node name="Tree4" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(-0.8829, 0, 0.4695, 0, 1, 0, -0.4695, 0, -0.8829, -9.0, 0, -42.2)
+metadata/pad = false
+
+[node name="Tree5" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(-0.9455, 0, -0.3256, 0, 1, 0, 0.3256, 0, -0.9455, 8.0, 0, -42.2)
+metadata/pad = false
+
+[node name="Tree6" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(-0.4067, 0, -0.9135, 0, 1, 0, 0.9135, 0, -0.4067, 42.2, 0, -2.0)
+metadata/pad = false
+
+[node name="Tree7" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(0.3907, 0, -0.9205, 0, 1, 0, 0.9205, 0, 0.3907, 42.2, 0, 20.0)
+metadata/pad = false
+
+[node name="Tree8" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, -42.2, 0, 1.5)
+metadata/pad = false
+
+[node name="Tree9" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.891, 0, 0.454, 0, 1, 0, -0.454, 0, 0.891, -34.6, 0, 0.4)
+metadata/pad = false
+
+[node name="Tree10" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.2756, 0, 0.9613, 0, 1, 0, -0.9613, 0, 0.2756, 36.0, 0, 1.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27.0, 0, 6.9)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.0, 0, 7.4)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0, -6.9)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.0, 0.3, 15.6)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.33, 0.13, 0.12, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.3, 15.4)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.62, 0.58, 0.48, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9, 0.3, -4.2)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.16, 0.24, 0.34, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 33.0, 0.3, 15.0)
+script = ExtResource("spawn")
+thing = "base:van"
+use_color = true
+color = Color(0.75, 0.73, 0.68, 1)

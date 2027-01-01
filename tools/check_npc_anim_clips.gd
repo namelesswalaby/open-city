@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture | sit | down | soles | prop | face | few | fists]      each a made fault: must print FAIL. --break=each: all of them, one after another
+##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture | sit | down | soles | prop | face | few | fists | lips]      each a made fault: must print FAIL. --break=each: all of them, one after another
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -10,7 +10,7 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const DIR := "res://mods/base/animations/"
 const TICK := 1.0 / 30.0
-const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few", "fists",
+const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few", "fists", "lips",
 	"skate", "knees", "together", "fidget", "sad", "guest"]
 var wrong: Array[String] = []
 var count := 0
@@ -783,6 +783,7 @@ func hands_and_knees(config: Dictionary) -> void:
 		var sank := 0.0
 		var leap := 0.0
 		var felt := 0.0
+		var apart := 0.0
 		var were := [f.human.pos("hand_r"), f.human.pos("hips"), f.human.pos("shoe_l"), f.human.pos("shoe_r")]
 		var long: float = moves.find(what).length
 		for i in int((long + 3.5) / TICK):
@@ -792,6 +793,10 @@ func hands_and_knees(config: Dictionary) -> void:
 			if is_instance_valid(thing) and thing.visible:
 				shown += 1
 				off_hand = maxf(off_hand, palm(f).distance_to(thing.position))
+				var row: Dictionary = config.props[what]
+				for span: Array in row.get("at_mouth", []):
+					if moves.time > span[0] + 0.05 and moves.time < span[1] - 0.05:
+						apart = maxf(apart, (thing.transform * Moves._v3(row.lip)).distance_to(f.human.frames[4].orthonormalized() * Moves.MOUTH))
 				if f.human.pos("hand_r").y < f.human.pos("chest").y - 0.1:
 					worst = maxf(worst, rad_to_deg(thing.basis.y.angle_to(Vector3.UP)))
 			low = minf(low, f.human.pos("hips").y)
@@ -810,7 +815,8 @@ func hands_and_knees(config: Dictionary) -> void:
 		check(sank > -0.02, "%s: a shoe is %.3f m in the ground" % [what, -sank])
 		if config.props.has(what):
 			check(shown * TICK > long * 0.4, "%s: what it is done with is in sight for %.1f s" % [what, shown * TICK])
-			check(off_hand < 0.3, "%s: it is %.2f m from the hand" % [what, off_hand])
+			check(off_hand < (0.3 if config.props[what].get("both", false) else 0.08), "%s: it is %.2f m from the palm" % [what, off_hand])
+			check(apart < 0.01, "%s: at the mouth it stops %.2f m short of the lips" % [what, apart])
 		if what == "sip_coffee":
 			check(worst < 40.0, "the coffee is spilled: the cup is tipped %.0f degrees, and not at the mouth" % worst)
 		if what == "tie_shoe":

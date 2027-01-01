@@ -61,7 +61,8 @@ Each file says the same of itself in `source` and `license`. A move whose maker 
 - `whole`: moves the legs and hips go with too, such as going down on a knee. In any other the feet stay where they stand. Never on a stair.
 - `props`: what a move is done with: the `model` (built by `art/carried_things.py`), where it is in the right hand (`at`, metres; `turn`,
   degrees), `level` for one that must not spill, or `both` for one held open between the hands (`wide` as modelled; folded away
-  when they are more than `apart` metres from each other), and the `grip` a painted hand takes.
+  when they are more than `apart` metres from each other), and the `grip` a painted hand takes. `at_mouth`: from
+  which second to which it is at the lips, and `lip`, the place on the thing that meets them: the arm reaches the rest of the way, whoever it is.
 - `sit` (among the `poses`): `ways`, each way to sit and how common it is; everybody takes another about `every` so many seconds. Those under `back`
   want a seat with a back, those under `room` nobody beside them, and only those under `aboard` are done on a train or a bus. `down`:
   the `move` they let themselves down with, `from` and `to` in its seconds. People of the city only: a player sits as before.

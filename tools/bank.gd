@@ -5,6 +5,7 @@ extends SceneTree
 ##   ... -s tools/bank.gd -- --bank-break=mint       a move puts money in without taking it out
 ##   ... -- --bank-break=lockless                    the vault's time lock opens at any hour
 ##   ... -- --bank-break=keep                        dying takes the account too
+##   ... -- --bank-break=full                        a move into a full store takes it all and puts in what fits
 ##   ... -- --bank-break=nospill                     a van's doors forced spill nothing
 ## Each fault must end BANK: FAIL.
 
@@ -37,6 +38,7 @@ func _fresh():
 	e.force = 1
 	if brk == "mint":
 		e.break_mint = true
+	e.set("break_full", brk == "full")      # (by name, so the check runs on the code as it was too)
 	var b = Bank.new(e)
 	if brk in ["lockless", "keep", "nospill"]:
 		b.breaks[brk] = true
@@ -95,6 +97,23 @@ func _init() -> void:
 	_ok("no money from nothing: the counted stores and the town's net are the same sum", e.sum_kept() == start, "%d -> %d" % [start, e.sum_kept()])
 	_ok("a second round the same day banks nothing", b.van_round("north", 20.0, places) == 0)
 	_ok("a shut baker's drawer keeps its float and the night share", e.holds("baker", "baker_1", 19.0) == int(trades.baker.float) + int(floor(trades.baker.takings * 8)) - int(floor(int(floor(trades.baker.takings * 8)) * 0.8)), str(e.holds("baker", "baker_1", 19.0)))
+
+	# A store is full at 'most': only what fits leaves the payer, and a price is taken whole or not at all.
+	eb = _fresh()
+	e = eb[0]
+	var most := int(f.money.get("most", 0))
+	e.purse("full")
+	e.move(e.TOWN, "purse:full", most - 1 - e.balance("purse:full"), "test")
+	e.purse("payer")
+	start = e.sum_kept()
+	var had: int = e.balance("purse:payer")
+	var went: int = e.move("purse:payer", "purse:full", 5, "test")
+	_ok("a purse with room for 1 takes 1 of 5, and the payer keeps the 4", went == 1 and e.balance("purse:full") == most and e.balance("purse:payer") == had - 1, "%d moved, the payer %d -> %d" % [went, had, e.balance("purse:payer")])
+	_ok("a full purse takes nothing, and the ledger has no line for it", e.move("purse:payer", "purse:full", 5, "again") == 0 and e.ledger[-1][3] != "again")
+	e.move(e.TOWN, "till:full", most - 1, "test")
+	had = e.balance("purse:payer")
+	_ok("a price a till has no room for is refused, and nothing is taken", not e.charge("payer", 5, "till:full", "test") and e.balance("purse:payer") == had, "the payer %d -> %d" % [had, e.balance("purse:payer")])
+	_ok("nothing is lost at the limit", e.sum_kept() == start, "%d -> %d" % [start, e.sum_kept()])
 
 	# 2. A van robbed spills what it carries.
 	eb = _fresh()
