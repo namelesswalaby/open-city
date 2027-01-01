@@ -241,7 +241,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/heartbeat.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26, mixed by tools/make_foley_mixes.py" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/home_hull_return.wav`: `tools/make_home_hull_sound.py`; synthesised
 - `mods/base/sounds/horn.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
-- `mods/base/sounds/hurt.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/hurt.wav`: `tools/make_codex_foley.py`; synthesised
 - `mods/base/sounds/impacts/impact_asphalt_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/impacts/impact_asphalt_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/impacts/impact_asphalt_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own

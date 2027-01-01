@@ -560,6 +560,7 @@ The other files in `tools/`:
 - `tools/make_posters.py`: Writes the base game's posters (item 330): mods/base/ads/posters/*.png and one data file each in mods/base/ads/ (the picture, where it fits, its weight).
 - `tools/make_prison.py`: Writes Wyrlstone State Prison, the state's maximum-security prison, west of Megacorp's robot works, one block scene a square (the PC's item 331).
 - `tools/make_stanehollow_station.py`: Writes mods/base/blocks/stanehollow_station.tscn: Stanehollow's own station on the quarry branch (the PC's item 207).
+- `tools/make_codex_foley.py`: Synthesises the hurt grunt with glottal pulses, moving formants and breath. Run with no arguments for all takes or name WAVs relative to `mods/base/sounds/`.
 - `tools/make_foley_mixes.py`: Cuts and mixes the crash, glass, punch, splash, heartbeat and some footstep sounds from the game's own foley set (needs numpy).
 - `tools/make_step_sounds.py`: Writes the footsteps into mods/base/sounds/steps/ (pool P91, "footsteps on every surface").
 - `tools/megacorp_kit.gd`: Check: Megacorp's great hall's fittings (the PC's item 351, Windows 194), the models on their own, no game and no port.

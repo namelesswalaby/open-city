@@ -145,6 +145,10 @@ def rel(p):
 
 
 def generator_of(name):
+    # A replacement can share a filename with several older stand-ins.
+    recordings()
+    if name in _synthesised:
+        return _synthesised[name]
     for f in sorted(os.listdir(os.path.join(ROOT, "tools"))):
         if f.startswith("make_") and f.endswith(".py"):
             with open(os.path.join(ROOT, "tools", f), errors="ignore") as fh:
@@ -154,6 +158,7 @@ def generator_of(name):
 
 
 _recordings = None
+_synthesised = {}
 
 
 def recordings():
@@ -169,6 +174,7 @@ def recordings():
         if os.path.isfile(p):
             with open(p, encoding="utf-8") as fh:
                 d = json.load(fh)
+            _synthesised.update(d.get("synthesised", {}))
             for name, entry in d.get("files", {}).items():
                 _recordings["mods/base/" + name] = dict(entry, **{"from": d.get("sources", {}).get(str(entry.get("source", "")), {})})
     return _recordings
