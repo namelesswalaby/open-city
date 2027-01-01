@@ -1,10 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_bait_pawn.glb" id="west_ox_bait_pawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_corner_market.glb" id="west_ox_corner_market"]
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_garage.glb" id="west_ox_shops_garage"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_hardware.glb" id="west_ox_shops_hardware"]
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_street_pole_a.glb" id="west_ox_street_pole_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_street_sodium.glb" id="west_ox_street_sodium"]
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_strip_boarded.glb" id="west_ox_strip_boarded"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_parking.glb" id="parking"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 
 [node name="MainStreet" type="Node3D"]
 script = ExtResource("block")
@@ -15,11 +21,67 @@ ground_color = Color(0.38, 0.4, 0.26, 1)
 position = Vector3(-11, 0, 30.64)
 
 [node name="Piece1" parent="." instance=ExtResource("west_ox_street_pole_a")]
-position = Vector3(-35.87, 0, 35)
+position = Vector3(-13.87, 0, 10)
 
 [node name="Piece2" parent="." instance=ExtResource("west_ox_shops_garage")]
-position = Vector3(4, 0, 30.48)
+position = Vector3(4, 0, 26.98)
 metadata/walk_in = true
 
 [node name="Piece3" parent="." instance=ExtResource("west_ox_street_sodium")]
-position = Vector3(13.665, 0, 35)
+position = Vector3(13.665, 0, 10)
+
+[node name="Piece4" parent="." instance=ExtResource("west_ox_bait_pawn")]
+position = Vector3(-32, 0, 32.65)
+metadata/walk_in = true
+
+[node name="Piece5" parent="." instance=ExtResource("west_ox_shops_hardware")]
+position = Vector3(19, 0, 30.86)
+metadata/walk_in = true
+
+[node name="Piece6" parent="." instance=ExtResource("west_ox_corner_market")]
+position = Vector3(33, 0, 32.9)
+metadata/walk_in = true
+
+[node name="SharedStrip" type="Node3D" parent="."]
+script = ExtResource("paint")
+position = Vector3(0, 0, 14)
+size = Vector2(84, 20)
+color = Color(0.46, 0.43, 0.38, 1)
+
+[node name="Walk" type="Node3D" parent="."]
+script = ExtResource("paint")
+position = Vector3(-3.5, 0, 28)
+size = Vector2(2, 22)
+color = Color(0.53, 0.43, 0.31, 1)
+
+[node name="EastWalk" type="Node3D" parent="."]
+script = ExtResource("paint")
+position = Vector3(26, 0, 28)
+size = Vector2(2, 22)
+color = Color(0.53, 0.43, 0.31, 1)
+
+[node name="WestWalk" type="Node3D" parent="."]
+script = ExtResource("paint")
+position = Vector3(-24, 0, 30)
+size = Vector2(2, 18)
+color = Color(0.53, 0.43, 0.31, 1)
+
+[node name="GarageApron" type="Node3D" parent="."]
+script = ExtResource("paint")
+position = Vector3(4, 0, 35)
+size = Vector2(12, 6)
+color = Color(0.46, 0.43, 0.38, 1)
+
+[node name="TruckParking" parent="." instance=ExtResource("parking")]
+position = Vector3(-29, 0, 16)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Waiting0" type="Node3D" parent="."]
+script = ExtResource("spawn")
+thing = "base:sedan"
+position = Vector3(0, 0.3, 35.5)
+
+[node name="Waiting1" type="Node3D" parent="."]
+script = ExtResource("spawn")
+thing = "base:pickup"
+position = Vector3(8, 0.3, 35.5)

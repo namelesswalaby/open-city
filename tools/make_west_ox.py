@@ -210,8 +210,26 @@ def main_lots(plan):
         for part, east in [(boarded, -11), (garage, 4), (diner, -8), (market, 6)]:
             side = -1 if part["facing"] == "S" else 1
             part.update(x=x + east, z=z + side * (12.1 + part["footprint"][1] / 2))
-        for lot, east in zip(row, (-30, 15, -27)):
+        # The side streets serve the parking behind the shops. Keep their corners open.
+        for kind, name, facing, east in [
+                ("Bait and pawn", "bait_pawn", "S", -32),
+                ("Hardware store", "shops_hardware", "S", 19),
+                ("Corner market", "corner_market", "S", 33),
+                ("Dive bar", "dive_bar", "N", -35),
+                ("Laundromat", "homes_laundromat", "N", -21),
+                ("Slough Tackle", "strip_tackle", "N", 19)]:
+            model = OUR + name
+            width, depth = plan["models"][model]["size"]
+            side = -1 if facing == "S" else 1
+            part = dict(kind=kind, model=model, facing=facing, footprint=[width, depth + 2],
+                        x=x + east, z=z + side * (12.1 + (depth + 2) / 2))
+            extra = dict(zone="Main Street", road=OUR + "main", parts=[part])
+            row.append(extra)
+            lots.append(extra)
+        garage["z"] -= 3.5  # Two cars can wait beside the bay without covering its opening.
+        for lot, east in zip(row, (-8, 15, -33)):
             lot["parts"][1]["x"] = x + east
+            lot["parts"][1]["z"] = z + (-40 if lot["parts"][1]["facing"] == "S" else 26)
     return lots, row
 
 
@@ -226,25 +244,60 @@ def main_scenes():
                  '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]']
         for model in sorted({p["model"] for p in parts}):
             lines.append(f'[ext_resource type="PackedScene" path="res://mods/base/models/{model}.glb" id="{model}"]')
-        if side == 1 and LAYOUT == "B":
+        if LAYOUT == "B":
             lines.append('[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]')
+            if side == -1:
+                lines += ['[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_parking.glb" id="parking"]',
+                          '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
         lines += ['', '[node name="MainStreet" type="Node3D"]', 'script = ExtResource("block")',
                   'title = "West Ox Main Street"', 'ground_color = Color(0.38, 0.4, 0.26, 1)']
+        if side == 1 and LAYOUT == "B":
+            # The shop floors sit just above grade. A single level keeps the land out of the doors.
+            lines.append('level = true')
         for i, p in enumerate(parts):
             model = p["model"]
             # Lots mark the bounds center, which can be well away from a pole's foot.
             cx, cz = plan["models"][model]["center"]
             dx = p["x"] - MAIN_BLOCK[0] + side * cx
             dz = p["z"] - MAIN_BLOCK[1] - side * 50 + side * cz
+            # The road lifts the ground at the market door above the south block's pad.
+            lift = 0.068 if model == "west_ox_strip_market" else 0
             lines += ['', f'[node name="Piece{i}" parent="." instance=ExtResource("{model}")]',
-                      f'position = Vector3({dx:g}, 0, {dz:g})']
+                      f'position = Vector3({dx:g}, {lift:g}, {dz:g})']
             if side == 1:
                 lines.append('rotation = Vector3(0, 3.14159265, 0)')
-            if p["kind"] in ("Diner", "Auto repair garage", "Low Bank Market"):
+            if p["kind"] not in ("Boarded storefront", "Utility pole", "Street light"):
                 lines.append('metadata/walk_in = true')
-        if side == 1 and LAYOUT == "B":
-            lines += ['', '[node name="DirtLot" type="Node3D" parent="."]', 'script = ExtResource("paint")',
-                      'position = Vector3(28, 0, -27)', 'size = Vector2(16, 24)', 'color = Color(0.53, 0.43, 0.31, 1)']
+        if LAYOUT == "B":
+            def paint(name, east, north, width, depth, color, stripes=0):
+                lines.extend(['', f'[node name="{name}" type="Node3D" parent="."]',
+                              'script = ExtResource("paint")', f'position = Vector3({east}, 0, {north})',
+                              f'size = Vector2({width}, {depth})', f'color = Color({color}, 1)'])
+                if stripes:
+                    lines.append(f'stripes = {stripes}')
+
+            dirt = "0.53, 0.43, 0.31"
+            gravel = "0.46, 0.43, 0.38"
+            if side == 1:
+                paint("DirtLot", 33, -23, 18, 28, dirt)
+                paint("WornEdge", 33, -33, 18, 0.6, gravel)
+                paint("DinerPullIn", -19, -16, 46, 20, gravel)
+                paint("Bays", -10, -22, 12, 5, "0.76, 0.72, 0.6", 3)
+                paint("Walk", -14.5, -30, 2, 12, dirt)
+                paint("BarWalk", -42, -30, 1.5, 12, dirt)
+                paint("MarketWalk", 12.5, -30, 2, 12, dirt)
+            else:
+                paint("SharedStrip", 0, 14, 84, 20, gravel)
+                paint("Walk", -3.5, 28, 2, 22, dirt)
+                paint("EastWalk", 26, 28, 2, 22, dirt)
+                paint("WestWalk", -24, 30, 2, 18, dirt)
+                paint("GarageApron", 4, 35, 12, 6, gravel)
+                lines += ['', '[node name="TruckParking" parent="." instance=ExtResource("parking")]',
+                          'position = Vector3(-29, 0, 16)', 'rotation = Vector3(0, -1.57079633, 0)']
+                for i, vehicle in enumerate(["sedan", "pickup"]):
+                    lines += ['', f'[node name="Waiting{i}" type="Node3D" parent="."]',
+                              'script = ExtResource("spawn")', f'thing = "base:{vehicle}"',
+                              f'position = Vector3({i * 8}, 0.3, 35.5)']
         with open(os.path.join(root, "mods/base/blocks", f"west_ox_main_{facing.lower()}.tscn"), "w") as f:
             f.write("\n".join(lines) + "\n")
 

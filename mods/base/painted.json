@@ -761,11 +761,23 @@
     "sedan_painted": {"color": "#9c9c9b"},
     "tree_street_painted": {"color": "#445229"},
     "tree_street_painted_b": {"color": "#46552b"},
+    "west_ox_bait_pawn": {"lit": {"image": [1024, 1024], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[50, 307, 226, 389], [255, 307, 335, 389], [497, 307, 685, 389]]}},
+    "west_ox_bait_pawn_far": {"lit": {"image": [1024, 1024], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[50, 307, 226, 389], [255, 307, 335, 389], [497, 307, 685, 389]]}},
+    "west_ox_corner_market": {"lit": {"image": [1024, 1024], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[43, 371, 202, 453], [236, 371, 349, 453], [507, 371, 637, 453]]}},
+    "west_ox_corner_market_far": {"lit": {"image": [1024, 1024], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[43, 371, 202, 453], [236, 371, 349, 453], [507, 371, 637, 453]]}},
+    "west_ox_dive_bar": {"lit": {"image": [1024, 1024], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[109, 72, 228, 154], [474, 72, 578, 154], [669, 72, 773, 154]]}},
+    "west_ox_dive_bar_far": {"lit": {"image": [1024, 1024], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[109, 72, 228, 154], [474, 72, 578, 154], [669, 72, 773, 154]]}},
     "west_ox_shops_diner": {"lit": {"image": [1024, 1024], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[776, 544, 816, 584], [389, 357, 647, 454]]}},
     "west_ox_shops_diner_far": {"lit": {"image": [1024, 1024], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[776, 544, 816, 584], [389, 357, 647, 454]]}},
     "west_ox_shops_garage": {"lit": {"image": [1024, 1024], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[8, 816, 48, 856], [21, 581, 235, 678]]}},
     "west_ox_shops_garage_far": {"lit": {"image": [1024, 1024], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[8, 816, 48, 856], [21, 581, 235, 678]]}},
+    "west_ox_shops_hardware": {"lit": {"image": [1024, 1024], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[936, 232, 976, 272], [389, 437, 715, 534]]}},
+    "west_ox_shops_hardware_far": {"lit": {"image": [1024, 1024], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[936, 232, 976, 272], [389, 437, 715, 534]]}},
+    "west_ox_shops_parking": {"lit": {"image": [1024, 1024], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[600, 208, 640, 248]]}},
+    "west_ox_shops_parking_far": {"lit": {"image": [1024, 1024], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[600, 208, 640, 248]]}},
     "west_ox_strip_market": {"lit": {"image": [1024, 832], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[40, 115, 247, 216], [341, 115, 548, 216], [266, 129, 322, 195], [504, 777, 581, 786]], "rooms": [[[360, 536, 648, 648], [600, 8, 930, 368], [752, 696, 931, 754], [440, 776, 488, 808], [200, 272, 317, 463], [816, 536, 1011, 677], [664, 536, 796, 617], [8, 272, 184, 464], [504, 776, 581, 787]]]}},
-    "west_ox_strip_market_far": {"lit": {"image": [1024, 832], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[40, 115, 247, 216], [341, 115, 548, 216], [266, 129, 322, 195], [504, 777, 581, 786]]}}
+    "west_ox_strip_market_far": {"lit": {"image": [1024, 832], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[40, 115, 247, 216], [341, 115, 548, 216], [266, 129, 322, 195], [504, 777, 581, 786]]}},
+    "west_ox_strip_tackle": {"lit": {"image": [1024, 704], "step": 2, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[528, 98, 683, 199], [777, 98, 932, 199], [702, 112, 758, 178], [936, 401, 1013, 410]], "rooms": [[[632, 464, 920, 568], [8, 8, 278, 368], [8, 632, 187, 690], [936, 352, 984, 384], [656, 256, 773, 447], [8, 528, 250, 616], [496, 256, 640, 448], [936, 400, 1013, 411]]]}},
+    "west_ox_strip_tackle_far": {"lit": {"image": [1024, 704], "step": 1, "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": [[528, 98, 683, 199], [777, 98, 932, 199], [702, 112, 758, 178], [936, 401, 1013, 410]]}}
   }
 }
