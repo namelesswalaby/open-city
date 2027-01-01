@@ -8,12 +8,15 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_strip_market.glb" id="west_ox_strip_market"]
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_strip_tackle.glb" id="west_ox_strip_tackle"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 
 [node name="MainStreet" type="Node3D"]
 script = ExtResource("block")
 title = "West Ox Main Street"
 ground_color = Color(0.38, 0.4, 0.26, 1)
 level = true
+more = {"lamps_out": ["e"]}
 
 [node name="Piece0" parent="." instance=ExtResource("west_ox_shops_diner")]
 position = Vector3(-8, 0, -31.41)
@@ -44,23 +47,32 @@ position = Vector3(19, 0, -29.26)
 rotation = Vector3(0, 3.14159265, 0)
 metadata/walk_in = true
 
+[node name="Frontage" type="Node3D" parent="."]
+script = ExtResource("paint")
+position = Vector3(0, 0, -32)
+size = Vector2(85, 22)
+color = Color(0.54, 0.52, 0.47, 1)
+
 [node name="DirtLot" type="Node3D" parent="."]
 script = ExtResource("paint")
-position = Vector3(33, 0, -23)
-size = Vector2(18, 28)
+position = Vector3(33, 0, -16)
+size = Vector2(18, 42)
 color = Color(0.53, 0.43, 0.31, 1)
+feather = 1.7
 
 [node name="WornEdge" type="Node3D" parent="."]
 script = ExtResource("paint")
 position = Vector3(33, 0, -33)
 size = Vector2(18, 0.6)
 color = Color(0.46, 0.43, 0.38, 1)
+feather = 0.5
 
 [node name="DinerPullIn" type="Node3D" parent="."]
 script = ExtResource("paint")
 position = Vector3(-19, 0, -16)
 size = Vector2(46, 20)
 color = Color(0.46, 0.43, 0.38, 1)
+feather = 1.5
 
 [node name="Bays" type="Node3D" parent="."]
 script = ExtResource("paint")
@@ -69,20 +81,35 @@ size = Vector2(12, 5)
 color = Color(0.76, 0.72, 0.6, 1)
 stripes = 3
 
-[node name="Walk" type="Node3D" parent="."]
-script = ExtResource("paint")
-position = Vector3(-14.5, 0, -30)
-size = Vector2(2, 12)
-color = Color(0.53, 0.43, 0.31, 1)
+[node name="Parked0" type="Node3D" parent="."]
+script = ExtResource("spawn")
+thing = "base:sedan"
+position = Vector3(-9, 0.3, -22)
+rotation_degrees = Vector3(0, 0, 0)
 
-[node name="BarWalk" type="Node3D" parent="."]
-script = ExtResource("paint")
-position = Vector3(-42, 0, -30)
-size = Vector2(1.5, 12)
-color = Color(0.53, 0.43, 0.31, 1)
+[node name="Parked1" type="Node3D" parent="."]
+script = ExtResource("spawn")
+thing = "base:borg_220"
+position = Vector3(-24, 0.3, -21)
+rotation_degrees = Vector3(0, 0, 0)
 
-[node name="MarketWalk" type="Node3D" parent="."]
-script = ExtResource("paint")
-position = Vector3(12.5, 0, -30)
-size = Vector2(2, 12)
-color = Color(0.53, 0.43, 0.31, 1)
+[node name="Parked2" type="Node3D" parent="."]
+script = ExtResource("spawn")
+thing = "base:van"
+position = Vector3(34, 0.3, -31)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Lamp0" type="Node3D" parent="."]
+script = ExtResource("lamp")
+position = Vector3(-28, 0, -38)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Lamp1" type="Node3D" parent="."]
+script = ExtResource("lamp")
+position = Vector3(0, 0, -38)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Lamp2" type="Node3D" parent="."]
+script = ExtResource("lamp")
+position = Vector3(13.6, 0, -38)
+rotation_degrees = Vector3(0, 180, 0)

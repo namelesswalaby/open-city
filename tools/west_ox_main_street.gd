@@ -10,6 +10,10 @@ const Daylight := preload("res://core/daylight.gd")
 @export var approaches: Dictionary
 @export var lanes: Array[float]
 @export var walks: Dictionary
+@export var turn_center: Vector2
+@export var turn_radius: float
+@export var garage: Vector2
+@export var garage_start: Vector2
 
 
 func _say(ok: bool, what: String) -> void:
@@ -154,7 +158,7 @@ func _light(shop: Node3D) -> void:
 	_say(night > 0.9 and lit, "market room at 23:00, night %.2f" % night)
 
 
-func _pickup(label: String, start: Vector2, finish: Vector2, back: bool) -> void:
+func _pickup(label: String, start: Vector2, finish: Vector2, back: bool, turn := false) -> void:
 	var me: Node3D = main.local_player()
 	var direction := (finish - start).normalized()
 	var at := _land(start.x, start.y) + Vector3.UP * 0.9
@@ -171,6 +175,19 @@ func _pickup(label: String, start: Vector2, finish: Vector2, back: bool) -> void
 		car.queue_free()
 		return
 	var health: float = car.health
+	var route := PackedVector2Array()
+	if turn:
+		var center := block + turn_center
+		var entry := center - Vector2(0, turn_radius)
+		var lead := ceili(start.distance_to(entry))
+		for i in lead:
+			route.append(start.move_toward(entry, i))
+		for i in 33:
+			route.append(center + Vector2(-sin(PI * i / 32), -cos(PI * i / 32)) * turn_radius)
+		for i in range(1, lead):
+			route.append(center + Vector2(i, turn_radius))
+		route.append(Vector2(start.x, center.y + turn_radius))
+	var near := 0
 	var worst := 0.0
 	var arrived := false
 	for leg in (2 if back else 1):
@@ -179,6 +196,26 @@ func _pickup(label: String, start: Vector2, finish: Vector2, back: bool) -> void
 		arrived = false
 		for frame in 60 * 45:
 			var here := Vector2(car.global_position.x, car.global_position.z)
+			if turn:
+				while near + 1 < route.size() and here.distance_to(route[near + 1]) < here.distance_to(route[near]):
+					near += 1
+				var before := route[maxi(0, near - 1)]
+				var after := route[mini(route.size() - 1, near + 1)]
+				var closest := Geometry2D.get_closest_point_to_segment(here, before, after)
+				worst = maxf(worst, here.distance_to(closest))
+				if near >= route.size() - 2:
+					arrived = car.global_basis.z.x > 0.8 and car.linear_velocity.x > 0
+					break
+				if worst > 2.0 or car.health < health:
+					print("WEST_OX_MAIN turn at ", here - block, " aiming along ", route[near] - block, " heading ", car.global_basis.z)
+					break
+				var look := _on(route, near, 4.0)
+				var aim_local := car.to_local(Vector3(look.x, car.global_position.y, look.y))
+				var steer_to := clampf(atan2(aim_local.x, aim_local.z) * 3.0, -1.0, 1.0)
+				var moving: float = car.linear_velocity.length()
+				me.auto_drive = Vector3(clampf((2.8 - moving) * 0.8, 0.0, 1.0), steer_to, clampf(moving - 3.3, 0.0, 1.0))
+				await get_tree().physics_frame
+				continue
 			var error := (here - start).cross(direction)
 			worst = maxf(worst, absf(error))
 			if (target - here).dot(direction) * sign < 0.8:
@@ -196,11 +233,20 @@ func _pickup(label: String, start: Vector2, finish: Vector2, back: bool) -> void
 		await get_tree().create_timer(1.0).timeout
 		if not arrived:
 			break
-	_say(arrived and worst <= 1.2 and car.health >= health, "pickup %s at %s, departure %.2f m" % [label, car.global_position, worst])
+	_say(arrived and worst <= (2.0 if turn else 1.2) and car.health >= health, "pickup %s at %s, departure %.2f m" % [label, car.global_position, worst])
 	car.rpc_id(1, "request_exit")
 	await get_tree().create_timer(1.0).timeout
 	me.auto_drive = null
 	car.queue_free()
+
+
+func _street_lights() -> void:
+	var counts := [0, 0]
+	for lamp: OmniLight3D in get_tree().get_nodes_in_group("street_lights"):
+		var pos := lamp.global_position
+		if lamp.visible and lamp.light_energy > 0 and absf(pos.x - block.x) < 40 and absf(pos.z - block.y) < 15:
+			counts[0 if pos.z < block.y else 1] += 1
+	_say(counts[0] >= 3 and counts[1] >= 3, "street lamps lit north %d south %d" % counts)
 
 
 func _parking() -> void:
@@ -218,8 +264,12 @@ func _parking() -> void:
 		var b := _land(finish.x, finish.y) + Vector3.UP * 1.15
 		_say(_goes(box, basis, a, b) == 1.0, name + " access clear")
 		if multiplayer.is_server() and broke.is_empty():
-			await _pickup(name + " in and out", start, finish, true)
+			if name == "market":
+				await _pickup("market turn and forward exit", start, finish, false, true)
+			else:
+				await _pickup(name + " in and out", start, finish, true)
 	if multiplayer.is_server() and broke.is_empty():
+		await _pickup("garage bay in and out", block + garage_start, block + garage, true)
 		for offset in lanes:
 			var mid := block + Vector2(0, offset)
 			var along := Vector2(signf(offset) * 32, 0)
@@ -279,6 +329,7 @@ func run() -> void:
 			_walk("sidewalk %d" % side, mid - Vector2(32, 0), mid + Vector2(32, 0), true)
 		await get_tree().physics_frame
 		await _shops()
+		_street_lights()
 		main.local_player().set_physics_process(true)
 		await _parking()
 		if "--west-ox-faults" in OS.get_cmdline_user_args():

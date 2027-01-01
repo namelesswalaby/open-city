@@ -20,11 +20,15 @@ extends Node3D
 @export var stripes := 0.0
 ## How wide each stripe's line is, in metres.
 @export var stripe_width := 0.12
+## Width in meters of the worn edge of a dirt or gravel lot. Zero keeps a sharp edge.
+@export var feather := 0.0
 
 
 func block_item(at: Transform3D) -> Dictionary:
 	var quarter := absf(at.basis.x.z) > 0.7
 	var data := {"pos": [at.origin.x, 0, at.origin.z], "size": [size.y if quarter else size.x, 0, size.x if quarter else size.y], "color": "#" + color.to_html(false)}
+	if feather > 0.0:
+		data["feather"] = feather
 	if stripes > 0.0:
 		data["stripes"] = [stripes, stripe_width]
 	return {"list": "paint", "data": data}

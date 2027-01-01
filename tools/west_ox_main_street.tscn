@@ -13,3 +13,7 @@ doors = {"west_ox_shops_garage": Vector2(0, 6), "west_ox_shops_diner": Vector2(0
 walks = {"west_ox_shops_garage": Vector2(-3.5, -29), "west_ox_shops_diner": Vector2(-14.5, 31), "west_ox_strip_market": Vector2(12.5, 29), "west_ox_strip_tackle": Vector2(12.5, 29), "west_ox_shops_hardware": Vector2(26, -29), "west_ox_bait_pawn": Vector2(-24, -28), "west_ox_corner_market": Vector2(26, -29), "west_ox_homes_laundromat": Vector2(-14.5, 31), "west_ox_dive_bar": Vector2(-42, 29)}
 approaches = {"market": [Vector2(50, 31), Vector2(31, 31)], "diner": [Vector2(-50, 37), Vector2(-8, 37)], "shared": [Vector2(50, -32), Vector2(-12, -32)]}
 lanes = Array[float]([-5.25, -1.75, 1.75, 5.25])
+turn_center = Vector2(35, 40)
+turn_radius = 9.0
+garage_start = Vector2(4, -5.25)
+garage = Vector2(4, -22)
