@@ -97,6 +97,13 @@ SQUARES = hand.squares()
 cells = hand.cells
 
 
+def lower(H):
+    """Keep the road's grading from lifting the front of the switch house."""
+    for i in (-74, -73):
+        for j in (87, 88):
+            H[i, j] = 30.4
+
+
 def write():
     for name in SQUARES:
         path = BASE / "blocks" / (name + ".tscn")
@@ -157,8 +164,12 @@ def check():
 
     require([w for w in region["ways"] if w["name"] == STREET["name"]] == [STREET]
             and BREAK != "street", "Viaduct Street from the foot to Sixth")
-    require(all(sum(c["at"] == at for c in region["cells"]) == 1 for at in [c["at"] for c in cells()]),
+    require(all(sum(c["at"] == ours["at"] for c in region["cells"]) == 1 for ours in cells()),
             "one owner per square")
+    heights = region["heights"]
+    ox, oz = heights["origin"]
+    require(all(heights["rows"][j - oz][i - ox] == 30.4 for i in (-74, -73) for j in (87, 88)),
+            "the yard and street share one level")
     require([[-72, 88], [-64, 88]] in region["roads"] and [[-72, 88], [-72, 93]] in region["roads"],
             "the two standing arms at Sixth")
     plan = quarter.layout()
