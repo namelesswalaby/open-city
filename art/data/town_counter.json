@@ -1,0 +1,30 @@
+{
+  "model": "town_counter",
+  "file": "mods/base/models/town_counter.glb",
+  "skin": "mods/base/models/people_painted/town_counter.json",
+  "reads": "man",
+  "head": [
+    0.148,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7864,
+    "corners": 4583
+  },
+  "far": {
+    "triangles": 1326,
+    "corners": 957
+  },
+  "parts": {
+    "triangles": 4312,
+    "bytes": 745260
+  },
+  "skin_bytes": 671495,
+  "notes": "One counter worker in a red cap, modelled and painted by art/town_counter.py: a smooth skin on the game's nineteen bones, one image."
+}

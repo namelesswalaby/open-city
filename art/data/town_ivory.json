@@ -1,0 +1,30 @@
+{
+  "model": "town_ivory",
+  "file": "mods/base/models/town_ivory.glb",
+  "skin": "mods/base/models/people_painted/town_ivory.json",
+  "reads": "woman",
+  "head": [
+    0.1538,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7704,
+    "corners": 4485
+  },
+  "far": {
+    "triangles": 1310,
+    "corners": 950
+  },
+  "parts": {
+    "triangles": 4285,
+    "bytes": 992380
+  },
+  "skin_bytes": 659810,
+  "notes": "One woman in brass glasses, modelled and painted by art/town_ivory.py: a smooth skin on the game's nineteen bones, one image."
+}

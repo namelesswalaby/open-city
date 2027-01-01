@@ -1,0 +1,30 @@
+{
+  "model": "town_copper",
+  "file": "mods/base/models/town_copper.glb",
+  "skin": "mods/base/models/people_painted/town_copper.json",
+  "reads": "woman",
+  "head": [
+    0.1494,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7032,
+    "corners": 4161
+  },
+  "far": {
+    "triangles": 1248,
+    "corners": 902
+  },
+  "parts": {
+    "triangles": 4069,
+    "bytes": 780768
+  },
+  "skin_bytes": 615790,
+  "notes": "One woman in a dark jacket, modelled and painted by art/town_copper.py: a smooth skin on the game's nineteen bones, one image."
+}

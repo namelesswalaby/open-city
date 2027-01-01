@@ -1,0 +1,30 @@
+{
+  "model": "town_chestnut",
+  "file": "mods/base/models/town_chestnut.glb",
+  "skin": "mods/base/models/people_painted/town_chestnut.json",
+  "reads": "man",
+  "head": [
+    0.1571,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7428,
+    "corners": 4346
+  },
+  "far": {
+    "triangles": 1278,
+    "corners": 928
+  },
+  "parts": {
+    "triangles": 4145,
+    "bytes": 982180
+  },
+  "skin_bytes": 640355,
+  "notes": "One older man in a red cardigan, modelled and painted by art/town_chestnut.py: a smooth skin on the game's nineteen bones, one image."
+}

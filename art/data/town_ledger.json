@@ -1,0 +1,30 @@
+{
+  "model": "town_ledger",
+  "file": "mods/base/models/town_ledger.glb",
+  "skin": "mods/base/models/people_painted/town_ledger.json",
+  "reads": "man",
+  "head": [
+    0.1533,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7474,
+    "corners": 4352
+  },
+  "far": {
+    "triangles": 1294,
+    "corners": 925
+  },
+  "parts": {
+    "triangles": 4167,
+    "bytes": 803532
+  },
+  "skin_bytes": 641658,
+  "notes": "One office worker in a teal tie, modelled and painted by art/town_ledger.py: a smooth skin on the game's nineteen bones, one image."
+}
