@@ -92952,15 +92952,18 @@ The version number is given when it lands.
 - Two small models: a goalpost and a heap of coal. The three big buildings were already made and painted, and placed nowhere.
 - `tools/oxgate_stadium.gd`: the check in the real game. `tools/oxgate_stadium_views.json`: where its pictures are taken from, at street level.
 - Mended after the first Windows pictures: Station Street has its light curb on the college's side; the coal yard's asphalt fills its corner and reaches the plant's big doors, with no strip of grass between; the sidewalk no longer stops dead at the plant's west corner. About 25 people bunched between the plant and the fieldhouse: one long sidewalk was the only way to walk, so everyone was on it, going the same way. They now also walk to the yard, the court, the field and the lot.
+- A second reader's points, mended: the ground under the grandstand's west half ran downhill, up to 15 cm under its foot; it is level now from end to end (two corners of the map). A goalpost's crossbar and uprights are solid, so a ball comes back off them. The football starts inside one square.
 - The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
 
 **Verified.**
-- On foot: OXGATE_STADIUM_GAME: PASS (run 8a52be1e5b). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- On foot: OXGATE_STADIUM_GAME: PASS (run 0b82e2ce96). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
 - At the wheel: OXGATE_STADIUM_GAME: PASS (run a3f70a4314). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
-- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run c3134be620)
-- The land check: LAND: PASS (13 verdicts) (run 1ca6adcf0a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ce8fb808cf)
+- The land check: LAND: PASS (13 verdicts) (run 6c4b0c6a7b)
 - The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run 59774b5330)
 - The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
+- The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
+- A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
 - A post on the sidewalk: OXGATE_STADIUM_GAME: FAIL (1) (run 61ec862841, made fault --break=post)
 - A building read as missing: OXGATE_STADIUM_GAME: FAIL (1) (run 59e90a4793, made fault --break=gone)
 - A box across the grandstand's stair: OXGATE_STADIUM_GAME: FAIL (1) (run eb881841ac, made fault --break=stair)

@@ -667,7 +667,7 @@ The other files in `tools/`:
 - `tools/oxgate_freight_row_routes.json`: the ways it walks and drives, in world metres, written by the maker (never edited by hand).
 - `tools/oxgate_freight_row_views.json`: Camera views for `-- --host --map=base:region --shots --views=tools/oxgate_freight_row_views.json`.
 - `tools/make_oxgate_stadium.py`: Oxgate University north of Station Street, five squares as Godot scenes: the heating plant and its coal yard, the fieldhouse, the field with its grandstand, the parking lot; ends `OXGATE_STADIUM: PASS` or `FAIL` (its made faults are in the table above).
-- `tools/oxgate_stadium.gd`: Check: those squares in the real game, walked, climbed by the keys and driven: `godot --headless --path . tools/oxgate_stadium.tscn -- --solo --map=base:region`; ends `OXGATE_STADIUM_GAME: PASS` or `FAIL`.
+- `tools/oxgate_stadium.gd`: Check: those squares in the real game, walked, climbed by the keys and driven: `godot --headless --path . tools/oxgate_stadium.tscn -- --solo --map=base:region`; ends `OXGATE_STADIUM_GAME: PASS` or `FAIL` (`--only=small` for the ground under the stand and the goalposts alone, `--only=walk`, `--only=drive`; `--break=slope`, `bar`, `post`, `lane`, `gone` and `stair` must FAIL).
 - `tools/oxgate_stadium.tscn`: the scene that check runs in.
 - `tools/oxgate_stadium_routes.json`: the ways it walks and drives, in world metres, written by the maker (never edited by hand).
 - `tools/oxgate_stadium_views.json`: Camera views for `-- --host --map=base:region --shots --views=tools/oxgate_stadium_views.json`.
