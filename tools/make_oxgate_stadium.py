@@ -120,7 +120,8 @@ P = {
 W.PIECES, W.BUILT, W.ON, W.FAULT_IN = {14: P}, (14,), [14], 14
 W.ROUTES = {}                                                 # (the cereal works' truck routes are that maker's to check; this one's are TRUCKS below)
 RAISE = {"Grandstand": 0.04}                                  # m: it stands across two squares, and only one of them can level the ground for it
-BALLS = [("Football", -6950.0, FIELD_Z), ("Basketball", -7123.0, 7570.0)]
+LEVEL = {(-70, 76): 30.8, (-70, 77): 30.9}                     # the map's two corners at the grandstand's west end, as high as the two at its middle
+BALLS = [("Football", -6948.6, FIELD_Z), ("Basketball", -7123.0, 7570.0)]
 # The drawing's rectangle each thing stands on, and ours: a building by its model's box, a yard or a lot by its paint.
 DRAWN = {"heating": "HeatingPlant", "fieldhouse": "Fieldhouse", "grandstand": "Grandstand", "coal": "CoalYard", "parking": "Lot"}
 # Where people walk, a round for each square from the west, in world metres, walked out and back. Along the street alone, everybody on
@@ -188,6 +189,13 @@ TRUCKS = {
     "off Station Street through the stadium's lot and out": curve([(-6805, 7648.2), (-6831, 7648.2), (-6831, 7567), (-6769, 7567), (-6769, 7648.2), (-6795, 7648.2)], 10),
 }
 STREETS = [(-7257, 7643, -6643, 7657)]                        # what of the streets a truck may use: Station Street
+
+
+def lower(H):
+    """The map's corners under the grandstand's west half (tools/make_region.py, once the roads are laid)."""
+    for c, y in LEVEL.items():
+        H[c] = y
+    return H
 
 
 def write():

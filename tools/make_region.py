@@ -3466,6 +3466,7 @@ def build():
             for z in range(52, 58):
                 H[x, z] = 16.0
     make_oxgate_works_west.lower(H)
+    make_oxgate_stadium.lower(H)  # (the university's grandstand lies across two squares, level from end to end)
     make_oxgate_cereal.lower(H)  # (Oxgate's cereal works stand on one level: tools/make_oxgate_cereal.py)
     river = make_oxgate_river.IN_THE_MAP
     if river:

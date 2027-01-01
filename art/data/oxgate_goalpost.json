@@ -1,11 +1,11 @@
 {
   "model": "oxgate_goalpost",
   "file": "mods/base/models/oxgate_goalpost.glb",
-  "bytes": 8236,
-  "blender": "5.3.0",
-  "built": "2026-12-31",
-  "build_seconds": 0.07,
-  "triangles": 108,
+  "bytes": 11484,
+  "blender": "5.3.1",
+  "built": "2027-01-01",
+  "build_seconds": 0.1,
+  "triangles": 168,
   "size_m": [
     5.75,
     1.72,
@@ -42,7 +42,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 24,
+      "triangles": 84,
       "roles": [
         "yellow"
       ]
