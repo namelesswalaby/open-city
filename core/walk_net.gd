@@ -114,12 +114,9 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 	var c := conf()
 	var lane_most := float(c["lane_most"])
 	var apart := float(c.get("second_apart", 40.0))
-	# Vector2i(loop, loop) -> its candidates, each one number: the distance (in 2^-19 m), then i, then j, so the engine
-	# sorts them itself. As arrays sorted by a function of ours, two long pavements side by side were 454,196 calls and
-	# 95 ms in one step, which no slice could break (NAM-180).
-	var pairs := {}
+	var pairs := {}                         # Vector2i(loop, loop) -> [[distance, i, j], ...]
 	for i in points.size():
-		if _budget > 0 and i % 16 == 0:
+		if _budget > 0 and i % 64 == 0:
 			await _pause(city)
 		var li := loop_of[i]
 		if not only.is_empty() and not only.has(li):
@@ -133,30 +130,28 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 				continue
 			var key := Vector2i(mini(li, lj), maxi(li, lj))
 			if not pairs.has(key):
-				pairs[key] = PackedInt64Array()
-			pairs[key].append((int(d * 524288.0) << 36) | (i << 18) | j)
+				pairs[key] = []
+			pairs[key].append([d, i, j])
 	for key in pairs:
 		if _budget > 0:
 			await _pause(city)
 		if _city_gone:
 			return
-		var cands: PackedInt64Array = pairs[key]
-		cands.sort()
+		var cands: Array = pairs[key]
+		cands.sort_custom(func(x, y): return x[0] < y[0])
 		var made: Array = []
 		var tries := 0
-		for cand: int in cands:
+		for cand: Array in cands:
 			if made.size() >= 2 or tries >= 12:
 				break
-			var i := (cand >> 18) & 0x3FFFF
-			var j := cand & 0x3FFFF
-			var a: Vector3 = points[i]
-			var b: Vector3 = points[j]
+			var a: Vector3 = points[cand[1]]
+			var b: Vector3 = points[cand[2]]
 			if not made.is_empty() and (made[0] as Vector3).distance_to(a) < apart:
 				continue
 			tries += 1
 			if city != null and not _can_cross(city, a, b, lane_most):
 				continue
-			_link(i, j)
+			_link(cand[1], cand[2])
 			made.append(a)
 			crossings += 1
 
