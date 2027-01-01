@@ -7,23 +7,24 @@
     0.1556,
     0.1981
   ],
+  "hand": 0.1926,
   "blender": "5.3.0",
   "image": [
     1024,
     1024
   ],
   "near": {
-    "triangles": 7468,
-    "corners": 4368
+    "triangles": 7464,
+    "corners": 4348
   },
   "far": {
-    "triangles": 1294,
-    "corners": 939
+    "triangles": 1290,
+    "corners": 938
   },
   "parts": {
-    "triangles": 4174,
-    "bytes": 961412
+    "triangles": 4170,
+    "bytes": 954448
   },
-  "skin_bytes": 619465,
+  "skin_bytes": 617405,
   "notes": "One cook, modelled and painted by art/town_cook.py: a smooth skin on the game's nineteen bones, one image."
 }

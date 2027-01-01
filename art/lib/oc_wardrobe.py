@@ -106,7 +106,7 @@ KNOWN = {
     "hair": "badge bun colour curly full grey grey_colour hat hat_colour light peak style",
     "top": "apron button check colour cord dark flare foot hem kind laid letter loose neck open rib rows sleeve slope stripe thread under under_foot under_neck vest",
     "low": "band cargo colour crease cut dark kind light",
-    "shoes": "colour kind lace sole stripe toe tongue welt",
+    "shoes": "colour heel kind lace sole toe tongue welt",
 }
 
 
@@ -301,7 +301,7 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
     K.SHOE = SHOES["trainer" if shoes.get("kind", "trainer") == "trainer" else "work"]
     if male:
         K.PALM, K.FINGERS, K.TIP, K.THUMB = HIS_HANDS
-    K.SHADE, K.BARE = .48, bare is not None
+    K.SHADE, K.BARE = .36, bare
     K.OPEN = top.get("open", (9.0, .1, .0))                            # only what opens down the front has one
     K.CLOTH, K.DENIM, K.SKIN, K.SKIN_DARK, K.BLUSH, K.NAIL = top.get("colour", "#6d7b6e"), low.get("colour", "#3f5a86"), tone["skin"], tone["dark"], tone["blush"], tone["nail"]
     K.DENIM_DARK, K.DENIM_LIGHT = low.get("dark", shade(K.DENIM, .62)), low.get("light", shade(K.DENIM, 1.5, 1.45, 1.35))
@@ -693,8 +693,7 @@ def paint_trainer(shoes):
         c.lay(tongue, shoes.get("tongue", K.TOE), .8)
         for z0 in (.046, .062, .078, .094, .108):
             c.lay(np.clip((.025 - x) / .002 + .5, 0, 1) * band(z + .2 * x, z0, z0 + .0055, .0012) * (up > .1), shoes.get("lace", "#ece8de"))
-        for z0 in (.010, .030):
-            c.lay((x > .026) * band(z - z0 - (y - .03) * .8, 0, .010, .0015) * (y > .026) * (y < .070), shoes.get("stripe", K.SOLE))
+        c.lay(np.clip((-.030 - z) / .002 + .5, 0, 1) * (y > .026), shoes.get("heel", K.SOLE), .9)       # a plain patch at the heel: slanted stripes belong to somebody
         c.lay(np.clip((.0250 - y) / .0015 + .5, 0, 1), K.SOLE)
         c.lay(band(y, .0235, .0260, .001), shade(K.SOLE, .55), .7)
         c.lay(np.clip((.0060 - y) / .0015 + .5, 0, 1), shade(K.SOLE, .45))

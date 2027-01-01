@@ -7,6 +7,7 @@
     0.1553,
     0.1946
   ],
+  "hand": 0.191,
   "blender": "5.3.0",
   "image": [
     1024,
@@ -22,8 +23,8 @@
   },
   "parts": {
     "triangles": 4159,
-    "bytes": 840344
+    "bytes": 839060
   },
-  "skin_bytes": 625987,
+  "skin_bytes": 625821,
   "notes": "One clerk, modelled and painted by art/town_clerk.py: a smooth skin on the game's nineteen bones, one image."
 }

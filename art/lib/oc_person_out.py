@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 FAR_SHARE = 0.34            # of the near model's triangles
 DRAWN = 512                 # the islands are laid out on an image this wide,
 SCALE = 2                   # and painted this many times as large: a face has to hold close up on a 4K screen
+KNUCKLE = .094                                        # the middle knuckle, below the wrist (town_woman.py, hand)
 ROUND = ("face", "hair", "ear", "brim", "bun")      # what the near model draws with four triangles for one, bent to the form: a head is looked at, and seen against the sky
 CUT = (300, 470, 40, 28)    # where the image is flesh: the ends of a severed part
 PARTS = {                   # a part: the bones it carries, the bone it turns with, what it hangs from
@@ -114,7 +115,8 @@ def far_model(b, share, keep=None):
     U = np.array([[luv[l].uv[:] for l in t.loops] for t in done.loop_triangles])
     far = ob.Body(b.W, b.H)
     far.P, far.T = P, T
-    N = far.normals()
+    gone = np.array([np.argmin(((b.P - p) ** 2).sum(1)) for p in P])       # the point of the near model each was
+    N = far.normals(b.turned()[gone])
     bpy.data.objects.remove(o)
     return split(P, N, T, U, weights)
 
@@ -264,7 +266,8 @@ def rounded(b, isles, bend=.75):
         T += [(i, ij, ki), (ij, j, jk), (ki, jk, k), (ij, jk, ki)]
         U += [(u[0], uij, uki), (uij, u[1], ujk), (uki, ujk, u[2]), (uij, ujk, uki)]
     out.P, out.T, out.U, out.w = np.array(P), np.array(T), np.array(U), w
-    out.N = out.normals()
+    under = b.turned()
+    out.N = out.normals(np.concatenate([under, np.zeros(len(out.P) - len(under), bool)]))
     return out
 
 
@@ -294,6 +297,7 @@ def finish(b, tw):
     rec = {"model": name, "file": "mods/base/models/%s.glb" % name, "skin": "mods/base/models/people_painted/%s.json" % name,
            "reads": getattr(tw, "READS", "woman"),
            "head": [round(2 * float(tw.HEAD.v[:, 0].max()), 4), round(float(tw.HEAD.v[:, 1].max() - tw.HEAD.v[:, 2].min()), 4)],      # wide, deep: no hair
+           "hand": round(tw.HAND * tw.LONG * (KNUCKLE + max(f[1] for f in tw.FINGERS)), 4),      # laid flat, as a survey measures it: they hang curled
            "blender": bpy.app.version_string, "image": [b.W, b.H],
            "near": {"triangles": len(near["tris"]), "corners": len(near["p"])}, "far": {"triangles": len(far["tris"]), "corners": len(far["p"])},
            "parts": {"triangles": cut, "bytes": os.path.getsize(glb)}, "skin_bytes": os.path.getsize(out),

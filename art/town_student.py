@@ -17,7 +17,7 @@ kit = oc_wardrobe.dress(NAME, WHO, READS,
                         face=dict(wide=.97, jaw=-.03, cheeks=.97, flesh=.90, nose=1.0, mouth=1.1, eyes="brown", open=.0056, brow_wide=[.0054, .0052, .0018]),
                         hair=dict(style="man", colour="#241812", light="#5a3d2a", curly=.014, full=1.16),
                         top=dict(kind="hoodie", colour="#6e1f2c", hem=.875, loose=.08, letter=("#e3c368", "#f2ead6")),
-                        low=dict(colour="#4c6486", cut=.010), shoes=dict(colour="#23252a", sole="#ece9e2", stripe="#ece9e2", toe="#34373d"))
+                        low=dict(colour="#4c6486", cut=.010), shoes=dict(colour="#23252a", sole="#ece9e2", heel="#8c2f3a", toe="#34373d"))
 kit.WHO, kit.READS = WHO, READS
 
 if __name__ == "__main__":

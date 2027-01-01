@@ -39,7 +39,8 @@ the old model's. A mod that has its own `figures/person.json` adds its own there
 
 `python3 tools/body_sizes.py` measures every painted person against the US Army's 2012 body survey (`art/data/body_sizes.json`
 says where the numbers come from and why they may be used). Run it after building anybody new. What sets the sizes: `span`
-(shoulders), `wide`, `deep` and `belly` (trunk), `HAND` (the whole hand), `LONG` (its length alone). The survey covers soldiers of 17
+(shoulders), `wide`, `deep` and `belly` (trunk), `HAND` (the whole hand), `LONG` (its length alone; it is measured laid flat,
+as the survey does, and hangs curled). The survey covers soldiers of 17
 to 58; for people past 60 only height and waist are known here, so an older body's other sizes rest on the same range.
 
 ## Faces
