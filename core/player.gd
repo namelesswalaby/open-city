@@ -3003,7 +3003,7 @@ func _solid_box(v: Node3D) -> AABB:
 func _no_way_out() -> void:
 	stop_to_leave = false
 	_thud()
-	var over: bool = riding >= 0 and vehicle.driver_id == 0 and not vehicle.autopilot \
+	var over: bool = riding >= 0 and not vehicle.wrecked and not vehicle.flooded and vehicle.driver_id == 0 and not vehicle.autopilot \
 			and (vehicle.home_place == "" or vehicle._home_wheel(peer_id))
 	if over:
 		_over = 5.0

@@ -103,6 +103,11 @@ func run(m: Node, which: String) -> void:
 		await _swapped("W20", true)
 		await _finish()
 		return
+	if OS.get_cmdline_user_args().has("--wayout-only=ends"):
+		for id in ["base:county_cruiser", LONG, "base:sedan"]:
+			await _case("W2", id, 1, false, 2)
+		await _finish()
+		return
 	await _case("W1", "base:bus", 1, false, 0)
 	for id in ["base:bus", "base:tank", "base:county_cruiser", LONG, "base:sedan"]:
 		await _case("W2", id, 1, false, 2)
@@ -276,6 +281,9 @@ func _case(tag: String, id: String, who: int, rides: bool, sides: int, speed := 
 		_say(unhurt and not still and me.vehicle == null and me.global_position.distance_to(O + Vector3(20, 0, 0)) < 1.0, "%s: out %s, %.1f m from where they were put; health at the least %.0f" % [name_is, not still, me.global_position.distance_to(O + Vector3(20, 0, 0)), least])
 	else:
 		_say(unhurt and not still and not bool(_says.get("seat", true)) and _says.get("in", -1) == 0, "%s: out %s; %s" % [name_is, not still, how])
+	_yard_empty(tag, v)
+	if is_instance_valid(v):      # (a police car somebody has driven is kept when its square is put away, and came back under the next one)
+		v.set_meta("data", {"id": id, "xform": v.transform, "transient": true})
 	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
 	if who != 1:
 		_ashore.rpc_id(who)
@@ -341,6 +349,9 @@ func _over(tag: String, id: String, who: int) -> void:
 	_say(seated and over and bool(first.get("seat", false)) and first.get("told", []) == ["No room to get out", "You move over to the wheel."] and float(first.get("off", INF)) < 2.0 and drove > 12.0 and out and well >= had and _hits == 0,
 		"%s %s, every place blocked, the %s a passenger and nobody at the wheel (%s): told %s, never more than %.1f m from its middle, at the wheel %s; an end opened, drove %.1f m; out %s; health %.0f of %.0f, run over %d times" % [
 			tag, id.get_slice(":", 1), "host" if who == 1 else "guest", seated, first.get("told"), first.get("off", INF), over, drove, out, well, had, _hits])
+	_yard_empty(tag, v)
+	if is_instance_valid(v):      # (a police car somebody has driven is kept when its square is put away, and came back under the next one)
+		v.set_meta("data", {"id": id, "xform": v.transform, "transient": true})
 	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
 	if who != 1:
 		_ashore.rpc_id(who)
@@ -453,6 +464,13 @@ func _swapped(tag: String, driven: bool) -> void:
 		v.queue_free()
 	_build.rpc(AABB(), -1)
 	await _wait(0.4)
+
+
+## Nothing but `v` stands in the yard, or `v` stood on it and was measured half a metre up.
+func _yard_empty(tag: String, v: Node3D) -> void:
+	for e: Node in main.entities.get_children():
+		if e != v and e.is_in_group("vehicles") and not e.is_queued_for_deletion() and (e as Node3D).global_position.distance_to(O) < 9.0:
+			_say(false, "%s: a %s was still in the yard from before" % [tag, e.get("def_id")])
 
 
 @rpc("authority", "call_local", "reliable")

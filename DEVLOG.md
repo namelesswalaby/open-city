@@ -93214,27 +93214,27 @@ How long a player lives standing still, full health to dead:
 **What a player now has.** The use key in a wreck or a flooded car looks for room up to 15 m round it and 30 m over it. With nothing free anywhere, it put the player on the roof without looking, inside whatever was there, and that hurt them. Now they stay in the seat and hear "No room to get out", and can get out once there is room.
 
 **What changed.**
-- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word.
-- `mods/base/scripts/police.gd`: a police car that backs off a wall no longer goes on steering away from it afterwards. The half second now runs while it backs out too.
-- `tools/way_out.gd`: W21, and made fault `--wayout-break=roof`. Stricter.
+- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word. A passenger with no way out of a wreck or a flooded car is no longer moved over to its wheel.
+- `tools/way_out.gd`: W21, and made fault `--wayout-break=roof`. Stricter. W2 failed once by chance in 120 steps: a police car somebody had driven is kept when its square is put away, and came back under the next test car. The test now takes it away, and fails if anything else stands in its yard. `--wayout-only=ends` runs those cases alone, in a minute.
 - `tools/wedged_unit.gd`: the crew count as arrived only by the player, and not out of a wreck. Stricter. Its heading names the map.
 - `tools/guest_spot.gd`: a sedan is measured at its real half length, 2.1 m. Stricter. `tools/net_interest.gd`: its two people start on the ground, not some metres over it.
 
 **Verified.**
-- Every way out, a host and a guest: WAYOUT: PASS (run 9614bd6cdd)
-- The game before this change, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 3820634dcb, with --wayout-solo, core/ and mods/ as in 0.1.1098). Both are W21.
-- The roof put back, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run f275dbf33e, with --wayout-solo, made fault --wayout-break=roof)
-- A police car against a wall: WEDGED_UNIT: PASS (run 1c6573077d)
-- The same with the older fault put in: WEDGED_UNIT: FAIL (4) (run fb86f6ecea, made fault --unit-break=wedged)
-- A guest asks for a car: GUESTSPOT: PASS (run dacf779fbc)
-- A guest comes back near people: NETINTEREST: PASS (run c443fc7171)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 408e5e236e)
+- Every way out, a host and a guest: WAYOUT: PASS (run 37b0276f38)
+- The game before this change, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 41eb59571f, with --wayout-solo, core/ and mods/ as in 0.1.1098). Both are W21.
+- The roof put back, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 6062009c87, with --wayout-solo, made fault --wayout-break=roof)
+- The yard with the older car left in it: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run b2324f436d, with --wayout-only=ends --wayout-solo, the test before it cleared its yard), both the car left there. Cleared, it is in the first line
+- A police car against a wall: WEDGED_UNIT: PASS (run 929e0201ae)
+- The same with the older fault put in: WEDGED_UNIT: FAIL (4) (run 66ebd595f0, made fault --unit-break=wedged)
+- A guest asks for a car: GUESTSPOT: PASS (run d3fad8d3f1)
+- A guest comes back near people: NETINTEREST: PASS (run 55bb4a3780)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 30bcd90ee5)
 
-**Not verified.** Windows. No check fails without the police car's half second; it was found by reading, and its check only shows that nothing got worse. W21 has the host at the wheel; a guest's own machine runs the same code.
+**Not verified.** Windows. W21 has the host at the wheel; a guest's own machine runs the same code. No check has a passenger in a wreck with no way out.
 
 **Falls short.** Somebody in a wreck that nothing ever frees stays in it. Putting the car menu's place on top of stairs 1.5 m high can count the stairs as a wall, and the car then goes to the nearest clear ground another way.
 
-**Backlog.** None new.
+**Backlog.** Somebody shut in a wreck for good could be moved to the nearest road by the host.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
