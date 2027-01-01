@@ -94084,6 +94084,33 @@ Notes and one tool: the game's version is unchanged.
 
 **Not verified.** The public status page was not opened after the change; it follows main.
 
+## Windows 880 (2027-01-01 10:18): the town's streets look lived on
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1121.
+
+**What you can see.** The streets of the town grid were one flat gray from curb to curb. Now they have hairline cracks, darker tracks where tires run, and here and there a square that was dug up and filled again. The sidewalks are stained, the yellow and white lines are a little rubbed, and the asphalt and concrete lots behind the shops have the same wear.
+
+**What changed.**
+- `art/ground_worn.py` paints one 8 m tile, `mods/base/textures/ground_worn.png`. It is our own script's work, with nothing downloaded.
+- The ground shader in `core/square.gd` lays it over streets, sidewalks and hard lots, by the spot on the map, so it runs on from one square to the next without a seam. Grass, forest floor and sand stay as they were, and a lot is judged hard or soft the same way on every renderer. The filled holes are placed by chance in half of the 12 m pieces, because a hole painted into the tile came back in a row like a dashed line.
+- A mod's map can turn it off with `"worn_streets": false`.
+- New check: `--wornstreets`. `--wornstreets --wornstreets-cost` measures what the wear costs at 1080p and true 4K, turning only the wear on and off.
+
+**Verified.**
+- The streets vary as worn asphalt does, keep their average brightness, and grass, a forest's floor and beach sand are left alone: WORNSTREETS: PASS (run a82c2c6965, on main e30fa2911), and on the real map: WORNSTREETS: PASS (run 93a959fe21, on main e30fa2911)
+- With the wear taken away: WORNSTREETS: FAIL S1, D1, D4 (run 7c7d26993d, made fault --wornstreets-break)
+- Streets still turn wet in the rain: WEATHERLOOK: PASS (16 verdicts) (run 2a155c65c3, on main e30fa2911)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d4708a726b)
+- Read: a reviewer saw that the first version also marked a forest's floor. Drawn with Forward+ here, that floor changed by 0.0249 before the mend and by 0.0000 after it, and six hard lots looked the same both times.
+- Looked at: Windows pictures, the same views before and after. Cracks are gray and do not stand in rows, there are no seams between squares, and the yellow lines are clear.
+- Read: the cost, in the Windows PC's own numbers (RTX 3060, commit 1ccf70468): the wear takes 0.03 to 0.05 ms a frame at 1080p and 0.10 to 0.15 ms at true 4K. One of the three views reads a little low, because a piece of ground stayed worn in the clean picture. The cost run now asks for the pieces again at each turn; it has not been repeated there since.
+
+**Not verified.** The Windows pictures are from before the mend for forest floor and sand. KEPT_SCRIPTS: FAIL (1) (run 1f53c6851d, on main e30fa2911). Red, and landed all the same: the same one fault is on main without this change. Flicker while moving was not looked for: the pictures are stills. A guest's screen was not pictured; the ground is drawn on each machine from the same map, and nothing new is sent. Up close some thick cracks are a bit blurry.
+
+**Backlog.** Highways, country roads and Oxgate's roads are drawn elsewhere (`core/ways.gd`) and are still clean. The Mega Mart's own road needs the same wear once it is in.
+
 ## Windows 892 (2027-01-01 10:26): the privacy check runs on pull requests
 
 *Written by Claude, in a cloud session.*
