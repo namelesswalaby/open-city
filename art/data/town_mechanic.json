@@ -1,0 +1,30 @@
+{
+  "model": "town_mechanic",
+  "file": "mods/base/models/town_mechanic.glb",
+  "skin": "mods/base/models/people_painted/town_mechanic.json",
+  "reads": "man",
+  "head": [
+    0.1574,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7428,
+    "corners": 4346
+  },
+  "far": {
+    "triangles": 1280,
+    "corners": 920
+  },
+  "parts": {
+    "triangles": 4090,
+    "bytes": 907152
+  },
+  "skin_bytes": 639493,
+  "notes": "One mechanic worker, modelled and painted by art/town_mechanic.py: a smooth skin on the game's nineteen bones, one image."
+}

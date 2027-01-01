@@ -94440,6 +94440,47 @@ No version: nothing in the game changes.
 
 **Backlog.** The driver who is put on the ground under a bridge (Windows 836).
 
+## Windows 901 (2027-01-01 12:56): six more painted townspeople, and a gun stays in the hand while somebody gets up
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1132.
+
+**What a player now has.** Six more of the new painted people on the streets: a bank man in shirt and tie, a grocery worker, a mechanic in coveralls, a man in a sport coat, an older woman in a fleece, and a mail carrier. Fifteen of the 45 street designs are now painted, all with hands that close on what they hold.
+
+And for everybody, old bodies too: who gets up with a gun, a bat or a knife keeps it in the hand on the way up. Before, it hung in the air in front of the face for over half a second.
+
+**What changed.**
+- `art/town_bank.py`, `town_grocery.py`, `town_mechanic.py`, `town_sport.py`, `town_fleece.py`, `town_mail.py`, and new pieces in `art/lib/oc_wardrobe.py`: a tie with a shut collar, coveralls, a visor, soft curls, a shirt under a coat, a reflective band, room at the hem. Everything is modelled and painted by these scripts: no download, scan or photograph.
+- On a slight person the first ring of cloth over the shoulders stood out from the chest as a ledge, painted as a dark smudge. It now starts nearer the neck. This touches the sport coat man and the student; the other thirteen keep their shape.
+- `mods/base/figures/person.json`: designs 05, 08, 17, 22, 25 and 30. 
+- `core/human_rig.gd`: getting up moved the drawn hands, while the thing held hung on an arm that already stood. Now it goes where the hand is until they are up (`get_up`).
+- `tools/painted_people.gd`: P9, a painted and an old body get up with four different things; on the code before, all eight fail, 2 m out (the made fault `--painted-people-break=rise`; not in the sweep yet). The arm shot off on the way up takes the gun along. `tools/painted_guest.gd`: every gun handed out must be seen, not one of them: stricter, with a made fault. `tools/sweep.json` asks that the guest's own copy passes too.
+- `tools/sweep.json`: the limb check's third share, since there are now fifteen. `tools/limb_match.gd` also asks that each wears their own painted skin and not the old body: stricter.
+- `tools/street_moves.gd`: its "one in thick sleeves" was design 22, now a slim sport coat who may fold his arms. It now measures the sleeves and takes the first who cannot: as strict as before. Its listener is no longer one who would be shrugging, which hid the made fault `turns`. Judging who is in which move runs with no window too, and is in the sweep.
+
+walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the third limb share and the street moves are new, the guest's check is stricter.
+
+**Verified.**
+- PAINTED_PEOPLE again, joined with 0.1.1131: PAINTED_PEOPLE: PASS (run 7403332037, on main 16603abc0)
+- STREET_MOVES again, joined with 0.1.1131: STREET_MOVES: PASS (run 4045d95099, on main 16603abc0)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3e16f528bf, on main 16603abc0)
+- Each of the fifteen is found, read before play, the right height and on the ground, holds what is in the hand, and keeps it while getting up: PAINTED_PEOPLE: PASS (run 1017b5a74e, history: on main c5fd2dd41, and since then: core/city.gd)
+- Made faults: PAINTED_PEOPLE: FAIL (15) (run 81953cfc10, made fault --painted-people-break=cold), PAINTED_PEOPLE: FAIL (13) (run 1c29b6ffae, made fault --painted-people-break=small), PAINTED_PEOPLE: FAIL (46) (run 3ff1cc45a6, made fault --painted-people-break=none), PAINTED_PEOPLE: FAIL (16) (run b8c7671c81, made fault --painted-people-break=trust), PAINTED_PEOPLE: FAIL (8) (run 1d52444719, made fault --painted-people-break=hands), PAINTED_PEOPLE: FAIL (8) (run fc68d82198, made fault --painted-people-break=rise)
+- `body_sizes`: their sizes lie in the usual range for their height: BODY_SIZES: PASS (run 1de72309df, history: on main c5fd2dd41, and since then: core/city.gd), and with narrowed shoulders BODY_SIZES: FAIL (27) (run 5efd1bd2ca, made fault --break)
+- `limbmatch`: a limb that comes off is the limb they had, on the host and on a guest, for all fifteen: LIMBMATCH: PASS (run 8d2fac6983, history: on main c5fd2dd41, and since then: core/city.gd), LIMBMATCH: PASS (run 6c228885ec, history: on main c5fd2dd41, and since then: core/city.gd), LIMBMATCH: PASS (run 7ee454ed2d, history: on main c5fd2dd41, and since then: core/city.gd)
+- A guest sees all fifteen in their own skin, and every gun handed out in the closed hand: PAINTED_GUEST host: PASS (run da079c13b9, with --map=base:region ..., history: on main c5fd2dd41, and since then: core/city.gd), and without the painted skins PAINTED_GUEST FAIL G6 she never spoke: FAIL (run 47e5765c67, with --map=base:region ..., made fault --no-painted), and with one gun handed out of eight PAINTED_GUEST FAIL G3 town_mail should have base: FAIL (run b98ce8eb1c, with --map=base:region ..., made fault --painted-guest-break=one)
+- `street_moves`: eleven people on a street, most of them painted, each in the move that is theirs: STREET_MOVES: PASS (run 8c9de25d64, history: on main c5fd2dd41, and since then: tools/street_moves.gd), and STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 8b9ef5b7a3, made fault --break=pose), STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 6a72d19a8a, made fault --break=turns), STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 995cdadfd4, made fault --break=glance)
+- Two copies side by side, the whole test: RESULT: PASS (run e6c1637374, history: on main ad44f48d1, and since then: core/city.gd)
+- The recorded moves still hold: NPC_ANIM_CLIPS: PASS (288 checks, 0 wrong) (run 21c46562cb, history: on main ad44f48d1, and since then: core/city.gd)
+- Looked at, in a window in the cloud on `base:region` (OpenGL, in software): the six in daylight on a street; and a painted body and an old one with a shotgun, and the sport coat man with an smg, thrown to the ground by the game's own fall and getting up. The gun lies in the hand on the ground and on the whole way up, 4 to 9 cm from the wrist.
+
+**Not verified.** The runs not marked as joined are of these same people on 0.1.1127. Not seen on Windows, cost of the crowd not measured. The limb check on the region map: it does not end there within its 400 seconds, so it ran on the old town's. A guest who watches somebody get up with a gun. P9 starts the getting up on a standing body and measures where the gun is, not how it is turned.
+
+**Falls short.** In the first frame of a fall the gun is about half a metre off the hand, old bodies and new; it is back by the next. The closed front hand braces on the ground as a fist. Bats are held in one hand. No drivers, player, uniforms or children yet.
+
+**Backlog.** Eighteen more are built; twelve of the 45 designs are still to be made.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
