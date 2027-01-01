@@ -24,7 +24,8 @@ import numpy as np
 from drawn_steps import MODELS, triangles
 from model_holes import accessor, mesh_nodes, read_glb
 
-DEFAULT = ["oxgate_implement_dealer_painted", "oxgate_mall_painted", "oxgate_movie_palace_painted"]
+DEFAULT = ["oxgate_implement_dealer_painted", "oxgate_mall_painted", "oxgate_movie_palace_painted",
+           "oxgate_row_five_painted", "oxgate_student_union_painted", "oxgate_mill_flats_painted"]
 EYE, NEAR, LEAST, TURNS = 1.6, 0.45, 12, 48         # m, m, looks (or one in 5000 in a big building), directions
 
 WAYS = {"oxgate_implement_dealer_painted": [((-12, -12), (-12, -7), .4)],         # from, to, half the room wanted

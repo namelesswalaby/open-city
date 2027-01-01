@@ -334,8 +334,8 @@ def inside(t, p):
             t.box((x, FL + 0.44, z + sz), (2.8, 0.08, 0.38), p["oak"], sides="SNU")
             for sx in (-1.3, 1.3):
                 t.face("east" if sx < 0 else "west", z + sz - 0.16, z + sz + 0.16, FL, FL + 0.4, x + sx, p["oak"], ground=False)
-    # the fireplace
-    t.box((-18.4, (FL + CEIL) / 2, -15.5), (1.1, CEIL - FL, 4.4), p["brick"], sides="SNE")
+    # The back of the fireplace faces the west study tables.
+    t.box((-18.4, (FL + CEIL) / 2, -15.5), (1.1, CEIL - FL, 4.4), p["brick"], sides="SNEW")
     t.box((-17.75, FL + 1.55, -15.5), (0.36, 0.2, 4.65), p["oak"], sides="SNEUD")
     # the lunch counter, its stools and the back wall
     gap = [(0.0, 4.2, FL, FL + 2.6)]

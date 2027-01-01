@@ -404,6 +404,8 @@ def inside(t, p):
     for x0, x1, r in ((a, TW_W, "in window"), (TW_E, b, "in window")):
         t.face("north", x0, x1, FLOOR_Y, CEIL, d, p[r], BX0, A1, 0, ground=False)
     cut_wall(t, "north", d, TW_W, TW_E, FLOOR_Y, CEIL, p["lobby"], ARCH, TW_W, TW_W + 7.0, ground=False)
+    # The first bay starts short of the west wall. Close the return with the hall's end boards.
+    t.face("south", a, BX0, FLOOR_Y, CEIL, c, p["in end"], whole=True, ground=False)
     for i in range(15):
         x0, x1 = max(a, BX0 + i * BAY), min(b, BX0 + (i + 1) * BAY)
         if x1 - x0 < 0.2 or i == 12 or i == 13:

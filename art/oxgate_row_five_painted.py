@@ -470,6 +470,12 @@ def model(s, p, st, far, hits):
     # Home 4 sun-porch interior
     k.up(qa + 0.1, qb - 0.1, S, qz - 0.08, fy, p["floor_a"].uv())
 
+    # Inside the sun porch, keep the same opening as the street side.
+    for p0, p1, y0, y1 in wall_pieces(qa, qb, FY, FY + 2.42, [(qdoor, 1.05, FY, DH)]):
+        k.north(p0, p1, y0, y1, qz - 0.12, sp.uv(p0 - qa, y0 - FY, p1 - qa, y1 - FY))
+    k.west(S, qz - 0.12, FY, FY + 2.42, qb - 0.12, sp.uv())
+    k.east(S, qz - 0.12, FY, FY + 2.42, qa + 0.12, sp.uv())
+
     for i, h in enumerate(HOMES):
         in0, in1, zm = h["in0"], h["in1"], h["zmid"]
         wp = p[h["inside"]]
@@ -513,7 +519,10 @@ def model(s, p, st, far, hits):
         k.north(sx0, sx1, FY, CEIL, zm - 3.10, w_uv)
 
     # Home 2 front bay alcove indoors
-    k.south(bxc - 1.0, bxc + 1.0, FY + 0.50, GH, S + bd - 0.08, p["bay_win"].uv())
+    k.north(bxc - 1.0, bxc + 1.0, FY + 0.50, GH, S + bd - 0.08, p["bay_win"].uv())
+    k.east(is_, S + bd - 0.08, FY + 0.50, GH, bxc - 1.0, tr)
+    k.west(is_, S + bd - 0.08, FY + 0.50, GH, bxc + 1.0, tr)
+    k.down(bxc - 1.0, bxc + 1.0, is_, S + bd - 0.08, GH, tr)
     k.up(bxc - 1.0, bxc + 1.0, is_, S + bd - 0.08, FY + 0.50, wuv)
 
     # Solid furniture across all 5 homes (matching solid-colonly bounds)
