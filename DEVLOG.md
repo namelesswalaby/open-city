@@ -93030,6 +93030,33 @@ The version number is given when it lands.
 
 **Backlog.** The painted buildings for plain ones (858), then Sixth Street with the arena, the station quarter and the glass works' gate.
 
+## Windows 861 (2027-01-01 01:54): Oxgate's station quarter: the hotel, the newspaper, Union Station and Depot Street
+
+*Built by Codex on one of walaby's Macs; checked, mended, put on top of the boiler house and written up by Claude, in a cloud session.*
+
+The version number is given when it lands.
+
+**What you can see and do.** East of Mill Street, Depot Street now runs to its end. Union Station stands on the north side with its forecourt and a platform behind it, the Grand Station Hotel across the street, and the newspaper on the corner of Cherry Street with its presses and its yard. There are sidewalks, lamps, trees and two parking lots with cars in them. You can walk in at the station, the hotel and the newspaper's counter.
+
+**What changed.**
+- `tools/make_oxgate_station_quarter.py`: six squares from the downtown drawing, every building a painted one already made. The sixth is the strip kept for the railroad, grass and trees for now. Without it the land's rule left one plowed field alone in the middle of downtown, which the land check caught.
+- `tools/make_region.py`: Depot Street from Mill Street to the forecourt, and one level under the station.
+- `tools/oxgate_station_quarter.gd`, new: every way in walked, a sedan driven east along Depot Street, lamps and windows at night.
+
+**Verified.**
+- On foot and at the wheel, in the real game: OXGATE_STATION_QUARTER_GAME: PASS (run 70a0c7d6b7)
+- The maker's own check: OXGATE_STATION_QUARTER: PASS (run a3ec9d6fc0)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2b69d31387)
+- The land check: LAND: PASS (13 verdicts) (run 89a4238a00)
+- A post at the hotel: OXGATE_STATION_QUARTER_GAME: FAIL (run 6051d4f1dd, made fault --break=post)
+- Something solid across Depot Street: OXGATE_STATION_QUARTER_GAME: FAIL (run d77260afcb, made fault --break=lane)
+- A building read as missing: OXGATE_STATION_QUARTER_GAME: FAIL (run 336abfd81d, made fault --break=gone)
+- The same check with the map as it was: OXGATE_STATION_QUARTER_GAME: FAIL (run 8d883c9f1c, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
+
+**Not verified.** No pictures on the Windows PC yet, so the look is not judged, nor what the squares cost to draw there. No track is laid and no train stops. Nobody works at the three places yet.
+
+**Backlog.** Sixth Street with the arena (862), the glass works (863) and the substation (864) are built and saved, and wait for room.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
