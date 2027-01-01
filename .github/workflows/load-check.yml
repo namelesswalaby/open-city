@@ -68,7 +68,11 @@ jobs:
           grep -E '^LOAD ' "$RUNNER_TEMP/load_broken.log" || echo "no LOAD line"
           good=$(grep -c -E '^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ' "$RUNNER_TEMP/load_broken.log" || true)
           bad=$(grep -c -E 'ERROR|Parse Error' "$RUNNER_TEMP/load_broken.log" || true)
-          if [ "$code" = 0 ] && [ "$good" = 1 ] && [ "$bad" = 0 ]; then echo "CAN_FAIL: FAIL (the broken game was judged a pass)"; exit 1; else echo "CAN_FAIL: PASS (the broken game was judged a fail)"; fi
+          lines=$(grep -c -E '^LOAD fixed=311 roaming=[0-9]+ ' "$RUNNER_TEMP/load_broken.log" || true)
+          echo "exit code $code; lines with ERROR or Parse Error: $bad; LOAD lines: $lines; of them passing: $good"
+          # It must fail for the reason that was made: a clean run whose one LOAD line counts too few people.
+          # A crash, a timeout, a missing LOAD line or an unrelated ERROR proves nothing about the check, so each is a fail here.
+          if [ "$code" = 0 ] && [ "$bad" = 0 ] && [ "$lines" = 1 ] && [ "$good" = 0 ]; then echo "CAN_FAIL: PASS (the broken game ran clean and was judged a fail on its count alone)"; else echo "CAN_FAIL: FAIL (the made fault was not shown: see the line above)"; exit 1; fi
 
       - name: Keep the logs
         if: always()
