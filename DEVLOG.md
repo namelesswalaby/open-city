@@ -92957,6 +92957,7 @@ The version number is given when it lands.
 
 **Verified.**
 - On foot: OXGATE_STADIUM_GAME: PASS (run 0b82e2ce96). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run 7ccfe20fa2, with --only=walk)
 - At the wheel: OXGATE_STADIUM_GAME: PASS (run 85fb5357fa). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ce8fb808cf)
 - The land check: LAND: PASS (13 verdicts) (run 6c4b0c6a7b)
@@ -92993,6 +92994,7 @@ The version number is given when it lands.
 
 **Verified.**
 - On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run f0329c74bb, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
+- As a second player, on a host with nobody out: OXGATE_DOWNTOWN_WALK: PASS (run 6a69e28802, with --piece=market)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e718dcd65d)
 - The land check: LAND: PASS (13 verdicts) (run 57da57205b)
 - A pane across a shop's door: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 3370e50fc9, with --piece=market, made fault --break=shut)
@@ -93033,6 +93035,7 @@ The version number is given when it lands.
 - On foot and at the wheel, in the real game: OXGATE_CEREAL_WALK: PASS (run 89917a70a5)
 - The army truck on the works' streets and yard: OXGATE_CEREAL_WALK: PASS (run 7d1c0c8f42)
 - The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run acd811fafb)
+- As a second player, on a host with nobody out: OXGATE_CEREAL_WALK: PASS (run 4d1920c0c4, with --piece=boilers)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 67ff096bbb)
 - The land check: LAND: PASS (13 verdicts) (run a8fdd9bae7)
 - The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run e566b46261, with --piece=boilers, made fault --break=ring)
