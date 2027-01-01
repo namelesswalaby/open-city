@@ -9,6 +9,7 @@ extends RefCounted
 ## Over the rig's own standing or walking body: the feet stay the rig's, on the ground. A blow, a gun, a fall,
 ## something in the hand or any other pose ends it at once (human_rig.gd draw()).
 const SIDES := ["_l", "_r"]
+const MOUTH := Vector3(0, 0.052, 0.09)     # between the lips, from the head's joint
 const ANKLE := 0.08
 const TOE := Vector3(0, -0.08, 0.19)          # from the ankle, as the rig rolls a shoe
 const HEEL := Vector3(0, -0.08, -0.08)
@@ -557,6 +558,7 @@ func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 	if whole > 0.0 and _whole(name):
 		var soles: float = 0.5 * (rig.pos("shoe_l").y + rig.pos("shoe_r").y) - ANKLE
 		body(rig, move, at, whole, Vector3(0, soles + ANKLE, 0), look)
+		_to_mouth(rig, by)
 		_show_phone(rig, false)
 		_show_prop(rig)
 		return
@@ -586,6 +588,7 @@ func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 				var shoulder: Vector3 = f[ARM[i]].origin
 				rig.arm(i, shoulder + Vector3(s * 0.08, -0.55, 0.03), were[i * 3 + 2], Vector3(s * 0.55, -0.42, -1))
 	_arms(rig, move, at, by, were, arms)
+	_to_mouth(rig, by)
 	var hand := str(_config.get("phone", {}).get("hand", {}).get(name, ""))
 	if hand != "":
 		_to_ear(rig, "_" + hand, by)
@@ -714,6 +717,27 @@ func get_down(rig, down: Dictionary, part: float) -> void:
 	body(rig, move, at, 1.0 - smoothstep(0.75, 1.0, part), Vector3(0, soles + ANKLE, rig.frames[0].origin.z - there.z * 0.83 * rig.leg))
 
 
+## A cup or a cigarette comes all the way to the lips, whoever's head and arm it is: for the stretches of the move its row names
+## ("at_mouth"), the right arm takes the place on the thing that meets the lips ("lip") to the mouth.
+func _to_mouth(rig, by: float) -> void:
+	var row: Dictionary = _config.get("props", {}).get(name, {})
+	if not row.has("at_mouth") or broke == "lips":
+		return
+	var near := 0.0
+	for span: Array in row.at_mouth:
+		near = maxf(near, minf(smoothstep(float(span[0]) - float(row.get("lift", 0.5)), float(span[0]), time), 1.0 - smoothstep(float(span[1]), float(span[1]) + float(row.get("lift", 0.5)), time)))
+	if near <= 0.0 or by <= 0.0:
+		return
+	var hand: Transform3D = (rig.frames[ARM[1] + 2] as Transform3D).orthonormalized()
+	var lips: Vector3 = (rig.frames[4] as Transform3D).orthonormalized() * MOUTH
+	rig.arm(1, hand.origin + (lips - hand * (_in_hand(row) * _v3(row.lip))) * near * by, hand.basis, rig.pos("fore_r") - rig.pos("upper_r"))
+
+
+static func _in_hand(row: Dictionary) -> Transform3D:
+	var turn: Array = row.get("turn", [0, 0, 0])
+	return Transform3D(Basis.from_euler(Vector3(turn[0], turn[1], turn[2]) * PI / 180.0), _v3(row.at))
+
+
 ## --- What is in the hand, and the face -----------------------------------------------------------
 
 ## The thing a move is done with ("props" in the figure's file), such as a cup: in the hand while the move lasts. No rig: put away.
@@ -753,8 +777,7 @@ func _show_prop(rig) -> void:
 			var up := ((-(right.basis.y + left.basis.y)).normalized() + Vector3.UP * 0.7).slide(across).normalized()
 			thing.transform = Transform3D(Basis(across, up, across.cross(up)).scaled_local(Vector3((wide + 0.05) / float(row.get("wide", 0.44)), 1, 1)), (a + b) * 0.5 + up * 0.07)
 	elif thing.visible:
-		var turn: Array = row.get("turn", [0, 0, 0])
-		var held := right * Transform3D(Basis.from_euler(Vector3(turn[0], turn[1], turn[2]) * PI / 180.0), _v3(row.at))
+		var held := right * _in_hand(row)
 		if bool(row.get("level", false)):            # kept from spilling: upright until it comes up to the mouth
 			var chest: float = rig.frames[2].origin.y
 			held.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(held.basis.y, Vector3.UP), 1.0 - smoothstep(chest - 0.05, chest + 0.1, right.origin.y))) * held.basis

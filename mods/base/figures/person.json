@@ -91,8 +91,8 @@
     "few": { "argue": 0.35, "laugh": 0.6, "sip_coffee": 0.35, "smoke": 0.2, "read_map": 0.12, "tie_shoe": 0.4, "stretch": 0.5 },
     "whole": ["tie_shoe"],
     "props": {
-      "sip_coffee": { "model": "carried_coffee_cup", "at": [0.05, -0.085, 0.0], "turn": [90, 0, 0], "level": true, "grip": "phone" },
-      "smoke": { "model": "carried_cigarette", "at": [-0.02, -0.165, 0.035], "turn": [90, -90, 0] },
+      "sip_coffee": { "model": "carried_coffee_cup", "at": [0.05, -0.085, 0.0], "turn": [0, 90, 90], "level": true, "grip": "phone", "lip": [0.0, 0.07, 0.038], "at_mouth": [[1.5, 3.25]] },
+      "smoke": { "model": "carried_cigarette", "at": [0.014, -0.118, 0.0235], "turn": [0, 0, 120], "lip": [0.0, -0.024, 0.0], "at_mouth": [[1.15, 2.25]] },
       "read_map": { "model": "carried_map", "both": true, "at": [0.0, -0.1, 0.0], "apart": 0.5, "wide": 0.44, "grip": "phone" }
     },
     "said": { "greeting": { "move": "wave", "hands": "r" } },
