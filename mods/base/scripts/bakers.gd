@@ -241,15 +241,16 @@ func _offer(n: Npc, peer: int) -> String:
 			continue
 		var a: Vector2 = from["at"]
 		var b: Vector2 = d["at"]
-		var feet := a.distance_to(b) / METERS_PER_FOOT
+		var feet := float(route.get("street_feet", a.distance_to(b) / METERS_PER_FOOT))
 		if feet > float(data["range_feet"]):
 			continue
 		var place := HoursKeeper.building_key(d["key"])
 		var pay := 0
 		if e.on():
 			var available: int = e.holds(d["trade"], place, HoursKeeper.hour_now())
-			pay = mini(_price(feet), available)
-			if pay <= 0:
+			var price := int(route.get("dollars", _price(feet)))
+			pay = mini(price, available)
+			if pay <= 0 or (route.has("dollars") and pay < price):
 				reason = "empty"
 				continue
 			if e.room("purse:peer %d" % peer) < pay:
@@ -504,7 +505,7 @@ func _signs() -> void:
 	if shown.is_empty():
 		return
 	var box := Net.child_named(main.entities, shown["crate"]) as Prop
-	if box != null and not box.has_node("Bread"):
+	if box != null and not box.has_node("Bread") and "--bakers-picture" not in OS.get_cmdline_user_args():
 		var mark := Label3D.new()
 		mark.name = "Bread"
 		mark.text = _word("bread") + "\n" + str(shown["text"])

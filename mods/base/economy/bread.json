@@ -1,5 +1,5 @@
 {
-  "about": "Add routes in another economy file with a routes array. Each endpoint is a map cell [x,z] and building id. The first open, affordable shop in range wins. Post and crate offsets are meters from the bakery door, inward and sideways along the wall. Signs go over the doors.",
+  "about": "Add routes in another economy file with a routes array. Each endpoint is a map cell [x,z] and building id. The first open, affordable shop in range wins. Post and crate offsets are meters from the bakery door, inward and sideways along the wall. A route can name its street distance in feet and a flat price in dollars. A shop must cover the full flat price. Signs go over the doors.",
   "crate": "base:crate",
   "sound": "sounds/shop_bell.wav",
   "dollars": 28,
@@ -15,13 +15,21 @@
   "reach_m": 2.6,
   "post_tolerance_m": 1.0,
   "delivery_reach_m": 10,
-  "pickup_height_m": 0.55,
+  "pickup_height_m": 1.8,
   "fire_m": 1.5,
   "post": [4.4, 0.4],
-  "pickup": [1.3, 1.6],
+  "pickup": [3.4, 1.1],
   "hands": {"within": 14, "sight": true, "after": 0.4, "again_after": 6,
     "answers": [{"do": "hands_up", "secs": [6, 10], "then": "flee"}]},
   "routes": [
+    {
+      "map": "base:region",
+      "from": {"cell": [-4, -8], "building": "shop_n3"},
+      "to": {"cell": [-4, -10], "building": "shop_s4"},
+      "street_feet": 1100,
+      "dollars": 28,
+      "directions": "Head north out of this lane. Turn left at the street, then right at the corner. Take the first right. Turn left into the lane halfway down the block. Brown shop on your right, yellow SHOP sign."
+    },
     {
       "map": "base:region",
       "from": {"cell": [-4, -8], "building": "shop_n3"},

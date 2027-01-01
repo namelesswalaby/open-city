@@ -12,15 +12,27 @@ The map puts a turned Shops block there (mods/base/maps/region.json:6, :18,
 The door, counter and parking lane are real (mods/base/blocks/shops.json:9,
 :45, :52, :56). The distance is a map estimate.
 
+The far shop is building 9, shop_s4, in square (-4, -10). The region grid
+puts Shops there with three quarter turns. The walk-in shop has a door
+4.6 feet wide and 7.2 feet high with no glass or sill. It faces west at
+about x -382, z -1010. The streets run along the edges of the squares.
+From the bakery door, the lane and street turns in meters are (-400, -810),
+(-400, -850), (-450, -850), (-450, -950), (-400, -950) and (-400, -1010).
+The check looks for the open shutter and casts a ray through the doorway.
+
 ## One trip
 
 1. The baker is up at four. Come in from five to one. Face the baker and
-   press Use. The baker offers bread for the brown shop across the lane,
-   west side, pale yellow SHOP sign. It opens at eight and closes at six.
-2. The baker counts the money when you pick up the marked crate. It's $28
-   per 1,000 feet door to door, rounded, at least $5. Here it's about 136
-   feet and $5. If there's only $3 you get $3. Empty drawers get skipped.
-   Try again at eight tomorrow. With Money off, take it for a thank you.
+   press Use. At five the baker tells you to come back at eight. Both shops
+   open at eight and close at six. With town hours off they stay open.
+2. The first run pays $28. Head north out of the lane, turn left at the
+   street and right at the corner. Take the first right, then left into
+   the lane halfway down the block. The brown shop is on your right under
+   the yellow SHOP sign. It's about 1,100 feet by street. Take a car or bike.
+   If the far till can't cover $28, try the brown shop on the west side
+   across the lane. That run pays $5 for about 136 feet. If there's only
+   $3 you get $3. Empty drawers get skipped. With Money off, take the bread
+   for a thank you. The shop sets aside the money when you grab the crate.
 3. Carry it, throw it or load a pickup. Set it down at the door or inside.
    Stay close. The bell rings and your purse gets the promised money once.
 4. One run at a time. Ask again for directions. Friends see the same offer.

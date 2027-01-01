@@ -657,7 +657,8 @@ func _ready() -> void:
 			branch_tool.name = "BranchTool"
 			add_child(branch_tool)
 			branch_tool.run(self)
-		elif arg == "--bakers-run":
+		elif arg == "--bakers-run" or arg == "--bakers-picture":
+			Net.no_capture = true
 			var bread_tool: Node = load("res://tools/bakers_run.gd").new()
 			bread_tool.name = "BreadTool"
 			add_child(bread_tool)
