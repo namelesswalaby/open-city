@@ -94111,6 +94111,255 @@ Notes and one tool: the game's version is unchanged.
 
 **Backlog.** Highways, country roads and Oxgate's roads are drawn elsewhere (`core/ways.gd`) and are still clean. The Mega Mart's own road needs the same wear once it is in.
 
+## Windows 894 (2027-01-01 10:41): the last borrowed sounds are replaced by our own
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1122.
+
+**What changed.** 27 sounds were cut from Pixabay recordings. Pixabay does not let its sounds be passed on as files on their own, so they did not fit a game that is given away under MIT and may be sold later. All 27 are now the project's own, under the same names, so no data file or script changes.
+
+walaby's choice, as it was: we pick one set and put it in, and walaby says what sounds bad while playing. Whatever is called bad is replaced, one at a time.
+
+**New to the ear, so worth listening for:**
+- Kept by walaby after listening: a light and a middling car crash (`crash_1`, `crash_2`), breaking glass, footsteps on pavement. Mixed from the game's own foley by `tools/make_foley_mixes.py`.
+- Not heard by walaby yet: the cry when someone is hurt, the heartbeat when nearly dead, the heaviest car crash (`crash_3`), a punch, a splash, one of the four grass steps, footsteps on stone and on tiles. Made from nothing by Codex's `tools/make_codex_foley.py`.
+
+**To put one back or swap it.** One file is one sound: `git checkout <commit> -- mods/base/sounds/<name>.wav` brings back any earlier version. Do not bring back one from before this entry, because those are Pixabay's. A second take of every sound is on the branch `nam-102/both-foley`. The tool that owns a file writes it again by name, and `recordings.json` or the tool's own list says which tool that is.
+
+**Verified.**
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3c930886a0)
+- Every sound file has a maker and a credit: SOUND_FILES: PASS (run 0f3640662d)
+- Every sound decodes, and its level and ends are in order: SOUNDS: PASS (369 files, 388 named, 0 faults) (run 3c7da9cedf)
+- The 18 made from nothing come out of the tool byte for byte as they are in the game: FOLEY: PASS (18 takes) (run e4ed7ea4c0)
+- The same with its switch: FOLEY: FAIL (18 takes) (run bd543df046, made fault --break)
+- Counted: files cut from outside recordings in `recordings.json`, 27 before and 0 after.
+
+**Not verified.** How they sound: walaby judges that in play. The game has not been run on Windows with them.
+
+**Falls short.** The cry is one synthesised voice for everybody, set higher or lower for each person. A recorded one would be better.
+
+**Backlog.** `CLAUDE.md` still names Pixabay as an allowed source; only walaby can change that page.
+
+## Windows 888 (2027-01-01 10:52): Grandma says her line, and a third of her carry a shotgun
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1123.
+
+**What a player now has.** Make trouble near the painted older woman and about one in three of her pulls a shotgun and says: "Oh, dearie," sweetly, then after a pause, much lower, "don't make me blast you." walaby gave the line, chose this voice by ear from four, and chose how many of her carry the gun (2027-01-01). The other two thirds are armed as often as anybody, one in ten, with a pistol, and say it when they draw. Every player near her hears it. She does not say it again for 30 seconds, and she stops when she goes down.
+
+**What changed.**
+- `mods/base/figures/person.json`: on her row, `carries` (the gun, and the share of them who have it) and `says` (the sound, and how long before she says it again). A mod can give either to any painted person: `docs/people_painted.md`.
+- `core/npc.gd`: `own_gun()` decides who has the gun, by the person's own number. Somebody in a hat is drawn as another person, so has none. Spawn data that settles who is armed still wins. The line is asked for where the gun appears in the hand, on every machine, so nothing new is sent between players.
+- `core/figure.gd`: `say()` plays the line, `hush()` cuts it off.
+- `mods/base/sounds/voice/older_woman_draws.wav`: Piper's `en_US-ljspeech-high` (public domain, the metro's voice) made an older woman's by `tools/make_person_lines.py`. Piper's takes are random, so that tool leaves the chosen file alone unless told otherwise.
+- This replaces, for her line alone, the ruling of 2026-12-10 that people's lines are words over the head only.
+- `tools/painted_guest.gd` has three new parts, on the host and on a guest: G4 (two draws, one line, a shotgun), G5 (who carries it) and G6 (shot while she talks, she is quiet). Stricter.
+- `tools/sound_rates.py` lists the new folder among those kept at Piper's own rate, 22050 Hz, as the metro's is. Looser by that folder.
+
+**Verified.**
+- Two players, both copies: two draws, one line; 316 of 906 of her carry the shotgun and nobody else does; shot in the middle of her line she is quiet: PAINTED_GUEST host: PASS (run 0ea4aa9e18, with ...)
+- As it was before she had a line: PAINTED_GUEST FAIL G6 she never spoke: FAIL (run 096cb33c6f, with ..., made fault --painted-guest-break=silent --painted-guest-break=silent). Without her shotgun: PAINTED_GUEST FAIL G6 she never spoke: FAIL (run 1e21901df7, with ..., made fault --painted-guest-break=pistol --painted-guest-break=pistol). With the dead let talk on: PAINTED_GUEST FAIL G6 she was shot while she talked, and half a second later she is still talking: FAIL (run 4a0b983a4f, with ..., made fault --npc-break=chatter --npc-break=chatter)
+- The painted people are as they were: PAINTED_PEOPLE: PASS (run 50df659f2e)
+- Every sound has a use and a credit: SOUND_FILES: PASS (run 03e578dc64)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0ec4095cb4)
+
+**Not verified.** How loud she is in the street, to a person's ear: the runs have no speaker, and show that the line was played, not how it sounds. Windows. `sound_rates` is red on main with 28 old faults, none of them this file.
+
+**Falls short.** A guest who arrives while her gun is out hears the line late, and two of her who draw at the same shot say it in step (NAM-192). She says it as she starts to shoot, not as a warning before.
+
+**Backlog.** NAM-192. Lines for other painted people.
+
+## Windows 895 (2027-01-01 10:56): the far heat waves are off
+
+*Written by Claude, in a cloud session.* The change was built by ChatGPT (Codex) from a brief, and checked here.
+**Version.** 0.1.1124.
+
+**What a player now sees.** On a clear hot afternoon the far end of a street stands still. It used to ripple. walaby, 2026-12-16: "it doesnt make sense. maybe we just disable that effect completely for now."
+
+**What changed.**
+- `mods/base/looks/sky.json`: the shimmer's `strength` is 0 (was 1). At 0 the effect is hidden and costs nothing. A mod can turn it back on with that one number.
+- `tools/look_lessons.gd`: L10 is now two checks. L10a wants the base game's shimmer off and hidden after six seconds at 14:30 in clear weather. L10b puts the strength at 1 and wants it to show, and to stay away under cloud, in fog, in rain, in the morning and at night. Stricter: the old one only asked that it showed.
+
+**Verified.**
+- The looks check: LOOKLESSONS: PASS (run 01144b8d0f, on main a98b27232)
+- The same check with the old setting: LOOKLESSONS: FAIL (1) (run d90ae1f25a, the shimmer was on: L10a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f6f94076bc, on main 79e7f556b)
+
+**Run on another machine.** The Windows PC, commit 13a54a0c7, run 515977ce75, `--host --looklessons` in a window at 1920x1080: it ended with all 15 checks met and no script error. Looked at there: one long street at 14:30 in clear weather. The far lamp posts are bent on main and straight with this change, and nothing else differs (3019e66ad on `nam-148/windows-pictures`).
+
+**Not verified.** The picture in motion on Windows, and other places than that one street. The same check on the region map (`--map=base:region --looklessons-air`) fails its L7, far air, on the builder's Mac, with the old setting as well as the new one. Nothing here touches it.
+
+**Backlog.** L7 on the region map.
+
+## Windows 872 (2027-01-01 11:24): the bridge into West Ox carries four lanes, and drivers let one another in
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1125.
+
+**What a player now has.** The one bridge from Oxgate to West Ox has two lanes each way, with lines between them, a sidewalk on each side and no grass. Traffic uses all four. Past Water Street the four lanes become two, and there the drivers let one another in: one goes first and the other falls in behind, straight on and round either corner. That holds wherever two lanes become one, and where two cars stand side by side on a one-lane road.
+
+**What changed.**
+- The deck was already 14 m from kerb to kerb: two lanes with a 3.5 m shoulder beside each. The shoulders are now the outer lanes. No model changed. The bridge is a way of its own, `west_ox_bridge`, split off `row_5_1`, which begins at Water Street and keeps its two lanes. `region.json` is what `tools/make_region.py` writes; `tools/real_map.json` counts one way more.
+- `mods/base/scripts/ambient.gd`, `_drive`: a car kept the number of the lane it came in, so two that left the lights side by side steered for the one line and neither saw the other. From 30 m before such a junction a driver now follows whoever is ahead in either lane, and falls back to a proper gap before the lanes meet. A car alongside is a limit of its own, so it cannot hide a stopped car ahead. Of two level cars one always goes first, by the roundabout's rules, and who gave way is remembered.
+- `tools/four_lanes.tscn`, new, in the sweep and the catalog. The two older rows in `tools/sweep.json` (the bridge driven and scraped, and its gorge) and the scripts behind them only follow the road's new name: neither stricter nor looser.
+
+**Verified.**
+- The whole check, a host and a guest: FOURLANES: PASS (run 41812d418b, with --audio-driver Dummy ..., on main c16e6509c). Two cars side by side each way with two more coming at them; 41 pairs side by side into the one lane, buses among them, 21 of them round a corner and 4 into a queue, no two outlines nearer than 0.2 m; the town's own traffic in all four lanes, and the guest sees it there
+- The drivers as they were before: FOURLANES: FAIL (merge), and fourlanes wants a guest: none was started (run 839a9397d6, with --audio-driver Dummy, made fault --traffic-break=merge)
+- Made faults: two lanes FOURLANES: FAIL (road, east, west, town), and fourlanes wants a guest: none was started (run ebb85186e0, with --audio-driver Dummy, made fault --fourlanes-break=two), no lane lines FOURLANES: FAIL (road), and fourlanes wants a guest: none was started (run 60ceb789fc, with --audio-driver Dummy, made fault --fourlanes-break=paint), one car put down in another's tail FOURLANES: FAIL (east, west), and fourlanes wants a guest: none was started (run 78336e5c74, with --audio-driver Dummy, made fault --fourlanes-break=touch), the lanes narrowed in the town's plan WEST_OX: FAIL : four lanes up to Water Street (run fd149858b3, made fault --break=narrow)
+- Driven over from each end, cars scraped along the rails and crashed into them: BRIDGES: PASS (2 verdicts) (run d2b802b0bf, with --audio-driver --bridges-only=west_ox_bridge Dummy, history: on main cfda3a3e9, and since then: core/square.gd), BRIDGES: PASS (2 verdicts) (run e6fef2f054, with --audio-driver --bridges-back --bridges-only=west_ox_bridge Dummy, history: on main cfda3a3e9, and since then: core/square.gd), BRIDGES: PASS (2 verdicts) (run 60f0c8c52c, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd). The river's check, the deck alone (`--bigriver-only=deck`), a person runs across both ways: (run 0e06dcad6d, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd). The gorge's check, the bridge part (`--gorge-only=bridge`), the host: (run 8d45ede5d1, with --audio-driver --fixed-fps --gorge-alone --gorge-only=bridge 60 Dummy, history: on main cfda3a3e9, and since then: core/square.gd). No grass on any bridge, sidewalks and rails whole: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run cc68200b04, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd)
+- The city's other traffic: RAMPJOIN: PASS (run b78b85af7f, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd), TRAFFICTRAP: PASS (run 9fe3f48338, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd), BUS: PASS (2 stops (Town line 1 door 2.3 m off at 32 s, Town line 2 door 2.3 m off at 141 s), 3 got on, 3 got off, 3 people waiting were put at the stops, touched nothing, drawn as its model, 2 boards reading ' [cut: 125 characters more in its log] (run ae03810686, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd), TRAFFIC: PASS (run 9ed3048edd, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd), HIGHWAY_LANE: PASS (0 failed) (run 8dee3d5156, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd), SPARE_TRAFFIC: PASS (run a213d31530, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd). Two cars level on a roundabout: RBTRAFFIC abreast: PASS (run 9ce916595e, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd)
+- The ways' own traffic: WAYTRAFFIC: FAIL : off the ring (run 18ebd8df0e, with --audio-driver Dummy, history: on main cfda3a3e9, and since then: core/square.gd). Red, and landed all the same: "off the ring" comes and goes by chance, with this change and without
+- Counted: that same check over and over on the joined code, 5 of 9 went wrong with this change and 5 of 8 with it switched off; 19 of 60 on an older main
+- Counted: the two lake roundabouts, run once before the last join, went wrong as they did before this change was begun: a way round nobody happened to take, and a car that stood 9.2 s where 8 are allowed. Not run again without the change
+- The makers and plans: WEST_OX: PASS (run 55ccd069e1, history: on main cfda3a3e9, and since then: core/square.gd), OXGATE_RIVER: PASS (run f7d85b69b5, history: on main cfda3a3e9, and since then: core/square.gd), WEST_OX_LOTS: PASS (run 0706e8d867, history: on main cfda3a3e9, and since then: core/square.gd), WAYS_LOOK: PASS (37 kinds, 0 faults) (run c7129eb47a, history: on main cfda3a3e9, and since then: core/square.gd), SWEEP: PASS (run 3ba33e49fd, history: on main cfda3a3e9, and since then: core/square.gd)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 75eebdf1c1, with --audio-driver Dummy)
+- Looked at: stills from the Windows PC at commit 2a596786b, by day, the west end and along the deck: four lanes, a double yellow line in the middle, no seams, every car on the right. By night only at 502d817a, before the worn streets: no flicker, no grass on the bridge
+
+**Not verified.** The drivers letting one another in, on Windows; there the last build was not looked at by night or at the east end either. Where a car stands on a guest's screen against the host's. The guest's half of the gorge check, and scraping the rails with a guest joined.
+
+**Falls short.** Townspeople do not walk over this bridge until West Ox has sidewalks to walk to. West of the bridge Main Street is wider than the deck: its sidewalks step out 3.5 m, with a strip of grass, no lines are drawn between its lanes, and at the village street the yellow line stops and starts again a little to one side. The deck shows no wear: the worn streets cover the town's grid alone. Letting in is left out where a road runs into a roundabout, which has rules of its own; no road on today's map needs it there, but a new road or a mod's map could.
+
+**Backlog.** The first block of West Ox's Main Street.
+
+## Windows 898 (2027-01-01 11:28): a punch and a cry no longer clip
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1126.
+
+**What changed.**
+- In a fist fight the blow, the cry of whoever is hit and the player's own land together right beside the ear, and their sum went over full scale. `punch.wav` is 7.5 dB quieter and `hurt.wav` 4 dB, the sounds themselves unchanged. A fight is still clearly louder than the street around it.
+- The sound level check knows Grandma's line (`older_woman_draws.wav`) as a voice. Without that it has failed since 0.1.1123: one file with no kind.
+- `tools/make_codex_foley.py` no longer writes over a sound that somebody has since registered as a recording in `recordings.json`. It says "kept" and leaves it alone.
+
+**Verified.**
+- Looked at: the same fight recorded from the game's own mix on a cloud machine, with the old files and with these (seven blows by the player, and the other person hitting back). Before, its peak was 1.0, full scale, and 169 samples were cut off there, in nine places. After, its peak is 0.62 and none are.
+- The 18 sounds come out of the tool byte for byte as they are in the game: FOLEY: PASS (18 takes) (run 1dc9061429)
+- The same with its switch: FOLEY: FAIL (18 takes) (run 65ab81acbb, made fault --break)
+- Every sound decodes, and the table of levels is written again: SOUNDS: PASS (370 files, 389 named, 0 faults) (run 1d26d74de1)
+- Every sound file has a maker and a credit: SOUND_FILES: PASS (run 5505daa855)
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 44dcc15c0b)
+- Looked at: with `punch.wav` registered as a recording in a copy of the folder, the tool as it was wrote over it; the tool as it is keeps it.
+
+**Not verified.** walaby has not heard the quieter punch. Not run on Windows. The bat, the knife and the power fist were not measured in a fight.
+
+**A correction to Windows 894.** It said that the sound check looks at the ends of every sound. It looks at the joins of the weather and place beds only, not at the ends of single sounds.
+
+**Backlog.** The maker audit (`tools/check_makers_clean.py`) does not know the two new sound tools, `make_codex_foley.py` and `make_foley_mixes.py`, and counts each as a fault. That file is locked, so walaby adds them.
+
+## Windows 892 (2027-01-01 10:26): the privacy check runs on pull requests
+
+*Written by Claude, in a cloud session.*
+
+Tools only: the game's version is unchanged.
+
+**What changed.** The check of Windows 886 ran on comments and not on pull requests: GitHub has stopped the kind of run it used, in every public repository, since 2026-12-02. `.github/workflows/privacy.yml` uses the ordinary kind now.
+
+**Verified.**
+- Read: the runs on GitHub after Windows 886 landed. Both on a pull request ended before they started; those on comments ran to the end.
+- Looked at: this change's own pull request on GitHub, commit fa2336f20. The privacy check started, went through its made-up examples and found nothing private.
+- The tool is the same: PRIVACY: PASS (run 850439dc5a)
+
+**Falls short.** GitHub does not run it on a pull request that clashes with main. The daily look reads those.
+
+## Windows 889 (2027-01-01 11:47): people drink coffee, smoke, read a map, laugh and argue, and sit in ways of their own
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1127.
+
+Fifteen more moves, on the people in the city (Linear NAM-14). walaby saw them on the painted people, asked for weight and feeling ("the way humans walk is more of a constantly controlled gambit with reality"), saw them again, and on 2027-01-01 said yes to all of them, faces included.
+
+**What a player sees.** People waiting drink coffee, smoke, pat their pockets, unfold a map, shade their eyes, stand with their hands on their hips or go down on a knee to tie a shoe. Not everybody does everything: about one in five smokes, one in eight has a map. People in a talk sometimes laugh until they bend, or argue, and a painted face laughs, shouts or frowns with it. Somebody who takes a bench lets themselves down onto it in two seconds, where it took a third of one, then sits leaned back, elbows on the knees, legs crossed, an arm along the back or, rarely, bolt upright, and changes after a while. They lean back only where there is a back, and put an arm out only where nobody sits.
+
+**How.** `core/moves.gd` plays moves with the legs and hips in them (`whole`), lays the ways to sit over the rig's own sitting body (`sit`), and shows what is in the hand (`props`) and the face (`core/painted_rig.gd`, `feel`). Who does what is data, in `mods/base/figures/person.json`; the README beside the moves says what each key means. The cup, the cigarette and the map are built by `art/carried_things.py`. All of it goes by the city's clock and each person's number, so a guest sees the same and nothing new is sent. A player sits as before.
+
+After the first Windows pictures: the cigarette floated behind the fingers and now sits between the first two, and a cup or a cigarette comes all the way to the lips, on any body (`at_mouth` and `lip` in the move's row). The check for both fails on the old numbers.
+
+Also: a wave stops when a fight starts (it went on with the fists up), and `tools/move_from_video.py` always reaches the last still. Both came from the review of the five moves (PR 116).
+
+**Verified.**
+- The moves on people without the city, a guest the same as the host: NPC_ANIM_CLIPS: PASS (288 checks, 0 wrong) (run 0ef94c2e37)
+- Sixteen made faults, each found: NPC_ANIM_CLIPS: FAIL , as it must: each of the 16 made faults is found (run be61dfa9f4, made fault --break=each)
+- Eleven people on a street in the city, each in their own move: STREET_MOVES: PASS (run ff3f0b34b8)
+- Nobody glances: STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 09bb7c0a11, made fault --break=glance)
+- People sit on benches, with a second player: SITPEOPLE: PASS (run fa4a6be2b4). It failed once before this, on a loaded machine: the second player had joined a moment before and still saw one person 9.9 m from the seat.
+- What is said in the street, alone and with a second player: BARKS: PASS (run c3c08f12ae), BARKS_GUEST: PASS (run fae9822eb8, with --player-secret=barks_guest-guest)
+- A limb that comes off is the limb they had, on a host and a guest: LIMBMATCH: PASS (run cce18d4bfa), LIMBMATCH: PASS (run e1ef3eed38, with --limbmatch-share=2 --player-secret=limbmatch_2-guest)
+- No drawn body is worked out while the game stands still for it: BODYSHAPES: PASS (run 421bfdf27c)
+- Looking at the player, limping, a bad day, errands: REGARD: PASS (run f4213cb089), LIMP: PASS (run 64e537c8bf), BADDAYPOSE: PASS (run 865051997c), ERRANDS: PASS (run ddd3f97592)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 565b6a8f5b)
+- Counted: on the Windows PC at 8b7f854f2, a crowd of 60 in eight rounds. Middle frame 17.44 ms with the moves and 16.89 without, with rounds from 15.8 to 18.0.
+- Looked at: on the Windows PC at 8b7f854f2, every move and all five ways to sit, on a painted and an old-style man.
+- Looked at: on the Windows PC at ff0e56729, the mended cup and cigarette in ten steps through each move: the cup 8 mm and the cigarette 11 mm from the lips, and nothing floats.
+
+**Not verified.** On Windows: the joined commit, and women and other builds in these moves. Every one of the nine painted people in every one of the fifteen moves. What the ways to sit look like on trains and buses.
+
+**Falls short.** On a drag the cigarette points steeply up past the nose. Tying a shoe, the hands work in the air a little in front of it. On the end seat of a bench the arm over the back sticks out past it. Getting up from a seat is still the quick way. The cigarette has no smoke. Only three moves have a face: the laugh, the argument and the hands on the hips. Old bodies have the moves and no faces. People on trains and buses only lean back or sit upright. In the base game few people look for a seat; the Living Street mod is what has walkers sit.
+
+**Backlog.** The walk: slower, uneven, with a sad and an angry one, and a stand that shifts its weight now and then. walaby has seen it and said yes (branch `nam-14/uneven-walk`).
+
+## Windows 893 (2027-01-01 12:05): crossing roads no longer get green together at two Oxgate lights
+
+*Written by Claude, in a cloud session. The mend is Codex's, from walaby's road audit, finding 1.*
+
+**Version.** 0.1.1128.
+
+**What a player sees.** At two lights in Oxgate, roads that cross no longer get green at the same time. Where Main meets the mile road (-4850, 7950) all four sides went green together. At the west end of Main (-8050, 7950) Market Road went green with Main, which it crosses; it now has a turn of its own, after the other two, so the wait there is a little longer.
+
+**What changed.**
+- `core/city.gd`: whose turn it is went by the numbers of the places next door, which mean nothing off the grid. It now goes by which way each road runs, worked out once when the roads are built. A road that crosses both pairs gets a third turn.
+- `tools/check_lights.py` is new: it puts the game's own light rules to every junction with lights on both maps, 57 of them.
+
+**Verified.**
+- Crossing roads never go together, at every junction with lights on both maps: LIGHTS: PASS lights=57 faults=0 (run ae14d9a0ac)
+- The old rule put back, the two places found: LIGHTS: FAIL lights=57 faults=6 (run b07c5ba4fd, made fault --break=keys)
+- Roads that lie anywhere: WAYS: PASS (16 verdicts), exit 0, script errors 16 (run 24343a6f45). Red, and landed all the same: all 16 of its verdicts are good, but it ends with 16 script errors from its own stand-in city, which knows no town names; the same 16 come with main's core/city.gd
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2a043fa080)
+- Looked at: the lamps and the traffic at both places in the running game on the change alone (647318408, main 3bfd6f2b), a minute each, with a script that is not kept. Under the old rule crossing roads had their go at the same time at both; under the new one they never did, and every lamp agreed with the light the cars obey.
+- Looked at: two players at Main and the mile road on the same commit. Both had the same lamps lit in each of 45 seconds.
+- Looked at: a picture of each place with traffic, drawn in the cloud.
+- Looked at: the real map (base:region) loads on the joined game with no error.
+
+**Not verified.** Windows. The second player was not taken to the west end of Main. Nobody drove through either junction by hand.
+
+**Backlog.** Card NAM-194. From the second read, none of it shows today: count ramps joined by name when the turns are worked out, or warn when an unknown arm asks, and mend the comment that says they are counted; leave out roads that only lead away; compare two roads that both miss the first two turns with each other.
+
+## Windows 881 (2027-01-01 12:14): a block of the old city is rebuilt, painted
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1129.
+
+**What you can see.** The shops beside the Mega Mart were twelve plain boxes round a car park, the same as on 84 other squares. That one square is now Eastfield Row: thirteen painted shops, no two alike, with fronts on both streets, painted signs, goods in the windows and rooms you walk into. Behind them is a car court with bays and two ways in. Ten new street trees have leaves with sky between them instead of green lumps. walaby saw the Windows pictures and said yes to this one block. The others stay as they are. The cracks that 0.1.1121 put on streets no longer show on floors indoors, as they did in Oxgate's mall.
+
+**What changed.**
+- `tools/make_eastfield_row.py` lays the block out, `art/eastfield_row_signs.py` letters the signs, and `art/tree_street_painted.py` makes the two trees. The shops are the painted kit Oxgate already uses.
+- **A fault in every painted fence and gate.** A painted face with holes in it, such as a fence's bars, was drawn as a solid sheet. `core/look.gd` now leaves the holes open and draws both sides. New check: `tools/cutout.gd`.
+- No street lamp stands in front of the two doors that are cut across a corner.
+- **A fault from 0.1.1121, mended.** Where a building's floor is the block's own ground, the streets' wear was drawn on it. In `core/square.gd` a lot laid in concrete now stays clean, and so does asphalt under a building with a way in. Streets, sidewalks and open asphalt lots keep their wear. Two smaller mends: the wear fades out under beach sand instead of stopping at a line, and the check leaves the mouse alone.
+- `tools/worn_streets.gd` is stricter by two parts, S4 and D6 (floors indoors). D4 now looks for the wear on an asphalt lot, since a concrete one no longer has any.
+- `tools/real_map.json`: one shops square less, 85 to 84, on purpose.
+
+**Verified.**
+- The layout, with no two shops alike or in one place, and no lamp before a corner door: EASTFIELD_ROW: PASS (run 4ba4f6a33c), and with the lamps back: EASTFIELD_ROW: FAIL (run 98dc9db6d3, made fault --break=lamp)
+- In the real game, all 13 shops walked into, a pickup driven in from both streets and along the bays, ten trees solid: EASTFIELD_WALK: PASS (run cd106b4698)
+- A pane across a door: EASTFIELD_WALK: FAIL (1) (run a68ec8b8c5, made fault --break=shut); a post in the way in: EASTFIELD_WALK: FAIL (1) (run 5005c8751c, made fault --break=post); trees you walk through: EASTFIELD_WALK: FAIL (1) (run b803f932de, made fault --break=ghost)
+- Holes in painted faces stay holes: CUTOUT: PASS (run 728b9057c2), and drawn as before: CUTOUT: FAIL (3) (run e58be44685, made fault --cutout-break)
+- Every painted model is drawn in its colors: PAINTED: PASS (run 198808319f), and at night: PAINTED_NIGHT: PASS (run af23f61f19)
+- Their lists of lit windows are today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run fd602ebdef)
+- The streets' wear, on the real map, in a window: WORNSTREETS: PASS (run 5d8350972a), and with the ground as 0.1.1121 drew it, in the old town: WORNSTREETS: FAIL S4, D6 (run 03791306e7, core/square.gd as it was in 0.1.1121)
+- Wet streets still work: WEATHERLOOK: PASS (16 verdicts) (run 53d6aed803)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9998541a4c)
+- Looked at, in the cloud on the real map: the floor of the mall's west store is clean, and an old iron fence in Oxgate has its bars with the park between them.
+- Looked at: six Windows pictures beside main's, by day and at night. Signs are sharp, windows are clear with shelves behind, and lamp posts are straight.
+
+**Not verified.** The mended floor and the fence were not seen on Windows: the PC was in use. Nobody walked the block as a second player. Flicker while moving was not looked for. What the block costs on the Windows PC by itself; on the Mac Studio it ran at 41 to 58 frames a second in true 4K. The tree crowns still look rather solid up close, and the corner column of the Signal Box hides part of its door from straight ahead.
+
+**Backlog.** The next block of the old city, only when walaby names it. A real driveway for the two ways in, once the store driveways are in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
