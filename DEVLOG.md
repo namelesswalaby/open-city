@@ -93356,6 +93356,36 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** Open hands for talkers. A look at a wristwatch, made from a generated video, is ready as the next move.
 
+## Windows 870 (2027-01-01 04:16): a car that loses a part while it is drawn plain goes back to its whole self
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1102.
+
+**What a player now has.** A car more than 60 m away is drawn as one plain shape (Iteration 809). If it crashed out there and a part came off for good, it stayed stuck that way: whole and undamaged from afar, its lamps never seen, and the game tried again in every frame. Now it goes back to its real parts at once.
+
+**Why.** `_off()` in `core/far_car.gd` put each part into a typed variable before it asked whether the part was still there. For one that is gone that is an error, and the rest of the step was left undone.
+
+**What changed.**
+- `core/far_car.gd`: a part is asked first, in `_off()` and in `_on()`.
+- `tools/far_car.gd`, `tools/sweep.json`: FC8, a car that has lost a part is lit and then dark again. Made fault `--farcar-break=gone`. Stricter.
+
+**Verified.**
+- Every case, with a part gone: FARCAR: PASS (run 8fda39d021)
+- The part not asked first, as before this entry: FARCAR: FAIL (1): FC8 a part gone, lights on (run 34136082f8, made fault --farcar-break=gone)
+- The far shape kept whatever happens: FARCAR: FAIL (10): FC2 lights on; FC3 at the wheel; FC4 moving; FC6 the same with its lamps on; FC6 the same with a siren; FC6 the same with a player aboard; FC8 a part gone, lights on; FC5 no real hurt: health 14 [cut: 54 characters more in its log] (run fd348e84c8, made fault --farcar-break=keep)
+- With a guest, on the guest's own copies: FARCAR host: done (the guest judges): PASS (run 94329b4a1f)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 134ca631b2)
+
+The `keep` fault ran before this was joined with 0.1.1101, the others after.
+
+**Run on another machine.**
+- The Windows PC, commit bf0064d07 (the rail end post, not landed), run cfc78b1b18: 16 cars crashed into a bridge's rail, and this error was written 465 times. That is how it was found. That run has not been repeated with the mend.
+
+**Not verified.** Windows with this change. A crash itself: the check takes the part away by hand, and does not knock it off.
+
+**Backlog.** Repeat the rail run on Windows on top of this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

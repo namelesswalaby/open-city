@@ -13,6 +13,8 @@ extends Node
 ##      aboard bring the whole car back. --farcar-break=parked (core/far_car.gd): FC6 must FAIL.
 ## FC7: every kind of car, van and truck there has a far mesh, and cars of one kind and paint share one.
 ##      --farcar-break=own (each car makes its own): FC7 must FAIL.
+## FC8: a car that has lost a part for good while it wore its far mesh still goes back to its whole model, and to the
+##      far mesh again. --farcar-break=gone (the part is not asked after first): FC8 must FAIL.
 ## Pictures: -- --host --farcar --farcar-look (in a window): every kind that has a far mesh stood in two rows and seen
 ##      from 63 m or more through a long lens, .test/farcar/far.png (as drawn) and whole.png (the parts, as from near).
 ## Guest: host  -- --host --farcar=host  and  -- --join=127.0.0.1 --farcar. The guest runs FC1 to FC4 on its
@@ -125,6 +127,27 @@ func run(m: Node) -> void:
 	car.lights_on = false
 	car.autopilot = false
 	await _wait(2.0)
+	# FC8: one of its parts knocked off and gone while it wears its far mesh, then lit
+	var loser = null
+	for v in cars:
+		if v != car and v.far_car.on:
+			loser = v
+			break
+	if loser == null:
+		failed.append("FC8 no second car wears its far mesh")
+	else:
+		var gone: Array = loser.far_car.parts.filter(func(e): return is_instance_valid(e[0]) and e[0].get_child_count() == 0)
+		if gone.is_empty():
+			failed.append("FC8 it has no part to lose")
+		else:
+			print("FARCAR FC8: %s loses its part %s" % [loser.name, gone[0][0].name])
+			gone[0][0].queue_free()
+			await _wait(0.2)
+			await _hold(loser, "lights_on", true, 0.3)
+			_expect("FC8 a part gone, lights on", loser, false)
+			loser.lights_on = false
+			await _wait(1.6)
+			_expect("FC8 lights off again", loser, true)
 	# FC7
 	var kinds := {}
 	var shared := {}
@@ -216,8 +239,7 @@ func _expect(what: String, car: Node, far_on: bool) -> void:
 	var f = car.far_car
 	var whole := true
 	for e in f.parts:
-		var g: GeometryInstance3D = e[0]
-		if is_instance_valid(g) and g.visibility_range_end != float(e[1]):
+		if is_instance_valid(e[0]) and (e[0] as GeometryInstance3D).visibility_range_end != float(e[1]):
 			whole = false
 	var ok: bool = f.on == far_on and (f.far.visible == far_on) and (whole != far_on)
 	print("FARCAR %s: far %s, parts whole %s: %s" % [what, f.on, whole, "ok" if ok else "WRONG"])
