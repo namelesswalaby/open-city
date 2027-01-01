@@ -11,7 +11,11 @@ extends Node
 ## PW3: driven along a street at FAST m/s, no step finds out about more than ROADS_MOST streets (whether each is broken: a
 ##      millisecond or more apiece; a step that put cars on new ones asked about twelve).
 ##      --putwalkers-break=roads (mods/base/scripts/ambient.gd, none asked about ahead): PW3 must FAIL.
+## PW4: the walkers' map of a bridge's two footways alone, built a slice a step, has no slice of SLICE_MOST ms (one was 50 in play here, 75 on the Windows PC).
+##      --putwalkers-break=sort (core/walk_net.gd, its pairs sorted by a function of ours, as before): PW4 must FAIL.
 
+const WalkNet := preload("res://core/walk_net.gd")
+const SLICE_MOST := 15.0
 const FAST := 20.0
 const ROADS_MOST := 2
 const TRIES := 400
@@ -38,6 +42,7 @@ func run(m: Node) -> void:
 		await _wait(SETTLE)
 		decks = await _at("a bridge", me)
 	await _along(me)
+	await _net()
 	if decks == 0:
 		failed.append("PW2")
 		print("PUTWALKERS nobody was put on a deck, so the decks are not shown")
@@ -69,6 +74,20 @@ func _along(me: Node3D) -> void:
 	print("PUTWALKERS PW3 %d streets found out about on the way, %d at most in one step (%d)" % [all, most, ROADS_MOST])
 	if most > ROADS_MOST or all == 0:
 		failed.append("PW3")
+
+
+## PW4, over the two footways of a bridge with no other pavement out yet: some 300 places each, side by side all the way, and the longer
+## second reach makes 29,000 pairs of them (a player coming along the street of PW3 has just that).
+func _net() -> void:
+	var net := WalkNet.new()
+	var city: Node = main.city
+	var loops: Array = city.bridge_walks().map(func(w: Array) -> Array: return w[1])
+	await get_tree().physics_frame
+	await net.build(city, loops, ambient.NET_STEP_USEC)
+	var longest: float = net.longest / 1000.0
+	print("PUTWALKERS PW4 the walkers' map of %d pavements, %d places, %d crossings, built in %d slices, the longest %.1f ms (under %.0f)" % [loops.size(), net.points.size(), net.crossings, net.slices, longest, SLICE_MOST])
+	if longest >= SLICE_MOST or net.points.is_empty():
+		failed.append("PW4")
 
 
 ## TRIES places tried around `me`, each both ways in the same step. Returns how many were put on a deck.
