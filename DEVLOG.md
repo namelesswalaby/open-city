@@ -94046,6 +94046,32 @@ No version: nothing in the game changes.
 
 **Backlog.** Fifteen more moves, with ways to sit, things in the hand and faces that change: walaby has said yes to them, and they are connected on a branch of their own (PR 115). Then the walk.
 
+## Windows 880 (2027-01-01 09:50): the town's streets look lived on
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1121.
+
+**What you can see.** The streets of the town grid were one flat gray from curb to curb. Now they have hairline cracks, darker tracks where tires run, and here and there a square that was dug up and filled again. The sidewalks are stained, the yellow and white lines are a little rubbed, and the asphalt and concrete lots behind the shops have the same wear.
+
+**What changed.**
+- `art/ground_worn.py` paints one 8 m tile, `mods/base/textures/ground_worn.png`. It is our own script's work, with nothing downloaded.
+- The ground shader in `core/square.gd` lays it over streets, sidewalks and hard lots, by the spot on the map, so it runs on from one square to the next without a seam. Grass, sand and the painted lines' colors stay. The filled holes are placed by chance in half of the 12 m pieces, because a hole painted into the tile came back in a row like a dashed line.
+- A mod's map can turn it off with `"worn_streets": false`.
+- New check: `--wornstreets`. `--wornstreets --wornstreets-cost` measures what the wear costs at 1080p and true 4K, turning only the wear on and off.
+
+**Verified.**
+- The streets vary as worn asphalt does, keep their average brightness, and grass is left alone: WORNSTREETS: PASS (run a834ea17f4), and on the real map: WORNSTREETS: PASS (run 6427387a69)
+- With the wear taken away: WORNSTREETS: FAIL S1, D1 (run cd5929cc49, made fault --wornstreets-break)
+- Streets still turn wet in the rain: WEATHERLOOK: PASS (16 verdicts) (run 05eb20df4b)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6d18b14616)
+- Looked at: Windows pictures, the same views before and after. Cracks are gray and do not stand in rows, there are no seams between squares, and the yellow lines are clear.
+- Read: the cost, in the Windows PC's own numbers (RTX 3060, commit 1ccf70468): the wear takes 0.03 to 0.05 ms a frame at 1080p and 0.10 to 0.15 ms at true 4K. One of the three views reads a little low, because a piece of ground stayed worn in the clean picture. The cost run now asks for the pieces again at each turn; it has not been repeated there since.
+
+**Not verified.** KEPT_SCRIPTS: FAIL (1) (run 1db3b847ac). Red, and landed all the same: the same one fault is on main without this change. Flicker while moving was not looked for: the pictures are stills. A guest's screen was not pictured; the ground is drawn on each machine from the same map, and nothing new is sent. Up close some thick cracks are a bit blurry.
+
+**Backlog.** Highways, country roads and Oxgate's roads are drawn elsewhere (`core/ways.gd`) and are still clean. The Mega Mart's own road needs the same wear once it is in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
