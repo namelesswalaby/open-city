@@ -93017,6 +93017,38 @@ No version: nothing in the game changes.
 
 **Backlog.** That driver. They will also have to get over the rail to the sidewalk, which nobody can do yet.
 
+## Windows 857 (2027-01-01 01:55): one drive and one helicopter flight, run on two builds, say whether a change made the game freeze or let walls come in late
+
+*Written by Claude, in a cloud session, for walaby's word to stay vigilant as the map grows in detail and size (NAM-126).*
+
+No version: nothing in the game changes.
+
+**What changed.**
+- `tools/drive_compare.py` is new. `run` makes two fixed drives (Oxgate's Main Street; the west bridge to downtown) and two helicopter flights (a held clear sky, a held storm) and keeps their logs. `compare` sets two builds' logs side by side and says at the end whether anything got worse, what and where, or that it cannot tell. `film` flies both flights in a 1920x1080 window to be watched. Every copy it starts is silent.
+- It stands on what was here: `--longdrive` (pool P3) and `--helipopin` (item 315). Both still work.
+- It refuses to judge runs made in another window or with other settings, and drives made while the computer was busy. Each log carries the commit, the window, the card and what else was running.
+- `tools/longdrive.gd` prints its settings and where each frame of 50 ms or more fell, with the district. `tools/heli_popin.gd` prints its settings, counts walls, roads and ground apart from cars and small things, and has `--helipopin-watch`. `tools/run_settings.gd` writes the settings line. No limit of either check changed.
+- `tools/sweep.json` runs the self-test as `drivecompare`.
+
+**Verified.**
+- The judge on made logs: DRIVECOMPARE_SELFTEST: PASS (14 cases) (run 98d064cd98)
+- The judge with its eyes shut: DRIVECOMPARE_SELFTEST: FAIL : freezes gave 0, not 1; one long freeze gave 0, not 1; slower gave 0, not 1; more long frames gave 0, not 1; walls gave 0, not 1; cars gave 0, not 1 (run da8f882af6, made fault --break=blind)
+- One build against itself, two drives and two flights, run in the cloud: DRIVECOMPARE: PASS (run 35b78364f2)
+- The old train freeze put back, people's bodies worked out in both runs: DRIVECOMPARE: FAIL : city, freezes (frames of 100 ms or more): 6.0, was 3.0; city, the longest frame after the start, ms: 261.6, was 116.2 (run ece82935dd, the one side run with --trainarrive-break=whole)
+- Squares shown at once, as before they faded: DRIVECOMPARE: FAIL : flight_clear, walls, roads or ground popping in, a minute: 364.0, was 57.0; flight_clear, everything popping in, a minute: 467.0, was 138.0 (run 687ac905c5, the one side flown with --square-fade-old)
+- The drive check itself: LONGDRIVE: PASS (5 verdicts) (run 65f270c7a0)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run decfcec392)
+- Read: the logs those comparisons read were made on main 0f8d3c50e, without a window.
+
+**Found by it.**
+- In a held storm, no building or ground popped in nearer than the rain hides (320 m) in two flights of 40 s; in a third, one piece of street did. Looked at: 20 pictures from the air over the Circle, drawn with OpenGL in the cloud: the towers come through the rain little by little.
+- Under a clear sky the shorter flight is red, as it was on main before this entry (124.5 pops a minute, at most 100): HELIPOPIN: FAIL (1) (run 2decefdd89). Red, and landed all the same: it was red before; cars seen whole at once about 108 m off are most of it, then the far view's boxes changing at 640 to 1,100 m, and the adverts. Left for a piece of its own.
+- In a lightning flash the sky goes white and the air below it stays grey, so the horizon shows as a hard line. Seen in one picture; not judged on Windows.
+
+**Not verified.** Nothing here has run on the Windows PC. The limits come from one build run twice without a window in the cloud, and must be looked at again from two runs there. The card's time and memory are not measured without a window.
+
+**Falls short.** The flights count what comes in at once. They do not see a fade that is ugly, nor a wall that shows through the rain by its colour: that is for the film.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

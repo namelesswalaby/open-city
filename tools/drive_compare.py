@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Did a change make the drive or the helicopter flight worse? The same runs on two builds, set side by side.
+
+    python3 tools/drive_compare.py run OUT --godot GODOT [--project FOLDER] [--headless] [--port N] [--legs oxgate,city,flight_clear,flight_storm] [-- extra switches]
+    python3 tools/drive_compare.py compare BEFORE AFTER [--legs city]
+    python3 tools/drive_compare.py film --godot GODOT [--project FOLDER] [--port N]
+    python3 tools/drive_compare.py --selftest [--break=blind]
+
+`run` makes each run of LEGS, one after another, and keeps OUT/<leg>.log:
+  the drives with --longdrive (tools/longdrive.gd: the player carried along a fixed line, traffic and people as in play), in a
+  1920x1080 window unless --headless, with no frame cap, so a frame's time is what it cost;
+  the flights with --helipopin (tools/heli_popin.gd: what is drawn all at once in view of a helicopter), in a held clear sky and
+  in a held storm. They count, they do not time, so they always run without a window.
+`compare` reads two such folders and prints each number beside the other. It ends with one line:
+    DRIVECOMPARE: PASS            nothing is worse by more than LIMITS and FLIGHT_LIMITS allow
+    DRIVECOMPARE: FAIL: ...       what got worse, in which run. Run that build's leg once more before believing it
+    DRIVECOMPARE: UNKNOWN: ...    a run is missing or did not end, the two were not made the same way (window, settings, switches),
+                                  or something else kept the computer busy: nothing is judged
+Exit 0, 1 or 2. Both folders must come from the same machine: times from two machines say nothing beside each other.
+`film` flies both flights in a 1920x1080 window with nothing measured on top, for a person to watch or to film.
+It judges only what is listed in the two limits. --longdrive's and --helipopin's own verdicts are told, not judged.
+"""
+import contextlib
+import io
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+# The line of each drive, x,z;x,z;..., its speed (m/s) and its length in seconds.
+LEGS = {
+    "oxgate": ("-4300,7950;-9650,7950", 30, 175),                              # Oxgate's Main Street, its bridge, West Ox
+    "city": ("-1350,-450;-750,-450;-250,-450;-211,49;400,49;400,700", 20, 115),   # the west bridge, the Ditch Line's mouth, downtown
+}
+STILL = ["--host", "--helipopin", "--map=base:region", "--helipopin-only=middle,edge", "--helipopin-heights=40,150", "--rule=base:weather=1"]
+FLIGHTS = {"flight_clear": "--rule=base:weather_hold=1", "flight_storm": "--rule=base:weather_hold=5"}
+ALL = list(LEGS) + list(FLIGHTS)
+FREEZE = 100.0     # ms: a frame this long is a freeze (tools/longdrive.gd lists the worst 20 frames, so at most 20 are counted)
+START = 5          # s: freezes this early are the world still filling up round the player; told, not counted
+BUSY = 25.0        # percent of the processor or the disk in use before a run starts: over this, its times are not to be trusted
+# number -> (what it is, how many times as much is allowed, and how much more on top)
+LIMITS = {
+    "freezes": ("freezes (frames of %d ms or more)" % FREEZE, 1.0, 1),
+    "longest": ("the longest frame after the start, ms", 1.5, 50.0),
+    "over33": ("frames over 33.3 ms", 1.5, 5),
+    "median": ("middle frame, ms", 1.15, 0.5),
+    "p99": ("99th of 100 frames, ms", 1.25, 2.0),
+    "card": ("the card's frame, ms", 1.2, 0.5),
+    "memory": ("game memory, MB", 1.15, 50),
+    "video": ("card memory, MB", 1.15, 100),
+}
+FLIGHT_LIMITS = {
+    "walls": ("walls, roads or ground popping in, a minute", 1.25, 10.0),
+    "pops": ("everything popping in, a minute", 1.25, 20.0),
+}
+
+
+def read(path):
+    """The numbers of one drive's log, or a string saying why there are none."""
+    if not os.path.exists(path):
+        return "no log"
+    text = open(path, encoding="utf-8", errors="replace").read()
+    how = re.search(r"^DRIVECOMPARE made: (.*)$", text, re.M)
+    made = re.search(r"^(?:LONGDRIVE|HELIPOPIN) settings: (.*)$", text, re.M)
+    if how and re.search(r"--helipopin\b", how[1]):
+        pops = re.search(r"^HELIPOPIN (?:ok|FAIL): ([\d.]+) pops a minute", text, re.M)
+        walls = re.search(r"^HELIPOPIN walls: ([\d.]+) a minute", text, re.M)
+        ended = re.findall(r"^HELIPOPIN: (PASS|FAIL).*$", text, re.M)
+        if not (pops and walls and ended and made):
+            return "the flight did not end"
+        table = re.search(r"^HELIPOPIN table, .*?: (.*)$", text, re.M)
+        return {"pops": float(pops[1]), "walls": float(walls[1]), "own": ended[-1], "how": how[1] + " | " + made[1], "busy": "", "where": [],
+                "told": "a minute, by kind: " + (table[1] if table else "nothing")}
+    frames = re.search(r"^LONGDRIVE frames: median ([\d.]+) ms, 99th centile ([\d.]+) ms, worst ([\d.]+) ms, \d+ over 16\.7 ms, (\d+) over 33\.3 ms", text, re.M)
+    memory = re.search(r"^LONGDRIVE memory: static (\d+) MB at most .*?, video (\d+) MB at most", text, re.M)
+    card = re.search(r"^LONGDRIVE card: ([\d.]+) ms", text, re.M)
+    ended = re.findall(r"^LONGDRIVE: (PASS|FAIL).*$", text, re.M)
+    if not (frames and memory and card and ended and how and made):
+        return "the drive did not end"
+    worst = [(float(a), int(b), c) for a, b, c in re.findall(r"^LONGDRIVE where: ([\d.]+) ms at (\d+) s, (.*)$", text, re.M)]
+    frozen = [w for w in worst if w[0] >= FREEZE]
+    late = [w for w in frozen if w[1] >= START]
+    return {"median": float(frames[1]), "p99": float(frames[2]), "worst": float(frames[3]), "over33": int(frames[4]),
+            "freezes": len(late), "longest": max([w[0] for w in worst if w[1] >= START] or [50.0]),      # (frames under 50 ms are not placed in the log)
+            "card": float(card[1]), "memory": int(memory[1]), "video": int(memory[2]),
+            "where": ["%.0f ms at %d s, %s" % w for w in late[:5]] + ["%.0f ms at %d s (the start, not counted)" % w[:2] for w in frozen if w[1] < START],
+            "own": ended[-1], "how": how[1] + " | " + made[1], "busy": busy(text),
+            "told": "the longest frame, the start counted, %.1f ms" % float(frames[3])}
+
+
+def busy(text):
+    m = re.search(r"^DRIVECOMPARE before: (.*)$", text, re.M)
+    over = [v for v in re.findall(r"(?:processor|disk) ([\d.]+)%", m[1] if m else "") if float(v) > BUSY]
+    return m[1] if over or (m and "another copy" in m[1]) else ""
+
+
+def compare(before, after, blind=False, legs=None):
+    worse, unknown = [], []
+    for leg in legs or ALL:
+        a, b = (read(os.path.join(f, leg + ".log")) for f in (before, after))
+        if isinstance(a, str) or isinstance(b, str):
+            unknown.append("%s (before: %s, after: %s)" % (leg, a if isinstance(a, str) else "there", b if isinstance(b, str) else "there"))
+            continue
+        if a["how"] != b["how"]:
+            unknown.append("%s (made differently: %s, and %s)" % (leg, a["how"], b["how"]))
+            continue
+        if leg in LEGS and (a["busy"] or b["busy"]):
+            unknown.append("%s (the computer was busy: %s)" % (leg, a["busy"] or b["busy"]))
+            continue
+        print("%s (the run's own verdict: %s before, %s after)" % (leg, a["own"], b["own"]))
+        print("  %-44s %9s %9s %9s" % ("", "before", "after", "allowed"))
+        for key, (what, times, more) in (LIMITS if leg in LEGS else FLIGHT_LIMITS).items():
+            most = a[key] * times + more
+            bad = b[key] > most and not blind
+            print("  %-44s %9.1f %9.1f %9.1f%s" % (what, a[key], b[key], most, "   WORSE" if bad else ""))
+            if bad:
+                worse.append("%s, %s: %.1f, was %.1f" % (leg, what, b[key], a[key]))
+        for side, run_ in (("before", a), ("after", b)):
+            for w in [run_["told"]] + run_["where"]:
+                print("  %s: %s" % (side, w))
+    if unknown:
+        print("DRIVECOMPARE: UNKNOWN: " + "; ".join(unknown + worse))
+        return 2
+    print("DRIVECOMPARE: " + ("FAIL: " + "; ".join(worse) if worse else "PASS"))
+    return 1 if worse else 0
+
+
+def around(project):
+    """What the computer was doing just before the run, and which build it is."""
+    def say(cmd):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=40).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+    commit = say(["git", "-C", project, "rev-parse", "--short=10", "HEAD"]) or "?"
+    changed = len([1 for line in say(["git", "-C", project, "status", "--porcelain", "-uno"]).splitlines() if line])
+    if os.name == "nt":
+        got = say(["powershell", "-NoProfile", "-Command", "$c=Get-Counter '\\Processor(_Total)\\% Processor Time','\\PhysicalDisk(_Total)\\% Disk Time' -SampleInterval 3; "
+                   "$c.CounterSamples | ForEach-Object { [math]::Round($_.CookedValue,1).ToString([cultureinfo]::InvariantCulture) }; @(Get-Process godot*,blender* -ErrorAction SilentlyContinue).Count"]).split()
+        load = "processor %s%%, disk %s%%" % tuple(got[:2]) if len(got) == 3 else "not measured"
+        others = int(got[2]) if len(got) == 3 else 0
+    else:
+        idle = []
+        if os.path.exists("/proc/stat"):
+            for i in range(2):
+                v = [int(x) for x in open("/proc/stat").readline().split()[1:9]]
+                idle.append((v[3] + v[4], sum(v)))
+                time.sleep(0 if i else 2)
+            used = 100.0 * (1 - (idle[1][0] - idle[0][0]) / max(1, idle[1][1] - idle[0][1]))
+        else:
+            used = 100.0 * os.getloadavg()[0] / (os.cpu_count() or 1)
+        load = "processor %.1f%%, disk not measured" % used
+        others = len([1 for line in say(["ps", "-eo", "comm"]).splitlines() if os.path.basename(line.strip()).lower().startswith(("godot", "blender"))])
+    return "DRIVECOMPARE build: %s%s\nDRIVECOMPARE before: %s%s\n" % (commit, " with %d changed files" % changed if changed else "", load,
+                                                                      ", another copy of Godot or Blender running" if others else "")
+
+
+def run(argv):
+    extra = argv[argv.index("--") + 1:] if "--" in argv else []
+    argv = argv[:argv.index("--")] if "--" in argv else argv
+    opt = {"--godot": "godot", "--project": ".", "--port": "24617", "--legs": ",".join(ALL)}
+    out, headless, i = None, False, 0
+    while i < len(argv):
+        if argv[i] in opt:
+            opt[argv[i]] = argv[i + 1]
+            i += 1
+        elif argv[i] == "--headless":
+            headless = True
+        else:
+            out = argv[i]
+        i += 1
+    if out is None:
+        sys.exit(__doc__)
+    os.makedirs(out, exist_ok=True)
+    bad = 0
+    for leg in opt["--legs"].split(","):
+        if leg in LEGS:
+            line, speed, secs = LEGS[leg]
+            shape = ["--headless"] if headless else ["--resolution", "1920x1080"]
+            game = ["--host", "--longdrive", "--uncapped", "--map=base:region", "--secs=%d" % secs, "--longdrive-route=" + line, "--longdrive-speed=%d" % speed]
+        else:
+            secs, shape, game = 150, ["--headless"], STILL + [FLIGHTS[leg]]
+        path = os.path.join(out, leg + ".log")
+        with open(path, "w", encoding="utf-8") as log:
+            log.write("DRIVECOMPARE made: %s %s\n" % (" ".join(shape), " ".join(game)))      # (the extra switches are left out: a made fault is meant to differ)
+            log.write(around(opt["--project"]))
+            log.flush()
+            play(opt, shape, game + extra, log, secs * 3 + 240)
+        got = read(path)
+        print("DRIVECOMPARE %s: %s" % (leg, got if isinstance(got, str) else
+              "median %.1f ms, 99th %.1f, longest %.1f, %d freezes" % (got["median"], got["p99"], got["worst"], got["freezes"]) if leg in LEGS else
+              "%.1f walls or roads and %.1f things in all popping in a minute" % (got["walls"], got["pops"])), flush=True)
+        bad += isinstance(got, str)
+    return 2 if bad else 0
+
+
+def play(opt, shape, game, log, secs):
+    """One copy of the game, silent (someone may be asleep beside it), stopped by its own process id if it does not end."""
+    try:
+        subprocess.run([opt["--godot"], "--audio-driver", "Dummy"] + shape + ["--path", opt["--project"], "--"] + game + ["--port=" + opt["--port"]], stdout=log, stderr=subprocess.STDOUT, timeout=secs)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def film(argv):
+    opt = {"--godot": "godot", "--project": ".", "--port": "24617"}
+    for i in range(0, len(argv) - 1, 2):
+        opt[argv[i]] = argv[i + 1]
+    for leg, sky in FLIGHTS.items():
+        print("DRIVECOMPARE film: %s" % leg, flush=True)
+        play(opt, ["--resolution", "1920x1080"], STILL + [sky, "--helipopin-watch"], None, 420)
+    return 0
+
+
+def selftest(blind):
+    """Made logs: the same twice, then each thing that must be caught or refused."""
+    def drive(median=8.0, over=3, freezes=0, early=0, long=60.0, window="w", before="processor 3.0%, disk 1.0%"):
+        worst = "".join("LONGDRIVE where: %.1f ms at %d s, x -900 z -450, the city\n" % v for v in [(180.0, 1)] * early + [(180.0, 12)] * freezes + [(long, 30)] * 3)
+        return ("DRIVECOMPARE made: --longdrive\nDRIVECOMPARE before: %s\nLONGDRIVE settings: %s\n%sLONGDRIVE frames: median %.1f ms, 99th centile 14.0 ms, worst 180.0 ms, 50 over 16.7 ms, "
+                "%d over 33.3 ms (render scale 1.00)\nLONGDRIVE card: 5.00 ms a frame on average\nLONGDRIVE memory: static 900 MB at most (800 MB at the end), "
+                "video 2000 MB at most, 5 nodes, 5 objects\nLONGDRIVE: PASS (7 verdicts)\n" % (before, window, worst, median, over))
+
+    def flight(walls=8.0, pops=70.0):
+        return ("DRIVECOMPARE made: --host --helipopin\nHELIPOPIN table, pops a minute in view over 0.7 minutes flown: car %.1f\nHELIPOPIN settings: w\nHELIPOPIN walls: %.1f a minute in view (building)\n"
+                "HELIPOPIN ok: %.1f pops a minute in view\nHELIPOPIN: PASS\n" % (pops, walls, pops))
+    want = {"same": (drive(), flight(), 0), "freezes": (drive(freezes=4), flight(), 1), "a freeze at the start": (drive(early=4), flight(), 0),
+            "one long freeze": (drive(long=99.0).replace("99.0 ms at 30", "400.0 ms at 30", 1), flight(), 1), "slower": (drive(median=11.0), flight(), 1), "more long frames": (drive(over=30), flight(), 1), "walls": (drive(), flight(walls=40.0), 1),
+            "cars": (drive(), flight(pops=150.0), 1), "cut short": (drive().split("LONGDRIVE: PASS")[0], flight(), 2), "flight cut short": (drive(), "", 2),
+            "another window": (drive(window="v"), flight(), 2), "busy": (drive(before="processor 60.0%, disk 1.0%"), flight(), 2),
+            "another game": (drive(before="processor 3.0%, disk 1.0%, another copy of Godot or Blender running"), flight(), 2)}
+    wrong = []
+    with tempfile.TemporaryDirectory() as top:
+        def folder(name, a, b):
+            os.makedirs(os.path.join(top, name))
+            for leg in ALL:
+                with open(os.path.join(top, name, leg + ".log"), "w", encoding="utf-8") as f:
+                    f.write(a if leg in LEGS else b)
+            return os.path.join(top, name)
+        base = folder("base", drive(), flight())
+        for name, (a, b, code) in want.items():
+            with contextlib.redirect_stdout(io.StringIO()):      # (a made FAIL line must not be read as this check's own)
+                got = compare(base, folder(name, a, b), blind)
+            if got != code:
+                wrong.append("%s gave %d, not %d" % (name, got, code))
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = compare(base, os.path.join(top, "nowhere"), blind)
+        if got != 2:
+            wrong.append("a missing folder was judged")
+    print("DRIVECOMPARE_SELFTEST: " + ("FAIL: " + "; ".join(wrong) if wrong else "PASS (%d cases)" % (len(want) + 1)))
+    return 1 if wrong else 0
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if "--selftest" in args:
+        sys.exit(selftest("--break=blind" in args))
+    if args[:1] == ["run"]:
+        sys.exit(run(args[1:]))
+    if args[:1] == ["film"]:
+        sys.exit(film(args[1:]))
+    if args[:1] == ["compare"] and "--legs" in args:
+        sys.exit(compare(args[1], args[2], legs=args[args.index("--legs") + 1].split(",")))
+    if args[:1] == ["compare"] and len(args) == 3:
+        sys.exit(compare(args[1], args[2]))
+    sys.exit(__doc__)

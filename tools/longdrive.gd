@@ -41,6 +41,7 @@ extends Node
 ## Ends LONGDRIVE: PASS (n verdicts) or LONGDRIVE: FAIL (n): which.
 
 const FrameMarks := preload("res://tools/frame_marks.gd")
+const RunSettings := preload("res://tools/run_settings.gd")
 const Npc := preload("res://core/npc.gd")
 const D4_LOADER_MS := 100.0  # route: the city's block work in one frame at most (item 265: a square built at once was 500 to 770 ms)
 const D4_LOOKS_MS := 1.0     # route: the walkers' lane looks and the cars' look for walkers, ms a physics step on average (item 265: 0.55 mended, 1.5 with the cars' old look)
@@ -178,6 +179,7 @@ func _process(_delta: float) -> void:
 		share[k] = float(now[k]) - float(_prev.get(k, 0.0))
 	share["at"] = _clock
 	share["x"] = me.global_position.x
+	share["spot"] = me.global_position
 	share["log"] = ", ".join(city.frame_log) if city.frame_logged == f else ""
 	share["cars"] = get_tree().get_nodes_in_group("vehicles").size()
 	share["keep parts"] = ""
@@ -203,7 +205,7 @@ func _process(_delta: float) -> void:
 		"scripts": fr["scripts"], "tidying": fr["tidying"], "drawing": fr["drawing"], "steps": fr["steps"],
 		"loader": mine["loader"], "city step": mine["city step"], "middle": mine["middle"],
 		"traffic": mine["traffic"], "keeping": mine["keeping"], "far crowd": mine["far crowd"], "walkers ahead": mine["walkers ahead"], "lane looks": mine["lane looks"],
-		"at": mine["at"], "x": mine["x"], "log": mine["log"], "cars": mine["cars"], "keep parts": mine["keep parts"]}
+		"at": mine["at"], "x": mine["x"], "spot": mine["spot"], "log": mine["log"], "cars": mine["cars"], "keep parts": mine["keep parts"]}
 	for p in ["total", "physics scripts", "physics engine", "scripts", "tidying", "drawing", "loader", "city step", "middle", "traffic", "keeping", "far crowd", "walkers ahead", "lane looks"]:
 		var v := float(row[p])
 		sums[p] = float(sums.get(p, 0.0)) + v
@@ -249,12 +251,19 @@ func _clocks() -> Dictionary:
 
 
 func _report() -> void:
+	print("LONGDRIVE settings: %s" % RunSettings.line(get_viewport()))
 	print("LONGDRIVE: %d frames in %.0f s of game time, %.1f frames a second" % [frames_seen, _clock, frames_seen / maxf(1.0, _clock)])
 	print("LONGDRIVE worst %d frames (ms):" % worst.size())
 	for r: Dictionary in worst:
 		print("  %.1f at %.0f s (x %.0f, %d cars): physics scripts %.1f, physics engine %.1f (%d steps), scripts %.1f, tidying %.1f, drawing %.1f | loader %.1f, city step %.1f, middle %.1f, traffic %.1f (keeping the street full %.1f: %s), far crowd %.1f | %s" % [
 			r["total"], r["at"], r["x"], r["cars"], r["physics scripts"], r["physics engine"], r["steps"], r["scripts"], r["tidying"], r["drawing"],
 			r["loader"], r["city step"], r["middle"], r["traffic"], r["keeping"], r["keep parts"], r["far crowd"], r["log"]])
+	for r: Dictionary in worst:
+		if float(r["total"]) < 50.0:
+			continue
+		var at: Vector3 = r["spot"]
+		var named: String = main.lag_recorder.district_at(city, at)
+		print("LONGDRIVE where: %.1f ms at %.0f s, x %.0f z %.0f, %s" % [r["total"], r["at"], at.x, at.z, named if named != "" else "open country"])
 	print("LONGDRIVE parts (worst frame ms at s, frames over %.0f ms of %d):" % [CEILING, frames_seen])
 	for p in parts:
 		var w: Array = parts[p]
