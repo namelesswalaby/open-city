@@ -14,6 +14,7 @@ extends Node
 ## Ends "EASTEND: PASS" or "FAIL". --eastend-break=exit closes the exit ramp to traffic and self-drive alike,
 ## and E1 must FAIL.
 
+const STOP_RAMPS := ["road_stop_off_north", "road_stop_off_south", "road_stop_on_north", "road_stop_on_south"]
 var failures := 0
 
 
@@ -41,6 +42,11 @@ func _run() -> void:
 		await get_tree().process_frame
 	var me: Node = main.local_player()
 	var city: Node = main.city
+	if "--road-stop" in OS.get_cmdline_user_args():
+		await _road_stop(main, city, me)
+		print("ROAD_STOP: ", "PASS" if failures == 0 else "FAIL")
+		get_tree().quit(0 if failures == 0 else 2)
+		return
 	for need in ["east_west", "col_6_2", "col_6_2_bridge", "col_6_2_south", "roundabout_east_end_north", "roundabout_east_end_south", "east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]:
 		_check(not _way(city, need).is_empty(), "the map has %s" % need)
 	if failures:
@@ -77,9 +83,47 @@ func _run() -> void:
 	get_tree().quit(0 if failures == 0 else 2)
 
 
+## Follow each ramp to or from the entry road. The southbound trips cross both rings.
+func _road_stop(main: Node, city: Node, me: Node) -> void:
+	for need in STOP_RAMPS + ["north_south", "row_3_1_bridge", "row_3_1_east", "walabys_entry", "roundabout_road_stop_west", "roundabout_road_stop_east"]:
+		_check(not _way(city, need).is_empty(), "the map has %s" % need)
+	if failures:
+		return
+	await _grades(main, city, me, STOP_RAMPS)
+	# --road-stop-break closes off_north. Add =off_south, =on_north or =on_south for another ramp.
+	for arg in OS.get_cmdline_user_args():
+		if arg != "--road-stop-break" and not arg.begins_with("--road-stop-break="):
+			continue
+		var closed := STOP_RAMPS[0] if arg == "--road-stop-break" else "road_stop_" + arg.get_slice("=", 1)
+		if closed not in STOP_RAMPS:
+			_check(false, "unknown ramp %s" % closed)
+			return
+		print("ROAD_STOP break: closed ", closed)
+		var keys: Array = _way(city, closed)["keys"]
+		for i in keys.size() - 1:
+			city.traffic_closures[Vector4i(keys[i].x, keys[i].y, keys[i + 1].x, keys[i + 1].y)] = true
+	var entry := Vector3(765, 0, 4920)
+	await _trip(main, city, me, "Off northbound", "north_south", Vector2(325, 5800), -1, entry, STOP_RAMPS[0])
+	await _trip(main, city, me, "Off southbound", "north_south", Vector2(335, 3700), 1, entry, STOP_RAMPS[1])
+	await _trip(main, city, me, "On northbound", "walabys_entry", Vector2(765, 5040), -1, Vector3(345, 0, 3500), STOP_RAMPS[2])
+	await _trip(main, city, me, "On southbound", "walabys_entry", Vector2(765, 5040), -1, Vector3(315, 0, 6000), STOP_RAMPS[3])
+
+
+## How far (metres, in steps of 0.1, 2 at most) a place is from the nearest paving, road or shoulder; 0 on it.
+func _off_paving(city: Node, x: float, z: float) -> float:
+	if city.ways.paved_at(x, z).get("part", "") in ["road", "shoulder"]:
+		return 0.0
+	for ring in range(1, 20):
+		for n in 24:
+			var a := TAU * n / 24.0
+			if city.ways.paved_at(x + cos(a) * ring * 0.1, z + sin(a) * ring * 0.1).get("part", "") in ["road", "shoulder"]:
+				return ring * 0.1
+	return 2.0
+
+
 ## A sedan on `way_name` at the stretch nearest `near`, heading along its keys (dir 1) or against them (-1),
-## in the right-hand lane; N with a pin at `pin`; up to 150 s to stop near it.
-func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, near: Vector2, dir: int, pin: Vector3) -> void:
+## in the right-hand lane; N with a pin at `pin`; up to 150 s to stop near it (240 for the road stop's).
+func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, near: Vector2, dir: int, pin: Vector3, ramp := "") -> void:
 	var w := _way(city, way_name)
 	var keys: Array = w["keys"]
 	var best := 0
@@ -129,15 +173,31 @@ func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, ne
 	var still := 0.0
 	var worst_still := 0.0
 	var through := {}
+	var worst_off := 0.0        # how far outside the paving a wheel has touched the ground, metres, and where
+	var off_at := ""
+	var hit := false
 	var t := 0.0
 	var stop_at := ""
-	while t < 150.0:
+	var most := 240.0 if ramp != "" else 150.0       # the road stop's last trip is over 2 km
+	while t < most:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
 		t += dt
 		if me.self_drive == null:
 			break
 		through[str(drive.way_name)] = true
+		for wheel: VehicleWheel3D in car._wheels.values():
+			if wheel.is_in_contact():
+				var at := wheel.get_contact_point()
+				var out := _off_paving(city, at.x, at.z)
+				if out > worst_off:
+					worst_off = out
+					off_at = "(%.1f, %.1f) on %s" % [at.x, at.z, drive.way_name]
+		if ramp != "":
+			for body in car.get_colliding_bodies():
+				if body is RigidBody3D and not hit:
+					print("EASTEND hit first: %s with %s at (%.1f, %.1f)" % [label, body.name, car.global_position.x, car.global_position.z])
+					hit = true
 		if car.linear_velocity.length() < 0.5:
 			still += dt
 			if still > 3.0 and int(still * 60) % 60 == 0 and "--eastend-why" in OS.get_cmdline_user_args():
@@ -166,13 +226,22 @@ func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, ne
 			still = 0.0
 	var gap := Vector2(car.global_position.x, car.global_position.z).distance_to(Vector2(pin.x, pin.z))
 	var ended: String = drive.ended if drive != null else ""
+	if ramp != "":
+		var rings := through.has("roundabout_road_stop_east")
+		if ramp.ends_with("_south"):
+			rings = rings and through.has("roundabout_road_stop_west") and through.has("row_3_1_bridge")
+		_check(through.has(ramp) and rings and through.has("walabys_entry"), "%s: via %s and the rings" % [label, ramp])
+		_check(not hit, "%s: nothing hit" % label)
+		# A car cuts the corner a little where a road meets a ring, whose mouth has no flare; at the east end up to 0.8 m.
+		_check(worst_off <= 1.0, "%s: no wheel more than 1 m outside the paving (%.1f m, %s)" % [label, worst_off, off_at])
+	print("EASTEND wheels: %s, at most %.1f m outside the paving, at %s" % [label, worst_off, off_at])
 	_check(ended == "Waypoint reached" and gap < 25.0 and worst_still <= 8.0 and car.health >= 300,
 		"%s: %s, %.0f m from the pin in %.0f s, longest stop %.1f s at %s, health %.0f, by %s" % [label, ended if ended != "" else "not ended", gap, t, worst_still, stop_at, car.health, ", ".join(through.keys())])
 
 
 ## E0 (item 660): each ramp's drawn road every 0.5 m along its middle line, its steepest grade over each half metre.
 ## Its squares are built first (the player is taken over each place), as the heights are the built land's.
-func _grades(main: Node, city: Node, me: Node) -> void:
+func _grades(main: Node, city: Node, me: Node, ramps := ["east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]) -> void:
 	if "--eastend-break=grade" in OS.get_cmdline_user_args():
 		var kk: Array = _way(city, "east_west_to_col_6_2_1")["keys"]
 		var k: Vector2i = kk[kk.size() - 5]
@@ -186,7 +255,7 @@ func _grades(main: Node, city: Node, me: Node) -> void:
 				st[5] = NAN
 				city.ways.seg[id] = st
 		print("EASTEND break: a place of the exit's climb lifted 3 m")
-	for nm in ["east_west_to_col_6_2_1", "col_6_2_to_east_west_1"]:
+	for nm in ramps:
 		var keys: Array = _way(city, nm)["keys"]
 		var up := 0.0
 		var down := 0.0
@@ -223,5 +292,6 @@ func _grades(main: Node, city: Node, me: Node) -> void:
 				last_at = here
 				samples += 1
 		# Up and down judged apart (Gemini's review 71): a legal 5.8% descent must not hide a 5.5% climb.
-		_check(up <= 0.05 and down >= -0.06, "E0 %s: %d samples every 0.5 m, steepest up %.2f%% at (%.1f, %.1f), steepest down %.2f%% at (%.1f, %.1f) (5%% up, 6%% down at most)" % [nm, samples, up * 100.0, up_at.x, up_at.y, down * 100.0, down_at.x, down_at.y])
+		var limit := 0.05 if nm.begins_with("road_stop_") else 0.06
+		_check(up <= 0.05 and down >= -limit, "E0 %s: %d samples every 0.5 m, steepest up %.2f%% at (%.1f, %.1f), steepest down %.2f%% at (%.1f, %.1f) (5%% up, %.0f%% down at most)" % [nm, samples, up * 100.0, up_at.x, up_at.y, down * 100.0, down_at.x, down_at.y, limit * 100.0])
 
