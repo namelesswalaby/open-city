@@ -94111,6 +94111,38 @@ Notes and one tool: the game's version is unchanged.
 
 **Backlog.** Highways, country roads and Oxgate's roads are drawn elsewhere (`core/ways.gd`) and are still clean. The Mega Mart's own road needs the same wear once it is in.
 
+## Windows 879 (2027-01-01 10:51): Oxgate's see-through walls are drawn, and the mall's big stores are lit at night
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1122.
+
+**What you can see.** From inside Oxgate's tractor dealer you no longer look out through its solid east wall, and from inside the mall's two department stores the walls round the doors are there. The mall's two north truck docks are painted where the openings are. The dealer's back door, which its own parts racks stood across, can be walked through, and its roof is solid where it is drawn. The movie palace's lobby picture is whole: its window and clock are back over the middle. Station Street has street lamps along the stadium, where there were none. At night the mall's two big stores are lit: they had glowing panels over a floor and shelves nobody could see.
+
+**What changed.**
+- `art/oxgate_implement_dealer_painted.py`, `art/oxgate_mall_painted.py`, `art/oxgate_movie_palace_painted.py`: the missing faces, also ones the review had not named (the kitchens' recess in the food court, the shop doorways' heads, the backs of the stall signs, the corner beside the lobby's doors). The dealer's roof has its own solid slope in place of an allowance in `tools/roof_known.json`, which is gone; it is drawn up to 0.5 m higher at the ridge, so that today's steps never stand out of it.
+- `art/oxgate_implement_dealer.py`: the parts racks end 1.2 m short of the back door.
+- `tools/make_oxgate_cereal.py`: a kerb drawn along a street no longer keeps every lamp off it.
+- `tools/make_oxgate_hospital.py`: six lamps a big store where there were two, lower and stronger; the hall's eight go from strength 2 to 3.
+- `tools/make_oxgate_market.py`: the library is marked as a building you walk into. `art/oxgate_main_signs.py` no longer paints Main Street again when Market Road's signs borrow from it.
+- New check `tools/see_through.py`, in the sweep. Stricter: the stadium's `--break=bar` now takes the goalposts' solid away where it had only forced the FAIL; the maker asks for lamps and for both posts off the field; `tools/oxgate_downtown.gd` runs W11 in its full run too; the mall's night check asks that no spot on a big store's floor is over 24 m from a lamp.
+
+**The goalposts were right.** The review read them as turned round. Measured in the game (F8, new) on the scenes as they landed, both posts stand off the field; turned as it advised, F8 fails. They stay as they were.
+
+**Verified.**
+- The load check, LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run b7d8d19451).
+- Every wall met inside the three buildings is drawn: SEE_THROUGH: PASS (3 models) (run 782b74eeb1). With the dealer's lining out SEE_THROUGH: FAIL (1 of 1 models) (run 34d5c0b330, made fault --break=wall), with its racks back across the door SEE_THROUGH: FAIL (1 of 1 models) (run bcaac2e850, made fault --break=rack), with the lobby's picture as it was SEE_THROUGH: FAIL (1 of 1 models) (run 2b89e36e21, made fault --break=picture).
+- Roofs are solid where they are drawn, the dealer's with no allowance: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run 1603cf690f).
+- The stadium's squares OXGATE_STADIUM: PASS (5 squares) (run 1e9149018f); with its street's lamps gone OXGATE_STADIUM: FAIL (Station Street has its lamps) (run 35709bcd08, made fault --break=lamps), with the goals turned OXGATE_STADIUM: FAIL (both goalposts stand off the field) (run ed0a4fb114, made fault --break=goals).
+- The stadium in the game, `--only=walk` OXGATE_STADIUM_GAME: PASS (run ebd05f8ef6), `--only=drive` OXGATE_STADIUM_GAME: PASS (run b156292854), `--only=small` OXGATE_STADIUM_GAME: PASS (run afdc6afe31); with the goals' solid taken away OXGATE_STADIUM_GAME: FAIL (2) (run b8b422552a, made fault --break=bar).
+- F8 reads where the posts stand, in the run above; on scenes with the posts turned as the review advised OXGATE_STADIUM_GAME: FAIL (2) (run 25e85fd812, the posts turned round).
+- The mall's lamps OXGATE_HOSPITAL: PASS (run abc1964edc); with two a store as before OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: stores) (run 504333e536, made fault --break=stores).
+- Market Road's squares OXGATE_MARKET: PASS (6 squares) (run a15e84200b); no built square lost BUILT_SQUARES: PASS (run 3f9dee9a00); the ground across the map LAND: PASS (13 verdicts) (run b9ac6bb98e).
+- Host and guest together in the mall, the strip, the hospital and the clinics, every door, a walk in and a car through each lot: OXTOWNGUEST: PASS (run 644a60b9bb).
+**Not verified.** Frame rate on the Windows PC. The mall's 20 small shops are dim at night. The sidewalks at the boiler house are joined to no others (`--walknet --map=base:region` fails on them, on main too), so nobody walks there yet.
+
+**Backlog.** Five of Market Road's shopfront kits have no entry in `art/oxgate_main_signs.py`, so its signs cannot be painted again until they are measured (the signs in the game are whole). `tools/make_oxgate_market.py` writes its squares before it checks their night windows. Somebody useful behind every open door on Main (NAM-135).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
