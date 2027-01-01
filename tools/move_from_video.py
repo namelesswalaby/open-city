@@ -280,6 +280,17 @@ def convert(track, times, loop, stands=False, sinks=True, planted=""):
     return {"length": round(length, 4), "loop": loop, "hips": hips, "turns": {b: [[round(c, 4) for c in q] for q in turns[b]] for b in turns}}
 
 
+def faces(rows, times):
+    """The face's four numbers at each of these times, from rows that begin with their time."""
+    out = []
+    for t in times:
+        n = min(max(1, sum(row[0] <= t for row in rows)), len(rows) - 1)
+        a, b = rows[n - 1], rows[n]
+        by = min(1.0, max(0.0, (t - a[0]) / max(0.0001, b[0] - a[0])))
+        out.append([round(x + (y - x) * by, 3) for x, y in zip(a[1:], b[1:])])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video", help="the film, or \"stills\": all of it is in --points, palms too"); ap.add_argument("--model", default=""); ap.add_argument("--out", required=True); ap.add_argument("--name", required=True)
@@ -297,6 +308,9 @@ def main():
     if args.points and args.video != "stills":
         track = read_points(args.points, evened(track, times, 0.07), times)
     move = {"source": args.source, "license": args.license, **within(convert(track, times, not args.once, args.stands, not args.points, planted))}
+    face = json.load(open(args.points)).get("face") if args.points else None
+    if face and any(any(row[1:]) for row in face):          # [time, smile, mouth open, brows, eyes narrowed], read off at the move's own frames
+        move["face"] = faces(face, [move["length"] * k / (len(move["hips"]) - 1) for k in range(len(move["hips"]))])
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, args.name + ".json"), "w", newline="\n") as f:
         json.dump(move, f, separators=(",", ":")); f.write("\n")

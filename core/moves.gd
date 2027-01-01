@@ -36,6 +36,13 @@ var still := 0.0                  # seconds they have stood with nothing to do
 var phone: MeshInstance3D
 var _asked := ""             # a move done once because of something they said (said()), and how long it has left
 var _asked_left := 0.0
+var level := true            # the ground under both feet is as high: nobody goes down on a knee on a stair
+var _props := {}             # a move's name -> the thing in the hand while it is done
+var _showing := ""           # the move whose thing is in sight
+var _face_of = null          # the rig whose face a move has changed
+var _seated := false         # the move they are in is a way to sit
+var _round := {}             # what is round the seat they are on: {"back", "room"}, looked at now and then
+var _round_for := 0.0
 var _holder = null           # the rig whose hand is closed round the phone
 var _config: Dictionary
 var _dir := ""
@@ -75,6 +82,8 @@ static func fault(raw: Dictionary) -> String:
 		for side in SIDES:
 			if not (raw.feet is Dictionary and raw.feet.get(side) is Array and raw.feet[side].size() == raw.hips.size()):
 				return "feet needs %s, with a place for every one of the %d frames" % [side, raw.hips.size()]
+	if raw.has("face") and not (raw.face is Array and raw.face.size() == raw.hips.size() and raw.face.all(func(row): return row is Array and row.size() == 4)):
+		return "face needs four numbers for every one of the %d frames" % raw.hips.size()
 	if broke == "limit":
 		return ""
 	for bone in LIMITS:
@@ -103,6 +112,9 @@ static func _unpack(raw: Dictionary) -> Dictionary:
 	out.arms = [[out.turns.upper_l, out.turns.fore_l, out.turns.hand_l], [out.turns.upper_r, out.turns.fore_r, out.turns.hand_r]]
 	for side in raw.get("feet", {}):
 		out.feet[side] = _points(raw.feet[side])
+	out.face = PackedVector4Array()
+	for row in raw.get("face", []):
+		out.face.append(Vector4(row[0], row[1], row[2], row[3]))
 	if not out.feet.is_empty():
 		_lay_out(out)
 	return out
@@ -342,11 +354,12 @@ func wanted(f) -> String:
 		return ""
 	if _sleeve > float(row.get("sleeve", 9.0)):
 		return ""
-	if row.has("bouts") and not speaks(row.bouts, city_clock(f)):
+	var told_with := gesture(row, city_clock(f))
+	var speaking: bool = not row.has("bouts") or speaks(row.bouts, city_clock(f))
+	if not speaking and (told_with == "" or fposmod(city_clock(f) + _own * 977.0, _bout(row.bouts)) > find(told_with).length):      # (a laugh is laughed to its end)
 		return ""
 	if f.speed > 0.3 and not bool(row.get("walking", false)):
 		return ""
-	var told_with := gesture(row, city_clock(f))
 	if told_with != "":
 		return told_with
 	if f.pose == "" and (still < float(row.get("after", 3.0)) or f.get_parent() == null or not f.get_parent().is_in_group("npcs")):
@@ -394,8 +407,24 @@ func _glance_every() -> float:
 
 ## The one of `moves` (a move, and the hands it takes: "l", "r" or "lr") whose turn it is the `n`th time.
 func _turn_of(moves: Dictionary, n: int) -> String:
-	var can: Array = moves.keys().filter(func(m): return _free(str(moves[m])) and not find(str(m)).is_empty())
+	var can: Array = moves.keys().filter(func(m): return _free(str(moves[m])) and does(str(m)) and not find(str(m)).is_empty() and (level or not _whole(str(m))))
 	return "" if can.is_empty() else str(can[posmod(n + int(_own * 9973.0), can.size())])
+
+
+## Is this one of theirs? "few" in the figure's file: not everybody smokes. By their own number, so always the same answer.
+func does(move_name: String) -> bool:
+	var few: Dictionary = _config.get("few", {})
+	return not few.has(move_name) or _drawn(move_name) < float(few[move_name]) or broke == "few"
+
+
+## A number from 0 to 1 that is this person's own for `what`.
+func _drawn(what: String) -> float:
+	return float(("%s %d" % [what, roundi(_own * 10007.0)]).hash() % 10000) / 10000.0
+
+
+## Do the legs and the hips go with this move too ("whole" in the figure's file)? In any other the feet stay where they stand.
+func _whole(move_name: String) -> bool:
+	return (_config.get("whole", []) as Array).has(move_name)
 
 
 func _free(hands: String) -> bool:
@@ -496,7 +525,11 @@ func drop() -> void:
 	still = 0.0
 	name = ""
 	_asked = ""
+	_seated = false
+	_round_for = 0.0
 	_show_phone(null, false)
+	_show_prop(null)
+	_feel(null)
 
 
 ## Lay the move over the rig's frames, which hold its own standing or walking body. `moving`: 0 standing to 1 walking,
@@ -504,8 +537,11 @@ func drop() -> void:
 func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 	if weight <= 0.0 or name == "":
 		_show_phone(null, false)
+		_show_prop(null)
+		_feel(null)
 		return
 	var move := find(name)
+	_feel(rig, move, place(move, time) if not move.loop else Vector2.ZERO)
 	var by := smoothstep(0.0, 1.0, weight)
 	# Each at their own place in it and their own pace, by the city's clock: the same on every machine.
 	var t := city if not is_nan(city) and broke != "clock" else float(rig.clock)
@@ -516,6 +552,12 @@ func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 	var whole := by * (1.0 - moving)
 	var f: Array[Transform3D] = rig.frames
 	var chest: Basis = f[2].basis
+	if whole > 0.0 and _whole(name):
+		var soles: float = 0.5 * (rig.pos("shoe_l").y + rig.pos("shoe_r").y) - ANKLE
+		body(rig, move, at, whole, Vector3(0, soles + ANKLE, 0), look)
+		_show_phone(rig, false)
+		_show_prop(rig)
+		return
 	if whole > 0.0:
 		var root: Vector3 = f[0].origin
 		var sway: Vector3 = (along(move.hips, at) - move.mean) * 0.83 * rig.leg
@@ -546,6 +588,196 @@ func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 	if hand != "":
 		_to_ear(rig, "_" + hand, by)
 	_show_phone(rig, hand != "" and weight > 0.9, hand)          # (the hand is there by then)
+	_show_prop(rig)
+
+
+## The whole body goes `by` of the way from where the rig has it to the move: hips, legs and feet too. `base`: where the move's own
+## zero is, the ankles' height over its ground. A shoe the move has on the ground is put on the ground the rig found for it, whatever
+## the height of a seat or the length of a leg; one in the air goes with the hips.
+func body(rig, move: Dictionary, at: Vector2, by: float, base: Vector3, look := Basis.IDENTITY) -> void:
+	var f: Array[Transform3D] = rig.frames
+	var were := _arms_now(rig)
+	var size: float = 0.83 * rig.leg
+	var hips := along(move.hips, at)
+	var to: Vector3 = base + hips * size
+	var root: Vector3 = f[0].origin.lerp(to, by)
+	var hip := f[0].basis.orthonormalized().slerp(turned(move, "hips", at), by)
+	var chest := f[2].basis.orthonormalized().slerp(turned(move, "chest", at), by)
+	var stood := [rig.pos("shoe_l"), rig.pos("shoe_r")]
+	rig.spine(root, hip, f[1].basis.orthonormalized().slerp(turned(move, "waist", at), by), chest, _head(f[4].basis, chest, move, at, look, by), 0.0)
+	for i in 2:
+		var side: String = SIDES[i]
+		var s := 1.0 if i == 0 else -1.0
+		var wide := Vector3(s * 0.09 * rig.design.hips, 0, 0)
+		var thigh := turned(move, "thigh" + side, at)
+		var knee: Vector3 = to + turned(move, "hips", at) * wide + thigh * Vector3.DOWN * 0.42 * rig.leg
+		var ankle: Vector3 = knee + turned(move, "shin" + side, at) * Vector3.DOWN * 0.41 * rig.leg
+		var up: float = hips.y * size + ankle.y - to.y             # (over the move's own ground: 0 is a foot flat on it)
+		if broke != "soles":
+			var sole := turned(move, "shoe" + side, at)
+			ankle.y = maxf(lerpf(stood[i].y + up, ankle.y, smoothstep(0.04, 0.12, up)), stood[i].y - ANKLE - minf((sole * TOE).y, (sole * HEEL).y))      # (up on its toes, the toes are on the ground)
+		ankle = stood[i].lerp(ankle, by)
+		var socket := root + hip * wide
+		var pole := Vector3(s * 0.2, 0, 1).lerp(knee - (to + ankle) * 0.5, by)
+		var bent: Vector3 = rig.bend(socket, ankle, 0.42 * rig.leg, 0.41 * rig.leg, pole)
+		var shoe: Basis = f[rig.Geometry.AT["shoe" + side]].basis.orthonormalized().slerp(turned(move, "shoe" + side, at), by)
+		rig.put("thigh" + side, socket, rig.down(bent - socket))
+		rig.put("shin" + side, bent, rig.down(ankle - bent))
+		rig.put("shoe" + side, ankle, shoe)
+	_arms(rig, move, at, by, were, _full)
+
+
+## --- Sitting ("sit" among the poses: README.md) ---------------------------------------------------
+
+## Somebody on a seat, laid over the rig's own sitting body: each has a way to sit and now and then takes another, by the city's
+## clock. `on`: wholly down. `busy`: their hands are wanted elsewhere. `aboard`: on a train or a bus, where there is a back and no room.
+func sit(rig, f, delta: float, on: bool, busy: bool, aboard: bool, look: Basis) -> void:
+	if not _seated:
+		drop()
+		_seated = true
+	_pose = f.pose
+	_round_for -= delta
+	var want := ""
+	if on and not busy and not off and not far and f.under == "" and f._flinch_t < 0.0 and f.lost.is_empty() and f.get_parent() != null and f.get_parent().is_in_group("npcs"):
+		if _round_for <= 0.0:
+			_round = {"back": true, "room": false} if aboard else _look_round(rig, f)
+			_round_for = 2.0
+		want = way_to_sit(city_clock(f), _round, aboard)
+	if want != name and weight <= 0.0:
+		name = want
+	weight = move_toward(weight, 1.0 if want != "" and want == name else 0.0, delta / (_ease() * 1.6 if on else 0.2))          # (getting up, they are out of it at once)
+	if weight <= 0.0 or name == "":
+		return
+	var move := find(name)
+	var t := city_clock(f)
+	var at := place(move, (t if not is_nan(t) else float(rig.clock)) * (0.92 + 0.16 * _own) + _own * 60.0)
+	# The move's hips go where the seat has them, however high it is.
+	body(rig, move, at, smoothstep(0.0, 1.0, weight), rig.frames[0].origin - Vector3(0, float(move.hips[0].y) * 0.83 * rig.leg, 0), look)
+
+
+## Which way to sit it is at this time of the city's clock, of those that suit the seat; "" for the rig's own.
+func way_to_sit(now: float, round_it: Dictionary, aboard := false) -> String:
+	var row: Dictionary = _config.get("poses", {}).get("sit", {})
+	if row.is_empty() or _full[0] or _full[1] or broke == "sit":
+		return ""
+	var ways: Dictionary = row.get("ways", {})
+	var can := []
+	var total := 0.0
+	for way in ways:
+		if (aboard and not (row.get("aboard", []) as Array).has(way)) or (not round_it.back and (row.get("back", []) as Array).has(way)) \
+				or (not round_it.room and (row.get("room", []) as Array).has(way)) or find(str(way)).is_empty():
+			continue
+		can.append(way)
+		total += float(ways[way])
+	var every := float(row.get("every", 45.0)) * (0.8 + 0.4 * _own)
+	var at := _drawn("sits %d" % floori((0.0 if is_nan(now) else now) / every + _own * 977.0)) * total
+	for way in can:
+		at -= float(ways[way])
+		if at < 0.0:
+			return str(way)
+	return ""
+
+
+## Has the seat a back to lean on, and is there nobody on the same seat within an arm of them?
+func _look_round(rig, f) -> Dictionary:
+	var hips: Vector3 = rig.to_global(rig.frames[0].origin)
+	var behind: Vector3 = -rig.global_basis.z.normalized()
+	var ray := PhysicsRayQueryParameters3D.create(hips + Vector3.UP * 0.25 - behind * 0.1, hips + Vector3.UP * 0.3 + behind * 0.5)
+	if f.get_parent() is CollisionObject3D:
+		ray.exclude = [f.get_parent().get_rid()]
+	var back: bool = not rig.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	var room := true
+	var main: Node = f.get_tree().current_scene
+	var others: Array = f.get_tree().get_nodes_in_group("npcs")
+	if main.get("players") is Node:
+		others.append_array(main.players.get_children())
+	for other in others:
+		if other != f.get_parent() and other is Node3D and other.global_position.distance_squared_to(f.global_position) < 1.7:
+			room = false
+	return {"back": back, "room": room}
+
+
+## Getting onto a seat, as "down" in the "sit" row has it: {move, from, to} (seconds of it), or {} for the rig's own quick way.
+func gets_down() -> Dictionary:
+	var down: Dictionary = _config.get("poses", {}).get("sit", {}).get("down", {})
+	return {} if off or far or broke == "down" or _full[0] or _full[1] or down.is_empty() or find(str(down.move)).is_empty() else down
+
+
+## `part` of the way down (0 to 1) onto the seat the rig has just been put on. The feet stay where they will be.
+func get_down(rig, down: Dictionary, part: float) -> void:
+	var move := find(str(down.move))
+	var at := place(move, lerpf(float(down.from), float(down.to), part))
+	var soles: float = 0.5 * (rig.pos("shoe_l").y + rig.pos("shoe_r").y) - ANKLE
+	var there := along(move.hips, place(move, float(down.to)))
+	body(rig, move, at, 1.0 - smoothstep(0.75, 1.0, part), Vector3(0, soles + ANKLE, rig.frames[0].origin.z - there.z * 0.83 * rig.leg))
+
+
+## --- What is in the hand, and the face -----------------------------------------------------------
+
+## The thing a move is done with ("props" in the figure's file), such as a cup: in the hand while the move lasts. No rig: put away.
+func _show_prop(rig) -> void:
+	var row: Dictionary = _config.get("props", {}).get(name, {}) if rig != null and broke != "prop" else {}
+	if _showing != "" and (row.is_empty() or _showing != name):
+		if is_instance_valid(_props.get(_showing)):
+			_props[_showing].visible = false
+		if is_instance_valid(_holder):
+			grip(_holder, "")
+		_holder = null
+		_showing = ""
+	if row.is_empty():
+		return
+	if not is_instance_valid(_props.get(name)):
+		var scene := load(_dir.path_join("models/%s.glb" % row.model)) as PackedScene
+		if scene == null:
+			return
+		var made := scene.instantiate() as Node3D
+		for part in made.find_children("*", "GeometryInstance3D", true, false):
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rig.add_child(made)
+		_props[name] = made
+	var thing: Node3D = _props[name]
+	_showing = name
+	var right: Transform3D = (rig.frames[ARM[1] + 2] as Transform3D).orthonormalized()
+	var size := smoothstep(0.3, 0.9, weight)         # (out of a pocket, and back into it)
+	thing.visible = size > 0.01
+	if bool(row.get("both", false)):                 # held open between the two hands, and folded away when they part
+		var left: Transform3D = (rig.frames[ARM[0] + 2] as Transform3D).orthonormalized()
+		var a := right * _v3(row.at)
+		var b := left * (_v3(row.at) * Vector3(-1, 1, 1))
+		var wide := a.distance_to(b)
+		thing.visible = thing.visible and wide < float(row.get("apart", 0.5)) and minf(a.y, b.y) > rig.frames[0].origin.y
+		if thing.visible:
+			var across := (b - a) / maxf(wide, 0.001)
+			var up := ((-(right.basis.y + left.basis.y)).normalized() + Vector3.UP * 0.7).slide(across).normalized()
+			thing.transform = Transform3D(Basis(across, up, across.cross(up)).scaled_local(Vector3((wide + 0.05) / float(row.get("wide", 0.44)), 1, 1)), (a + b) * 0.5 + up * 0.07)
+	elif thing.visible:
+		var turn: Array = row.get("turn", [0, 0, 0])
+		var held := right * Transform3D(Basis.from_euler(Vector3(turn[0], turn[1], turn[2]) * PI / 180.0), _v3(row.at))
+		if bool(row.get("level", false)):            # kept from spilling: upright until it comes up to the mouth
+			var chest: float = rig.frames[2].origin.y
+			held.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(held.basis.y, Vector3.UP), 1.0 - smoothstep(chest - 0.05, chest + 0.1, right.origin.y))) * held.basis
+		thing.transform = held.scaled_local(Vector3.ONE * size)
+	var shape := str(row.get("grip", ""))
+	if _holder != rig and thing.visible and rig.has_method("closed"):
+		_holder = rig
+		rig.closed(shape if bool(row.get("both", false)) else "", shape)
+
+
+static func _v3(at: Array) -> Vector3:
+	return Vector3(at[0], at[1], at[2])
+
+
+## The face that goes with the move, as far as they are in it: how wide they smile (below 0, how far down the mouth is), how open the
+## mouth, the brows up or down, the eyes narrowed. Only a painted person's face changes (core/painted_rig.gd).
+func _feel(rig, move := {}, at := Vector2.ZERO) -> void:
+	var face: PackedVector4Array = move.get("face", PackedVector4Array())
+	if rig == null or face.is_empty() or broke == "face":
+		if is_instance_valid(_face_of):
+			_face_of.feel(Vector4.ZERO)
+		_face_of = null
+		return
+	_face_of = rig
+	rig.feel(face[int(at.x)].lerp(face[int(at.x) + 1], at.y) * weight)
 
 
 static func _head(was: Basis, chest: Basis, move: Dictionary, at: Vector2, look: Basis, by: float) -> Basis:
@@ -578,9 +810,9 @@ static func grip(rig, hand: String) -> void:
 ## The phone at the ear, the one core/person_motion.gd draws for a look at a screen: its long side leans from ear to mouth.
 func _show_phone(rig, on: bool, hand := "") -> void:
 	if not on:
-		if is_instance_valid(_holder):
+		if is_instance_valid(_holder) and _showing == "":
 			grip(_holder, "")
-		_holder = null
+			_holder = null
 		if is_instance_valid(phone):
 			phone.visible = false
 		return
