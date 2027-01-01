@@ -92717,8 +92717,38 @@ Both corners still get checked for changes to the ground.
 - The same drive with a bench put back: OXGATE_TRIP: FAIL (1) (run 111f07718e, made fault --oxgate-trip-break=bench)
 - What a driver sees along the strip: OXGATE_SIGHTLINES: PASS (run 246c452670)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 30aef8c7ab)
+- On Windows (Direct3D 12, RTX 3060): the same drive out, OXGATE_TRIP: PASS (run a88bdd2606, hardest knock 0.21 m/s, at the parking place).
+- Windows pictures before and after from four places, at 13:00 and 23:00 (branch `nam-46/motors-shelter-pictures`): the way out is clear, and the shelter stands on the pavement, clear of the road, the lot and the bin.
+- The 14 other street things round the lot stand within 1 cm of where they stood. Some bins changed colour.
 
-**Not verified.** Windows pictures by day and at 23:00.
+**Not verified.** A car leaving the southern bays on a slant. A guest's drive: the shelter is the same scene for host and guest.
+
+**Backlog.** The shelter has no light of its own and is hard to see at 23:00, as before. Nothing marks the way out: the kerb runs straight across it, as before.
+
+## Windows 829 (2026-12-31 22:36): the load check builds every square of the real map
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What it is for.** The load check on GitHub built the old test town, and the real map only along two lines. A town that loads without a word and is empty passed it. Now every square of the map the player plays is built before anything lands.
+
+**What changed.**
+- `tools/real_map.py` and `tools/real_map.gd` (new): every square `base:region` lists or a road crosses is built by the loader's own steps, with every piece of its block. Every script in `core/`, `mods/` and `tools/`, every data file, and one of each kind of thing the squares hold is loaded. What each block holds is held against `tools/real_map.json`: a block gone, or with less than half its pieces left, is a fault. Something taken away on purpose is landed with `--write`.
+- `--faults` makes ten faults in the files of a copy of the project, and passes only when each is named and the good square beside them is not.
+- `.github/workflows/load-check.yml`: the real map is checked on a second machine beside the first. A merge waits for `load-check`, which now needs both. The older steps are as they were. Stricter; nothing is looser.
+- `tools/sweep.json` and `docs/testing_catalog.md` name the two checks.
+
+**Verified.**
+- Every square of the real map: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 275 s) (run ad4047c604)
+- Ten faults made in a copy, each one named: REALMAP_FAULTS: PASS (10 of 10 made faults found) (run fe628e77f3)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c1ebf34fec)
+
+**Found by it, not mended.** The Mega Mart's block lists 78 painted parking bays and the ground draws 40 (`core/square.gd`, MAX_PAINT), so 38 are never seen. The check says so and does not fail on it, because it judges no look.
+
+**Not verified.** How anything looks or sounds, whether you can walk or drive it, a guest's side, and faults that only come with play. A block that loses less than half of its pieces is not noticed.
+
+**Backlog.** The Mega Mart's missing bays.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

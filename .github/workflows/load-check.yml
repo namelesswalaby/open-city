@@ -2,6 +2,8 @@
 # It runs on every pull request to main and on every push to main. walaby said yes to this on 2026-12-31.
 # GitHub's machines have no graphics card: this judges whether the city loads, never how it looks.
 # The LOAD line it expects is the one in CLAUDE.md ("The load check"); change both together.
+# Two machines work side by side: "load-start" (the old town, and the real map's files and models) and "real-map" (every
+# square of the real map built). "load-check", the one a merge waits for, is green only when both are.
 name: Load check
 
 on:
@@ -20,7 +22,7 @@ permissions:
 
 jobs:
   load:
-    name: load-check
+    name: load-start
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
@@ -74,6 +76,90 @@ jobs:
           # A crash, a timeout, a missing LOAD line or an unrelated ERROR proves nothing about the check, so each is a fail here.
           if [ "$code" = 0 ] && [ "$bad" = 0 ] && [ "$lines" = 1 ] && [ "$good" = 0 ]; then echo "CAN_FAIL: PASS (the broken game ran clean and was judged a fail on its count alone)"; else echo "CAN_FAIL: FAIL (the made fault was not shown: see the line above)"; exit 1; fi
 
+      - name: Load the player region and prove the model check can fail
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+
+          base = Path("mods/base")
+          temp = Path(os.environ["RUNNER_TEMP"])
+
+          # The loader skips absent blocks. M1 only lists models that still exist.
+          region = json.loads((base / "maps/region.json").read_text())
+          cells = region["cells"]
+          legend = region["legend"]
+          if not cells or not legend or not region["grid"]["rows"] or not region["ways"]:
+              raise SystemExit("Incomplete region layout")
+          if len(region["spawn"]) != 3 or len(region["extent"]) != 4:
+              raise SystemExit("Invalid region spawn or extent")
+          heights = region["heights"]["rows"]
+          if not heights or not heights[0] or any(len(row) != len(heights[0]) for row in heights):
+              raise SystemExit("Empty or uneven region heights")
+          blocks = base / "blocks"
+          ids = set(legend.values()) | {cell["block"] for cell in cells}
+          for name in sorted(ids):
+              mod, sep, stem = name.partition(":")
+              if mod != "base" or not sep or not any(
+                  (blocks / (stem + ext)).is_file() for ext in (".json", ".tscn")
+              ):
+                  raise SystemExit(f"Missing region block {name}")
+          for scene in sorted(blocks.glob("*.tscn")):
+              for model in re.findall(r'path="res://([^"]+\.(?:glb|gltf))"', scene.read_text()):
+                  if not Path(model).is_file():
+                      raise SystemExit(f"{scene} needs missing model {model}")
+
+          def check(fault):
+              log = temp / ("region_broken.log" if fault else "region.log")
+              args = [temp / "godot", "--headless", "--path", ".", "--", "--port=24611",
+                      "--host", "--models", "--models=thread", "--map=base:region"]
+              if fault:
+                  args.append("--models-fault")
+              with log.open("w") as output:
+                  result = subprocess.run(args, stdout=output, stderr=subprocess.STDOUT, timeout=180)
+              lines = log.read_text(errors="replace").splitlines()
+              for line in lines:
+                  if line.startswith(("MAP ", "MODELS ")) or "ERROR" in line:
+                      print(line)
+              if result.returncode != 0:
+                  raise SystemExit(f"{log.name} exited {result.returncode}")
+              if [line for line in lines if line.startswith("MAP ")] != ["MAP base:region"]:
+                  raise SystemExit(f"{log.name} did not select the region exactly once")
+              for line in lines:
+                  if re.search(r'ERROR|Parse Error|IMPORT NEEDED|Mods: refused|'
+                               r'WARNING: (?:City|BlockScene|RoadScene|Mods):|'
+                               r'"missing": [1-9]', line):
+                      raise SystemExit(line)
+
+              summary = "MODELS: FAIL (1 of 3): M2 the loader's own" if fault else "MODELS: PASS (3 verdicts)"
+              if [line for line in lines if line.startswith("MODELS:")] != [summary]:
+                  raise SystemExit(f"{log.name} expected {summary}")
+              verdicts = [line for line in lines if line.startswith("MODELS M")]
+              if len(verdicts) != 3 or not verdicts[0].startswith("MODELS M1 same models: PASS (") \
+                      or not verdicts[2].startswith("MODELS M3 the fallback: PASS ("):
+                  raise SystemExit(f"{log.name} expected M1 and M3 passes")
+              status = "FAILED" if fault else "PASS"
+              m2 = re.fullmatch(
+                  rf"MODELS M2 the loader's own: {status} \((\d+) squares past their ground, "
+                  r"\d+ models asked for by them; read on another thread (\d+) \([^)]*\), "
+                  r"first read on the main thread 0, fell back (\d+) \([^)]*\), "
+                  r"waited for on the main thread \d+; built with one still out 0\)", verdicts[1])
+              if not m2:
+                  raise SystemExit(f"{log.name} unexpected M2 result")
+              squares, threaded, fallback = map(int, m2.groups())
+              if squares < 40 or (fault and (threaded or not fallback)) or \
+                      (not fault and (not threaded or fallback)):
+                  raise SystemExit(f"{log.name} wrong M2 counts")
+              print(summary)
+
+          check(False)
+          check(True)
+          print("REGION_CHECK: PASS (only M2 failed under --models-fault)")
+          PY
+
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,4 +169,59 @@ jobs:
             ${{ runner.temp }}/import.log
             ${{ runner.temp }}/load.log
             ${{ runner.temp }}/load_broken.log
+            ${{ runner.temp }}/region.log
+            ${{ runner.temp }}/region_broken.log
           retention-days: 7
+
+  real-map:
+    name: real-map
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Godot 4.7.2 (the engine's own release)
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          mv "$RUNNER_TEMP/g/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          "$RUNNER_TEMP/godot" --version
+
+      - name: Import the models and sounds
+        run: |
+          timeout 2400 "$RUNNER_TEMP/godot" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/import.log"; exit 1; }
+
+      # Both at once: the map as it is must pass, and a copy of the project with faults made in its files must have each one named.
+      - name: Every square of the real map, and the made faults
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs"
+          python3 tools/real_map.py --faults --godot "$RUNNER_TEMP/godot" --logs "$RUNNER_TEMP/logs" --copy-in "$RUNNER_TEMP" --port 24711 > "$RUNNER_TEMP/logs/faults.txt" 2>&1 &
+          faults=$!
+          map=0
+          python3 tools/real_map.py --parts 2 --godot "$RUNNER_TEMP/godot" --logs "$RUNNER_TEMP/logs" || map=$?
+          made=0
+          wait "$faults" || made=$?
+          cat "$RUNNER_TEMP/logs/faults.txt"
+          [ "$map" = 0 ] && [ "$made" = 0 ]
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-map-logs
+          path: |
+            ${{ runner.temp }}/import.log
+            ${{ runner.temp }}/logs
+          retention-days: 7
+
+  both:
+    name: load-check
+    needs: [load, real-map]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Both must have passed
+        run: |
+          echo "load-start: ${{ needs.load.result }}; real-map: ${{ needs.real-map.result }}"
+          [ "${{ needs.load.result }}" = success ] && [ "${{ needs.real-map.result }}" = success ]
