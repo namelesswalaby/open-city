@@ -1,0 +1,15 @@
+LOOSE person of design 3: rig painted_rig.gd, bones 19, sleeve 0.091, hands full [false, false]
+LOOSE design 3 sip_coffee: nearest the lips in the whole move 63 mm, at 1.6 s
+LOOSE design 3 sip_coffee at 1.6 s: nearest part 70 mm from the lips, shown true
+LOOSE design 3 sip_coffee at 3.1 s: nearest part 8 mm from the lips, shown true
+LOOSE design 3 smoke: nearest the lips in the whole move 10 mm, at 2.2 s
+LOOSE design 3 smoke at 1.5 s: nearest part 11 mm from the lips, shown true
+LOOSE design 3 smoke at 3.6 s: nearest part 405 mm from the lips, shown true
+LOOSE person of design 41: rig human_rig.gd, bones 19, sleeve 0.121, hands full [false, false]
+LOOSE design 41 sip_coffee: nearest the lips in the whole move 5 mm, at 2.4 s
+LOOSE design 41 sip_coffee at 1.6 s: nearest part 7 mm from the lips, shown true
+LOOSE design 41 sip_coffee at 3.1 s: nearest part 8 mm from the lips, shown true
+LOOSE design 41 smoke: nearest the lips in the whole move 11 mm, at 2.2 s
+LOOSE design 41 smoke at 1.5 s: nearest part 11 mm from the lips, shown true
+LOOSE design 41 smoke at 3.6 s: nearest part 414 mm from the lips, shown true
+LOOSE CUP: DONE
