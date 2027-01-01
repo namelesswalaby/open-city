@@ -93001,6 +93001,36 @@ The version number is given when it lands.
 
 **Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. The wedge at a slantwise corner (`core/ways.gd`). Somebody useful behind every open door on Main (NAM-135).
 
+## Windows 858 (2027-01-01 01:06): six buildings in Oxgate wear their finished paintings
+
+*Written by Claude, in a cloud session.*
+
+The version number is given when it lands.
+
+**What you can see.** Beepis's head office, the movie palace, the signal tower, the mall, the tractor dealer out on the highway and the eight bus stops on Main stood in Oxgate as plain colored boxes, although painters had finished each of them on a branch. Now they look like the painted shops round them: brick, stone, stained signs, rust on the roof. Same places, same doors, same rooms. At night their own windows light, and the mall's store boards, doors and shop windows are all lit, as an open mall's are.
+
+**What changed.**
+- Six painted models with their scripts and far versions, brought over from `oxgate/town` and built again from their scripts on today's solid shapes. The movie palace's, the head office's and the mall's were older than the solid roofs and sign they have now.
+- The tractor dealer's roof was three flat slabs, one on the other. It is drawn as one low gable, never more than 0.4 m off what you stand on. Three stacks of parts behind the shop that you could walk through are gone.
+- `tools/make_oxgate_main.py`, `_edge.py` and `_hospital.py` place them.
+- **Rules that changed.** The mall may be drawn 0.33 m taller than the plain one, for the ridge of its middle skylight, and the bus stop needs no far version (60 triangles): both looser, each for that model alone (`tools/oxgate_painted.py`). The mall's night check knows a painted mall and asks for its seven kinds of light in its own list, all lit; without them it fails as it did before.
+- New: `python3 tools/oxgate_painted.py --plain`. It fails when a plain model of these six stands anywhere in Oxgate, so that a maker run later cannot bring one back.
+- Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,624 in 18.
+
+**Verified.**
+- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run b7475fe28d)
+- The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
+- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run 52fb0aa650, with --blocks=1,8,10,13)
+- A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 78eb24642e)
+- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 0b0d8b1f47)
+- The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
+- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run f98fc707cc)
+
+**Not verified.** Nobody walked through the mall or the dealer in this run; their solid shapes are the plain ones', triangle for triangle. The gain in frames on the Windows PC.
+
+**Backlog.** Plain models with a finished painting still standing in Oxgate: the park shelter, the drive-in, six mailbox clusters, three yard sales.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
