@@ -118,19 +118,21 @@ def paint(s, st):
         r.shade(r.box(i * 6.0, 2.8, i * 6.0 + 0.12, H - 0.7), "#8a7a68", 0.45)
     foot(r)
 
-    p["dock"] = r = ot.block(s, "dock face", 14.0, H, 20)
-    mottled(r, "#d3cabd", 0.06, 2.0)
-    r.fill("#9a9791", r.box(0, 0, 14, 4.6))
-    r.mottle(1.2, 0.8, 0.05)
-    r.fill("#454c54", r.box(2.35, 4.24, 7.25, 4.50))
-    r.fill("#3e464e", r.box(9.5, 1.15, 12.9, 3.75))
-    for j in range(12):
-        r.light(r.box(9.5, 1.2 + 0.21 * j, 12.9, 1.26 + 0.21 * j), alpha=0.18)
-    r.fill("#2c3036", r.box(9.3, 0.88, 13.1, 1.16))
-    for i in range(10):
-        r.fill("#d9a928", r.box(9.35 + 0.38 * i, 0.9, 9.52 + 0.38 * i, 1.14))
-    r.fill("#b8b0a2", r.box(0, H - 0.7, 14, H))
-    foot(r, 0.4)
+    for name, turned in (("dock", False), ("dock north", True)):       # the truck's way in is the west half on both faces: on the right, seen from the north
+        box = lambda x0, y0, x1, y1: r.box(14 - x1, y0, 14 - x0, y1) if turned else r.box(x0, y0, x1, y1)
+        p[name] = r = ot.block(s, name + " face", 14.0, H, 20)
+        mottled(r, "#d3cabd", 0.06, 2.0)
+        r.fill("#9a9791", r.box(0, 0, 14, 4.6))
+        r.mottle(1.2, 0.8, 0.05)
+        r.fill("#454c54", box(2.35, 4.24, 7.25, 4.50))
+        r.fill("#3e464e", box(9.5, 1.15, 12.9, 3.75))
+        for j in range(12):
+            r.light(box(9.5, 1.2 + 0.21 * j, 12.9, 1.26 + 0.21 * j), alpha=0.18)
+        r.fill("#2c3036", box(9.3, 0.88, 13.1, 1.16))
+        for i in range(10):
+            r.fill("#d9a928", box(9.35 + 0.38 * i, 0.9, 9.52 + 0.38 * i, 1.14))
+        r.fill("#b8b0a2", r.box(0, H - 0.7, 14, H))
+        foot(r, 0.4)
 
     p["porch"] = r = ot.block(s, "entrance front", 24.0, 12.6, 18)
     mottled(r, "#d9d2c5", 0.05, 2.0)
@@ -476,7 +478,7 @@ def middle(t, p, far):
             t.flat_up(a0, a1, min(z, z - sgn * 0.44), max(z, z - sgn * 0.44), H, p["counter top"], whole=True)
             t.face(back, a0, a1, H - 0.12, H, z - sgn * 0.44, p["counter top"], whole=True, ground=False)
         for cx in (-56.0, 56.0):
-            t.wall(way, z, cx - 7, cx + 7, 0, H, p["dock"], [(cx - 2.2, 4.6, 0.0, F + 4.2)])
+            t.wall(way, z, cx - 7, cx + 7, 0, H, p["dock" if sgn > 0 else "dock north"], [(cx - 2.2, 4.6, 0.0, F + 4.2)])
             bay = cx - 2.2              # (the west half on both sides, as the solid is)
             jambs(t, p["steel"], "x", bay - 2.3, bay + 2.3, F + 4.2, min(z, z - sgn * 0.44), max(z, z - sgn * 0.44))
             for s in (-1, 1):
