@@ -30,11 +30,9 @@ def git(*args):
 
 
 def unclean():
-    """Any change at all, but for the .import and .uid files the engine writes beside a file git has: none of those is packed."""
-    tracked = set(git("ls-files", "-z").split("\0"))
+    """Any change at all, but for the .import and .uid files the engine writes here by itself: only git's own files are packed."""
     for line in git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").split("\0"):
-        name = line[3:]
-        if line and not (line.startswith("?? ") and name.endswith((".import", ".uid")) and name.rsplit(".", 1)[0] in tracked):
+        if line and not (line.startswith("?? ") and line.endswith((".import", ".uid"))):
             return True
     return False
 
