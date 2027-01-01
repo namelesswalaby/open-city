@@ -35,7 +35,7 @@ func run() -> void:
 		_tell(false, "the square was not built")
 	else:
 		var shops: Array = (root as Node).find_children("Shop*", "Node3D", true, false).filter(func(n): return n.has_meta("front"))
-		var trees: Array = (root as Node).find_children("Tree*", "Node3D", true, false).filter(func(n): return n.scene_file_path.contains("tree_street"))
+		var trees: Array = (root as Node).find_children("Tree*", "Node3D", true, false).filter(func(n): return str(n.name).trim_prefix("Tree").is_valid_int())   # by name: a square brought back from the kept city has lost the file a model came from
 		if broke == "shut" and not shops.is_empty():
 			_block(shops[1].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, float(shops[1].get_meta("front")) - 1.0)), Vector3(14, 4, 0.2))
 		if broke == "post":
