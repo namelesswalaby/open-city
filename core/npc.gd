@@ -57,6 +57,9 @@ extends "res://core/prop.gd"
 ## Event: npc_fired {entity, at, hits}.
 
 var walk_speed := 1.6
+var _brisk := 0.0
+var _crossing_pace := 0.0
+static var no_hurry := OS.get_cmdline_user_args().has("--kerbstep-break=hurry")
 ## A manner (mods/base/people/manners.json; the people's day, step T6): "drunk", or "". From the
 ## spawn data, so every machine has it; what it does to the walk is the host's, the lean is drawn
 ## on every machine.
@@ -458,6 +461,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	super.setup(def, data)
 	add_to_group("npcs")
 	walk_speed = float(def.get("speed", 1.6))
+	_brisk = float(def.get("brisk", walk_speed))
 	walk_speed *= _between(def.get("pace_range"), pick, "walking pace")
 	# Use the same street design even when the host draws no bodies.
 	if bool(def.get("street_looks", false)):
@@ -1354,6 +1358,8 @@ func _physics_process(delta: float) -> void:
 			_stop_left = _span(_manner.get("stops", [3, 3]), randf())
 			_next_stop = _span(_manner.get("stop_every", [10, 10]), randf())
 	var goal: Vector3 = _back_to if _back_to != null else path[path_i]
+	if on_crossing():
+		pace = maxf(pace, _crossing_pace)
 	var retracing := _back_to != null and not _retrace.is_empty()
 	if retracing:
 		goal = _retrace_goal(delta)
@@ -1375,6 +1381,7 @@ func _physics_process(delta: float) -> void:
 			linear_velocity = Vector3(0, linear_velocity.y, 0)      # at their post (a shop keeper's one point): stand there, not drift about it (kerbstep_plot, item 550)
 			_stuck = 0.0
 			return
+		_crossing_pace = 0.0
 		if _back_to != null:
 			_back_to = null          # back on their own pavement: on along it
 		elif one_way and path_i >= path.size() - 1:
@@ -1413,6 +1420,8 @@ func _physics_process(delta: float) -> void:
 	dir = _keep_off(_round_heavy(dir), pace, false)
 	if _stand_for_driving(pace):
 		return
+	if _crossing_pace > 0.0:
+		_meant = pace
 	if not on_crossing():
 		dir = _keep_lanes(dir, pace)
 	linear_velocity = Vector3(dir.x * pace, linear_velocity.y, dir.z * pace)
@@ -1664,7 +1673,18 @@ func _traffic_at(a: Vector3, b: Vector3, delta: float) -> bool:
 					remaining += float(times[step % 3])
 					step += 1
 				var distance := Vector2(b.x - a.x, b.z - a.z).length()
-				if distance >= walk_pace() * (remaining - city._signal_time):
+				var normal := walk_pace()
+				var green := float(times[0])
+				var available := remaining - float(city._signal_time)
+				var needed := distance / (green - 0.25)   # leave a quarter second for the first step
+				if needed > maxf(normal, _brisk):
+					_follow_pavement(city, a, b)
+					return true
+				if needed > normal and not no_hurry:
+					# Start with the green beside them, not on the preceding all-red gap.
+					if available <= green + float(times[1]) + float(times[2]) and available > green + float(times[1]) + float(times[2]) - 0.25:
+						_crossing_pace = needed
+				if distance >= maxf(normal, _crossing_pace) * available or (needed > normal and _crossing_pace == 0.0):
 					_kerb_busy = true
 					kerb_for = "the light"
 					_kerb_t = 0.0
@@ -1708,6 +1728,28 @@ func _traffic_at(a: Vector3, b: Vector3, delta: float) -> bool:
 	if not _kerb_busy:
 		kerb_waited = 0.0
 	return _kerb_busy
+
+
+## A road too wide even at a brisk walk: leave the errand and follow this sidewalk.
+func _follow_pavement(city: Node, a: Vector3, b: Vector3) -> void:
+	var best := INF
+	var next := 0
+	var side := (b - a).cross(Vector3.UP).normalized()
+	var local := [a, a + side * 2.0]
+	for loop: Array in city.pavement_loops():
+		for i in loop.size():
+			var point: Vector3 = loop[i]
+			var gap := (point - a).length_squared()
+			if gap < best:
+				best = gap
+				local = loop
+				next = (i + 1) % loop.size()
+	path = local.duplicate()
+	path_i = next
+	crossings.clear()
+	one_way = false
+	_kerb_busy = false
+	kerb_waited = 0.0
 
 
 ## The seats' keeper (core/seats.gd), or null.
