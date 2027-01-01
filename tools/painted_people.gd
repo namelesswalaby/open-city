@@ -10,6 +10,7 @@ extends Node3D
 ##   P3  each stands on the floor, as tall as a grown person, with every part a body is hit and cut by
 ##   P4  after the game's own warm-up, putting each one down reads no model and works out no skin there and then
 ##   P7  their fingers close round a gun's grip, and the left hand lies under the front of a long gun; one who loses that arm keeps the gun
+##   P8  who gets a gun while their body is still being worked out holds one that is seen
 ##   --painted-people-break=hands (what they hold lies in an open hand, as it did) must FAIL P7
 ##   --painted-people-break=cold (no warm-up), =small (each at eight tenths), =none (the cast is ignored): each must FAIL
 ## --painted-hands with --painted-shots: the first of --painted-only with each weapon and an umbrella, whole and close to each hand.
@@ -85,6 +86,7 @@ func _ready() -> void:
 	else:
 		await check(conf)
 		await grips()
+		await late()
 	Bodies.finish()
 	if not cam.is_inside_tree():
 		cam.free()
@@ -339,6 +341,36 @@ func grips() -> void:
 		for i in 2:
 			await get_tree().process_frame
 		say(is_instance_valid(f.held) and f.held.position.distance_to(f.hand()) < 0.001 and f.human.surface.mesh.surface_get_array_index_len(0) < before and (broken == "hands" or f.human.gripped[1] == "trigger"), "P7 %s loses the left arm and keeps the gun in the right, where one hand holds it" % number)
+		f.hold(null)
+		f.queue_free()
+	for i in 4:
+		await get_tree().process_frame
+
+
+## P8: somebody whose body is still being worked out is given a gun at once. It is there when the body comes, painted or not.
+func late() -> void:
+	Bodies.cache.clear()                   # (so that nobody's body is ready)
+	var plain := ""
+	for k in range(1, count + 1):
+		if not "%02d" % k in cast:
+			plain = "%02d" % k
+			break
+	for number in [cast.keys()[0], plain]:
+		var f := Figure.new()
+		f.build("base:person", {}, {"pick": pick_for(number), "street_looks": true, "later": true})
+		add_child(f)
+		f.position = Vector3(0, 0, 50)
+		var waited := f.body_to_come()
+		arm_with(f, "shotgun")
+		var still := f.body_to_come()
+		for i in 600:
+			if not f.body_to_come():
+				break
+			await get_tree().process_frame
+		await get_tree().process_frame
+		var seen: bool = is_instance_valid(f.held) and f.held.is_visible_in_tree() and f.held.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.layers != 0)
+		say(waited and still and not f.body_to_come() and f.human != null, "P8 design %s: its body came after the gun, and the gun did not wait for it" % number)
+		say(seen, "P8 design %s: the gun is seen once the body is there" % number)
 		f.hold(null)
 		f.queue_free()
 	for i in 4:
