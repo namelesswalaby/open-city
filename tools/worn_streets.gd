@@ -1,14 +1,16 @@
 extends Node
 ## Check: the streets and sidewalks the squares draw are worn (core/square.gd GROUND_SHADER, art/ground_worn.py):
 ##     -- --host --wornstreets [--wornstreets-break] --port=N
-## Headless reads what is set (S1 to S3). D1 to D3 need a window: they draw one town square from above, clean and worn,
+## Headless reads what is set (S1 to S3). D1 to D5 need a window: they draw one town square from above, clean and worn,
 ## into .test/worn/. Ends WORNSTREETS: PASS or FAIL, and says so when the drawn part was not run.
 ##   S1 every square standing is given its own place on the map, one square's size from its neighbour's, so the wear runs on across the seam.
 ##   S2 the wear's picture is the shader's own, in no square's material: a kept square's file (core/baked.gd) is as it was.
 ##   S3 a map that says "worn_streets": false has clean streets.
 ##   D1 the street is worn: its brightness varies over the asphalt at least three times as much as the clean one's.
 ##   D2 and is the same road by day: its average brightness is within a tenth of the clean one's.
-##   D3 a lawn inside the sidewalks is not touched.
+##   D3 a lawn inside the sidewalks is not touched;
+##   D4 nor is a forest's floor, which is nearly as gray as a dark concrete lot, while such a lot is;
+##   D5 nor the sand where a beach lies over a sidewalk.
 ## --wornstreets-cost (a window, a real graphics card, a quiet machine; with --map=base:region) measures instead, and judges nothing:
 ## the same street drawn at 1920x1080 and at true 3840x2160, whatever the window's size and the "3D size" option, its wear turned
 ## on and off TURNS times in the one run, so that only the wear differs. One WORNCOST line a view and size. --rendering-driver
@@ -63,7 +65,7 @@ func run(m: Node) -> void:
 	var drawn := DisplayServer.get_name() != "headless"
 	if drawn:
 		await _draw(city, street)
-	print("WORNSTREETS: %s%s%s" % ["PASS" if failed.is_empty() else "FAIL", "" if failed.is_empty() else " " + ", ".join(failed), "" if drawn else " (D1 to D3 not run: no window)"])
+	print("WORNSTREETS: %s%s%s" % ["PASS" if failed.is_empty() else "FAIL", "" if failed.is_empty() else " " + ", ".join(failed), "" if drawn else " (D1 to D5 not run: no window)"])
 	get_tree().quit(0 if failed.is_empty() else 1)
 
 
@@ -82,14 +84,33 @@ func _draw(city: Node, look: Dictionary) -> void:
 	_verdict("D1", cb.y > 0.004 and cb.y > ca.y * 3.0, "the asphalt's brightness varies by %.4f, clean %.4f" % [cb.y, ca.y])
 	_verdict("D2", absf(cb.x / maxf(ca.x, 0.001) - 1.0) < 0.1, "its average is %.3f, clean %.3f" % [cb.x, ca.x])
 	var lot := Rect2i(150, 150, 700, 700)
-	var most := 0.0
-	for y in range(lot.position.y, lot.end.y, 7):
-		for x in range(lot.position.x, lot.end.x, 7):
-			most = maxf(most, absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()))
+	var most := _apart(a, b, lot)
 	_verdict("D3", most < 0.006, "the lawn differs by at most %.4f" % most)
+	most = await _wear_on(city, look, {"lot": Color("3f5136")}, lot)
+	var paved := await _wear_on(city, look, {"lot": Color("8a8a86")}, lot)
+	_verdict("D4", most < 0.006 and paved > 0.02, "a forest's floor differs by at most %.4f, a concrete lot by %.4f" % [most, paved])
+	most = await _wear_on(city, look, {"water_y": float(look["pad_y"])}, Rect2i(75, 200, 30, 600))
+	_verdict("D5", most < 0.006, "sand over the west sidewalk differs by at most %.4f" % most)
 
 
-func _picture(city: Node, look: Dictionary, name_: String) -> Image:
+## How far a part of the picture is changed by the wear, on the same square with `other` laid over its look.
+func _wear_on(city: Node, look: Dictionary, other: Dictionary, part: Rect2i) -> float:
+	var worn := look.duplicate()
+	worn.merge(other, true)
+	var clean := worn.duplicate()
+	clean["worn"] = Vector4()
+	return _apart(await _picture(city, clean, "other_%d_clean" % other.hash(), other.get("water_y", -100.0)), await _picture(city, worn, "other_%d_worn" % other.hash(), other.get("water_y", -100.0)), part)
+
+
+func _apart(a: Image, b: Image, part: Rect2i) -> float:
+	var most := 0.0
+	for y in range(part.position.y, part.end.y, 7):
+		for x in range(part.position.x, part.end.x, 7):
+			most = maxf(most, absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()))
+	return most
+
+
+func _picture(city: Node, look: Dictionary, name_: String, water := -100.0) -> Image:
 	var view := SubViewport.new()
 	view.own_world_3d = true
 	view.size = Vector2i(SIDE, SIDE)
@@ -100,7 +121,7 @@ func _picture(city: Node, look: Dictionary, name_: String) -> Image:
 	mesh.size = Vector2(100, 100)
 	flat.mesh = mesh
 	var high := look.duplicate()
-	high["water_y"] = -100.0
+	high["water_y"] = water
 	flat.material_override = city._ground_material_of(high)
 	view.add_child(flat)
 	var sun := DirectionalLight3D.new()
