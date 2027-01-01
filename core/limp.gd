@@ -78,9 +78,10 @@ func setup(f: Node3D, body: PhysicsBody3D) -> void:
 	figure = f
 	core = body
 	name = "Limp"
-	var contact := Contact.new()
-	contact.process_priority = 2
-	add_child(contact)
+	if figure.drawn_here:
+		var contact := Contact.new()
+		contact.process_priority = 2
+		add_child(contact)
 
 
 ## True if this figure's file describes any limp parts.
@@ -274,6 +275,9 @@ func _brace_step(delta: float) -> void:
 		_settled = true
 		_rest_at = core.global_position
 		_rest_up = up
+		if not OS.get_cmdline_user_args().has("--tumble-break=settle"):
+			for body: RigidBody3D in bodies.values():
+				body.sleeping = true
 		_release_brace()
 		return
 	for key in _targets:
@@ -313,9 +317,8 @@ func _physics_process(delta: float) -> void:
 		var change := core.global_position.distance_to(_rest_at) + core.global_basis.y.distance_to(_rest_up)
 		if change > float(_contact["wake"]):
 			_settled = false
-		elif not OS.get_cmdline_user_args().has("--tumble-break=settle"):
 			for body: RigidBody3D in bodies.values():
-				body.sleeping = true
+				body.sleeping = false
 	if active and not _brace.is_empty():
 		_brace_step(delta)
 	if not active or _fold <= 0.0 or _give >= float(_landing["give"]):

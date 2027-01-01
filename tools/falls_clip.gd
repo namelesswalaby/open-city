@@ -1,6 +1,7 @@
 extends Node
 ## Four takes in the city. Run the scene with --fixed-fps 30 --write-movie and -- --solo.
 const Figure := preload("res://core/figure.gd")
+const Movement := preload("res://core/movement.gd")
 const FPS := 30
 var main: Node
 var player: Node3D
@@ -32,8 +33,21 @@ func run() -> void:
 	Rules.set_value("base:time_of_day", 13.0)
 	Net.ui_open = false
 	player = main.local_player()
+	if OS.get_cmdline_user_args().has("--falls-before"):
+		# The first hard fall used the ordinary bail, with loose joints
+		# throughout. Only this recording's in-memory data changes.
+		Movement.conf()["fall"].erase("landing")
+		var person: Dictionary = Mods.data("figures")["base:person"]
+		person.erase("brace")
+		person.poses.fall = {"upper_arm_r": [-2.3, 0.55, 0], "forearm_r": -0.3, "upper_arm_l": [-2.3, -0.55, 0],
+			"forearm_l": -0.3, "thigh_r": -0.5, "shin_r": 0.8, "thigh_l": 0.15, "shin_l": 0.5}
 	await get_tree().create_timer(2.0).timeout
-	origin = main.ground(Vector3.ZERO)
+	var start_at: Vector3 = player.global_position
+	origin = main.ground(Vector3(start_at.x, 0, start_at.z))
+	var road := PhysicsRayQueryParameters3D.create(origin + Vector3.UP * 2, origin - Vector3.UP * 2, 1, [player.get_rid()])
+	var surface := player.get_world_3d().direct_space_state.intersect_ray(road)
+	if not surface.is_empty():
+		origin = surface.position
 	camera = Camera3D.new()
 	main.add_child(camera)
 	camera.make_current()
