@@ -3,6 +3,18 @@
   "model": "models/person.glb",
   "stride": 0.75,
   "human_rig": {"folder": "models/people", "count": 45, "distance": 15.0, "step": 0.635,
+    "painted_about": "street designs whose place a painted person has taken (core/painted_rig.gd): models/<name>.glb and models/people_painted/<name>.json; tall is their height against the model",
+    "painted": {
+      "02": {"name": "town_road_worker", "tall": 1.0},
+      "03": {"name": "town_man", "tall": 0.99},
+      "06": {"name": "town_student", "tall": 0.975},
+      "11": {"name": "town_clerk", "tall": 0.925},
+      "12": {"name": "town_nurse", "tall": 0.95},
+      "14": {"name": "town_grandfather", "tall": 0.96},
+      "16": {"name": "town_woman", "tall": 0.94},
+      "23": {"name": "town_cook", "tall": 0.97},
+      "24": {"name": "town_older_woman", "tall": 0.905}
+    },
     "keep_shapes": 120, "keep_shapes_about": "how many worked out bodies are kept for the next person of the same shape: about 1.1 MB on the card each, so 120 are 135 MB; the longest unused goes first, never one being worn",
     "builds": {
       "01": [[0.04, 0.1], [0.22, 0.94], [0.42, 0.16], [1.0, 0.15]],
@@ -86,6 +98,7 @@
     "umbrella": { "upper_arm_r": [-0.3, 0.22, 0], "forearm_r": -1.5 },
     "guard": { "upper_arm_r": [-0.45, 0.1, 0], "forearm_r": -1.95, "upper_arm_l": [-0.65, -0.1, 0], "forearm_l": -1.8 },
     "punch": { "upper_arm_r": [-1.42, 0.12, 0], "forearm_r": -0.12, "upper_arm_l": [-0.65, -0.1, 0], "forearm_l": -1.8 },
+    "wind_up": { "upper_arm_r": [0.7, 0.3, 0], "forearm_r": -2.0, "upper_arm_l": [-0.9, -0.1, 0], "forearm_l": -1.5 },
     "aim_short": { "upper_arm_r": [-0.593, 0.181, 0], "forearm_r": -1.675, "upper_arm_l": [-1.36, -0.649, 0], "forearm_l": -0.227 },
     "climb": { "upper_arm_r": [-2.85, 0.1, 0], "forearm_r": -0.25, "upper_arm_l": [-2.85, -0.1, 0], "forearm_l": -0.25, "thigh_r": -1.0, "shin_r": 1.3, "thigh_l": -0.2, "shin_l": 0.3 },
     "vault": { "upper_arm_r": [-1.15, 0.15, 0], "forearm_r": -0.35, "upper_arm_l": [-1.15, -0.15, 0], "forearm_l": -0.35, "thigh_r": -1.25, "shin_r": 1.5, "thigh_l": -0.7, "shin_l": 1.1 },

@@ -127,6 +127,8 @@ var piers_left: Array = []           # ...and each bent it planned and could not
 var piers_made: Array = []           # each {at (its foot's middle, in the world, on the land), top, bottom, size: Vector2(across, along), side, along: Vector3, own, name, cap}
 var deck_grass := OS.get_cmdline_user_args().has("--bridgeedges-break=grass")      # true: a look's verge lies on its decks too, and tools/bridge_edges.gd must FAIL
 var deck_barrier_gaps := OS.get_cmdline_user_args().has("--bridgeedges-break=gaps")     # (a made fault: the kerb barriers' solids every 4 m of each stretch, holes at its joints, as first built)
+var deck_barrier_seams := OS.get_cmdline_user_args().has("--bridges-break=seams")     # (a made fault: those rails' solids as square boxes end to end, as first built: a car scraping along catches on a joint)
+var rail_seams := OS.get_cmdline_user_args().has("--scrape-break=seams")      # (a made fault: every other rail's solids as square boxes end to end, as they were: tools/rail_scrape.gd must FAIL)
 var deck_barrier_ends := OS.get_cmdline_user_args().has("--bridgeedges-break=ends")     # (a made fault: those solids kept upright to a bridge's end, over a rail turned down into the deck)
 var rail_bridges := not OS.get_cmdline_user_args().has("--railbridge-break=bare")   # false: a rail deck is the bare slab again, no piers or parapets (tools/rail_bridge.gd must FAIL; item 364)
 var piers_clear := not OS.get_cmdline_user_args().has("--piers-break=lanes")   # false: piers stand where the look puts them, roads below or not (tools/piers.gd must FAIL)
@@ -150,6 +152,7 @@ var sweeps_made: Array = []          # each {id, a, b (its ends, in the world: t
 var drop_way_ends := not _made("wayend")      # (item 80, second pass: a stretch's kerb comes down to the road where nothing kerbed carries it on, _bare_end; --tighten-make=wayend: it stops at full height, and must be found)
 var drop_bare_ends := not _made("kerbstop")   # (item 80: a junction's corner kerb comes down to a street with no pavement beside it; --tighten-make=kerbstop: it ends there in mid-air, and must be found)
 var no_ramps := _made("noramps")     # (--tighten-make=noramps: a town road's kerbs run on at full height past its crossings, for tools/oxgate_corners.gd to find)
+var corner_backs := _made("cornerback")   # (a corner's pavement shows its back again, as it did: tools/oxgate_downtown.gd must see it)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
 var _junctions_in: Dictionary = {}   # square -> the drawn records whose place lies in it
 var _clip_from: Dictionary = {}      # a stretch (city._road_key) past an arm's first one -> [the key it is taken from, metres]: where the junction's ground reaches on into it
@@ -931,6 +934,7 @@ func deck_under(x: float, z: float) -> float:
 	return best
 
 
+const SEAM_LAP := [0.1, 0.5, 0.06, 0.12]  # metres a piece of a deck's kerb barrier runs on past a joint at its full thickness, and to its tip, and how far its faces draw in and its top comes down on the way (the top, so that it stays under its neighbour's over a crest, and where the rail starts to turn down): a car scraping along met the square corner of the next box and stopped dead (Windows 866)
 const SLOPE_LAP := 0.14             # metres a leaning piece of a barrier runs on under the upright one beside it: its height times its lean
 const SIDE_REACH := 20.0             # metres either way rail_carried looks for a road's middle line: more than half the widest road with its pavements
 
@@ -1415,7 +1419,7 @@ func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
 			"u": PackedVector2Array(), "u2": PackedVector2Array(), "pat": Vector2.ZERO, "dir": Vector2.RIGHT},
 		"decks": null, "walls": null,
 		"things": [],
-		"rail_solids": [],          # [street kind, xform]: a swept rail's solids, its pieces' boxes without their models (item 236)
+		"rail_solids": [],          # [street kind, xform, which of its ends run on into the next piece]: a swept rail's solids, its pieces' boxes without their models (item 236)
 		"sweep_todo": [],           # each a swept rail still to draw, _sweep_rail's arguments: one a part, after the stretches (item 205)
 		"rmesh": {},                # "metal|rough" -> {v, c, n}: the swept rails, one mesh a finish (WayRails)
 		"kerb_grind": [],          # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
@@ -1518,9 +1522,13 @@ func _build_next(job: Dictionary) -> bool:
 	elif not (job["sweep_todo"] as Array).is_empty():
 		var a: Array = (job["sweep_todo"] as Array).pop_front()
 		if float(a[13]) < 0.0:
-			var stand: Array = _barrier_solids(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[8], a[9], a[10], a[11], a[12]) if is_deck_barrier(a[1]) and not deck_barrier_gaps else _along(a[0], a[1], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+			var stand: Array = []        # (none for most: _sweep_rail lays them along the run it draws)
+			if is_deck_barrier(a[1]) and not deck_barrier_gaps:
+				stand = _barrier_solids(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[8], a[9], a[10], a[11], a[12])
+			elif is_deck_barrier(a[1]) or rail_seams:
+				stand = _along(a[0], a[1], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
 			for xf in stand:
-				(job["rail_solids"] as Array).append([str(a[1]["id"]), xf])
+				(job["rail_solids"] as Array).append([str(a[1]["id"])] + xf if xf is Array else [str(a[1]["id"]), xf])
 		_sweep_rail(job, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13])
 		return false             # ("at" stays until the rails are drawn)
 	elif not (job["kerb_todo"] as Array).is_empty():
@@ -1798,7 +1806,9 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			# stretch, and carried on along an approach off the deck.
 			var rail_span := Vector2(0.0, stretch_len) if deck else Vector2.ZERO if not carry_rails else approach(edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
 			for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
-				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
+				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0, "bare": not rail_seams})
+			if not rail_seams:
+				_fitted_solids(job, p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span, stretch_len)
 			continue
 		var sweep = Mods.data("street")[str(spec["id"])].get("sweep")
 		if sweep_rails and sweep is Dictionary:
@@ -1917,8 +1927,34 @@ func _finish_sweeps(job: Dictionary) -> void:
 			var pos: Array = s.get("pos", [0, float(size[1]) * 0.5, 0])
 			var cs := CollisionShape3D.new()
 			cs.shape = box
+			if pair.size() > 2 and not deck_barrier_seams:
+				cs.shape = _lapped(box.size, pair[2], pair[3] if pair.size() > 3 else [0.0, 0.0])
 			cs.transform = (pair[1] as Transform3D).orthonormalized() * Transform3D(Basis(), Vector3(float(pos[0]) * fit, pos[1], pos[2]))
 			body.add_child(cs)
+
+
+## A box of a barrier that runs on into its neighbour's at the ends asked for (along its own x: [the low end, the high one]), its
+## two faces drawn in on the way, so that its corners stand inside the neighbour and no square corner is at the joint (SEAM_LAP).
+## A piece beside an opening (one left out where another road crosses the rail) runs on 0.5 m into it: no bridge has one today.
+## `bend`: the angle to the neighbour at each end, above 0 where its +z face is on the inside of the bend. The face on the outside
+## draws in further, so that it stays inside the neighbour. The one on the inside runs on straight and sinks into the neighbour by
+## itself: drawn in, its slant lay a hair behind the corner and turned a car that came to it back instead of along.
+func _lapped(size: Vector3, on: Array, bend := [0.0, 0.0]) -> ConvexPolygonShape3D:
+	var half := size * 0.5
+	var out := PackedVector3Array()
+	for e in 2:
+		var way := -1.0 if e == 0 else 1.0
+		for z: float in [-1.0, 1.0]:
+			var inner: float = tan(clampf(bend[e], -1.0, 1.0)) * z
+			var draw := clampf(float(SEAM_LAP[2]) - float(SEAM_LAP[1]) * inner, 0.0, half.z * 2.0 - 0.02 if inner < 0.0 else half.z)
+			var full := minf(SEAM_LAP[0], 0.0005 / maxf(-inner, 0.0001))      # (on the outside of a bend nothing stands out from the neighbour: half a millimetre at most)
+			var cuts: Array = [[half.x + full, half.z, half.y], [half.x + SEAM_LAP[1], half.z - draw, half.y - SEAM_LAP[3]]] if on[e] else [[half.x, half.z, half.y]]
+			for c: Array in cuts:
+				for y: float in [-half.y, c[2]]:
+					out.append(Vector3(way * c[0], y, z * c[1]))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = out
+	return shape
 
 
 ## The swept rails' material for one finish, "metal|rough" (one for every square: core/baked.gd names it "rails:<key>").
@@ -2110,6 +2146,10 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 					e = minf(e, rb_d - d)
 				var drop := 0.0 if end_len <= 0.0 else (1.0 - clampf(e / end_len, 0.0, 1.0)) * (top + 0.05)
 				pts.append([ra[0], ra[1], drop, d])
+			if not is_deck_barrier(spec) and not rail_seams:
+				# Its solids, along the same run: upright to half way down a turned-down end, as they always stood there.
+				var stood: Array = pts.filter(func(q: Array) -> bool: return (not down_a or q[3] > ra_d + end_len * 0.5 - 0.001) and (not down_b or q[3] < rb_d - end_len * 0.5 + 0.001))
+				_lay_solids(job, str(spec["id"]), stood, maxf(0.5, float(spec.get("every", 4.0))), not down_a or from > ra_d + 0.001, not down_b or to < rb_d - 0.001, [from <= sweep_gap + 0.001, to >= stretch_len - sweep_gap - 0.001])
 			_sweep_mesh(m, pts, profile, col)
 			if not posts.is_empty():
 				_sweep_posts(m, pts, posts, st, reach, s, paved, kerb_w, kerb_h, deck, off)
@@ -2913,7 +2953,7 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 			for m in 3:
 				var q: Vector2 = walk[tri[n + m]]
 				v.append(Vector3(q.x, _jy(q) + h_at.call(q), q.y) - off)
-			_tri(mesh, v[0], v[1], v[2], walk_col)
+			_tri(mesh, v[0], v[1], v[2], walk_col, face_up and not corner_backs)      # (its back is drawn near black: a corner of sidewalk read as asphalt, Market Road, Windows 849)
 		for e in [[bj, back], [back, bi]]:
 			if (e[0] as Vector2).distance_to(e[1]) > 0.01:
 				var p0 := Vector3(e[0].x, _jy(e[0]), e[0].y) - off
@@ -3442,8 +3482,105 @@ func _fitted(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: f
 	return out
 
 
-# The solids of a barrier swept along a deck's kerb (is_deck_barrier), as _along's transforms, each as long as its part of the
-# run: laid end to end over the stretch, and where the run is turned down into the deck (_sweep_rail's "end": the last metres
+# The solids of a run of rail laid through its points ([place of its line on the ground, away from the road, ...], along the
+# road): one piece about `every` metres long after another, leaning with the run, each running on into the next (_lapped)
+# and, where `on_a` or `on_b` says the run goes on past these points, into the one laid there. `corner`: which ends are their
+# stretch's own, where the road may bend: that bend is read from the mitre (_bend_at). Any other end is a square's edge, and straight.
+func _lay_solids(job: Dictionary, id: String, pts: Array, every: float, on_a: bool, on_b: bool, corner: Array) -> void:
+	var breaks: Array = []
+	var gone := INF
+	for n in pts.size():
+		if n > 0:
+			gone += (pts[n][0] as Vector3).distance_to(pts[n - 1][0])
+		if gone > every - 0.01 or n == pts.size() - 1:
+			if n == pts.size() - 1 and breaks.size() > 1 and gone < 0.5:
+				breaks.pop_back()        # (no sliver of a piece at the end)
+			breaks.append(pts[n])
+			gone = 0.0
+	for n in range(1, breaks.size()):
+		var a: Vector3 = breaks[n - 1][0]
+		var b: Vector3 = breaks[n][0]
+		if a.distance_to(b) < 0.05:
+			continue
+		var dir := (b - a).normalized()
+		var away: Vector3 = breaks[n - 1][1] + breaks[n][1]
+		var bend := [0.0, 0.0]
+		if n > 1:
+			bend[0] = _bend_between(a - breaks[n - 2][0], b - a, away)
+		elif corner[0]:
+			bend[0] = _bend_at(-dir, breaks[n - 1][1])
+		if n < breaks.size() - 1:
+			bend[1] = _bend_between(b - a, breaks[n + 1][0] - b, away)
+		elif corner[1]:
+			bend[1] = _bend_at(dir, breaks[n][1])
+		var on := [on_a or n > 1, on_b or n < breaks.size() - 1]
+		var face := -away
+		face = (face - dir * face.dot(dir)).normalized()
+		var x_axis := dir * signf(dir.dot(Vector3.UP.cross(face)))
+		if x_axis.dot(dir) < 0.0:
+			on.reverse()
+			bend.reverse()
+		(job["rail_solids"] as Array).append([id, Transform3D(Basis(x_axis * (a.distance_to(b) / _solid_length(id)), face.cross(x_axis).normalized(), face), (a + b) * 0.5), on, bend])
+
+
+# How far a run turns from one piece to the next, above 0 where the road is on the inside of the bend. (Not from the "away" of the
+# place between them: inside a stretch that turns evenly from one end's mitre to the other's, and the rail itself is straight.)
+func _bend_between(before: Vector3, after: Vector3, away: Vector3) -> float:
+	var v := Vector2(before.x, before.z)
+	var w := Vector2(after.x, after.z)
+	return absf(v.angle_to(w)) * -signf((w.normalized() - v.normalized()).dot(Vector2(away.x, away.z)))
+
+
+# The same at a stretch's own end, where "away" is mitred, half the bend off square to the piece. `dir`: along the piece towards it.
+func _bend_at(dir: Vector3, away: Vector3) -> float:
+	return 2.0 * asin(clampf(Vector2(dir.x, dir.z).normalized().dot(Vector2(away.x, away.z).normalized()), -1.0, 1.0))
+
+
+func _solid_length(id: String) -> float:
+	for s: Dictionary in Mods.data("street")[id].get("solid", []):
+		return maxf(0.1, float((s.get("size", [4.0]) as Array)[0]))
+	return 4.0
+
+
+# A deck's fitted rail (_fitted): its solids, through the same places, each from one piece's end to the next one's.
+func _fitted_solids(job: Dictionary, p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, outer: float, off: Vector3, span: Vector2, stretch_len: float) -> void:
+	if span.y - span.x < 0.05:
+		return
+	var every := maxf(0.5, float(spec.get("every", 4.0)))
+	var n := maxi(1, ceili((span.y - span.x) / every - 0.001))
+	var step := (span.y - span.x) / n
+	var reach := outer + float(spec.get("back", 0.0))
+	var d0: float = st[0][2]
+	var d1: float = st[st.size() - 1][2]
+	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+	var goes_on := [false, false]        # (does the rail go on into the next stretch)
+	for e in 2:
+		var other := _next_of_way(own, e) if own >= 0 else -1
+		goes_on[e] = other >= 0 and (span.x < 0.001 if e == 0 else span.y > stretch_len - 0.001) and (p["deck"] or seg[other][7] > 0.5)
+	for s: float in [-1.0, 1.0]:
+		var at := func(d: float) -> Array:
+			var got := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, true, off)
+			return [got[0], got[1]]
+		var run: Array = []
+		var first := 0
+		for i in n + 1:
+			var mid := span.x + (i + 0.5) * step
+			var here: bool = i < n and mid >= d0 and mid < d1 and not _on_another(own, (at.call(mid)[0] as Vector3) + off)
+			if here:
+				if run.is_empty():
+					first = i
+					run.append(at.call(span.x + i * step))
+				run.append(at.call(span.x + (i + 1) * step))
+			elif not run.is_empty():
+				# (a run that stops at this square's edge goes on in the next one's)
+				var before := span.x + (first - 0.5) * step
+				_lay_solids(job, str(spec["id"]), run, 0.0, goes_on[0] if first == 0 else before < d0, goes_on[1] if i == n else mid >= d1, [first == 0 and span.x < 0.001, i == n and span.y > stretch_len - 0.001])
+				run = []
+
+
+# The solids of a barrier swept along a deck's kerb (is_deck_barrier), each [_along's transform, which of its ends run on into
+# the next piece (_lapped)], as long as its part of the run: laid
+# end to end over the stretch, and where the run is turned down into the deck (_sweep_rail's "end": the last metres
 # before a bridge's own end) turned down with it, so nothing solid stands over the rail that is seen. Left out where the
 # run is. (Each is square to its own stretch, and every deck that wears one is straight from stretch to stretch. At a bend
 # the outer side's would open a wedge at the joint, about the bend's angle times the barrier's place from the middle: fit a piece into it
@@ -3458,11 +3595,13 @@ func _barrier_solids(p: Dictionary, spec: Dictionary, sweep: Dictionary, st: Arr
 	var top := 0.0
 	for q in sweep.get("profile", []):
 		top = maxf(top, float(q[1]))
-	var down := [false, false]       # which ends of this stretch are the run's own
+	var down := [false, false]       # which ends of this stretch are the run's own, turned down
+	var last := [false, false]       # which are the run's own, turned down or not
 	for e in 2:
 		var other := _next_of_way(own, e) if own >= 0 else -1
 		var cut: bool = span.x > 0.001 if e == 0 else span.y < stretch_len - 0.001
-		down[e] = end_len > 0.0 and (cut or other < 0 or seg[other][7] < 0.5)
+		last[e] = cut or other < 0 or seg[other][7] < 0.5
+		down[e] = end_len > 0.0 and last[e]
 	var long := span.y - span.x
 	var slope := minf(end_len, long * 0.5) if down[0] and down[1] else minf(end_len, long)
 	var drop := func(d: float) -> float:      # (as _sweep_rail's)
@@ -3502,7 +3641,10 @@ func _barrier_solids(p: Dictionary, spec: Dictionary, sweep: Dictionary, st: Arr
 					a -= dir * SLOPE_LAP
 				var face: Vector3 = -mid[1]
 				var x_axis := dir * signf(dir.dot(Vector3.UP.cross(face)))
-				out.append(Transform3D(Basis(x_axis * (a.distance_to(b) / every), face.cross(x_axis).normalized(), face), (a + b) * 0.5))
+				var on := [not (last[0] and from <= span.x + 0.001), not (last[1] and to >= span.y - 0.001)]
+				if x_axis.dot(dir) < 0.0:
+					on.reverse()
+				out.append([Transform3D(Basis(x_axis * (a.distance_to(b) / every), face.cross(x_axis).normalized(), face), (a + b) * 0.5), on])
 	return out
 
 

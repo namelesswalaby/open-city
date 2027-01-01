@@ -6,6 +6,8 @@ extends Node
 ##     --helipopin-speeds=30,60        metres a second (each route at each height at each speed)
 ##     --helipopin-only=middle         routes (middle, edge, country; commas for several)
 ##     --helipopin-secs=15             seconds judged on each run (after SETTLE at speed)
+##     --helipopin-watch               only flies the routes, for a person to watch or film: no looks (they cost 10 ms each
+##                                     and make the picture jerk), no verdict on pops; each run's frame times are told
 ##     --helipopin-most=N              the verdict's limit, pop-ins a minute in view (default MOST)
 ## The player is put in a real helicopter (base:helicopter, so the loader sees an aircraft: over
 ## STREAM.air_height it wakes nothing), and the craft is carried, frozen, along a fixed route at a
@@ -32,6 +34,8 @@ extends Node
 ## Ends with HELIPOPIN: PASS or FAIL.
 
 const ViewCone := preload("res://core/view_cone.gd")
+const RunSettings := preload("res://tools/run_settings.gd")
+const WALLS := ["building", "block piece", "street", "ground", "far view", "middle tile", "far land", "water"]     # kinds counted in the "walls" line (a wall, a road or the ground itself, not a car, a person or a small thing)
 const ROUTES := {
 	# name: [[x, z], ...] over the ground
 	"middle": [[-1950.0, -550.0], [1550.0, -550.0]],                                    # straight across the middle of the city
@@ -43,6 +47,7 @@ const SPEEDS := [50.0]
 const SETTLE := 3.0          # seconds at speed before the run is judged
 const SECS := 15.0           # seconds judged on each run
 const LOOK := 0.1            # seconds between looks
+const BODY := ["chassis", "FarCar"]      # the piece that is most of a car: with its parts, and as one mesh from far off
 const MIN_PX := 4.0          # a change smaller than this on a 1080-line screen is not counted
 const MOST := 100.0          # the verdict: at most this many pops a minute in view, all kinds together (item 315: about 385 before the squares and trains faded, about 55 after)
 const FOV := 70.0
@@ -78,6 +83,8 @@ var _looks := 0
 var _total: Dictionary = {}      # kind -> pops, over every run
 var _total_mins := 0.0
 var _shown: Dictionary = {}      # "Cell_x_y" -> when its square was shown whole this run
+var watch := false
+var _long := [0, 0]             # frames over 33.3 ms and of 100 ms or more, this run
 var _other: Dictionary = {}      # names of pieces of no known kind -> count (to sort them)
 
 
@@ -104,12 +111,16 @@ func run(m: Node) -> void:
 			secs = float(a.get_slice("=", 1))
 		elif a.begins_with("--helipopin-most="):
 			most = float(a.get_slice("=", 1))
+		elif a == "--helipopin-watch":
+			watch = true
 	Rules.set_value("base:pedestrians", 0)
 	cam = Camera3D.new()
 	cam.fov = FOV
 	cam.far = 2500.0
 	add_child(cam)
 	cam.make_current()
+	if DisplayServer.get_name() == "headless":      # (the window nobody sees is square, and the traffic goes by each player's view: cars at the sides of this tool's 16:9 look were taken away as unseen)
+		get_window().size = Vector2i(1920, 1080)
 	if not await _board(_route(str(only[0]))[0]):
 		_end()
 		return
@@ -137,13 +148,23 @@ func run(m: Node) -> void:
 	kinds.sort_custom(func(a, b): return int(_total[a]) > int(_total[b]))
 	var all := 0
 	for k in kinds:
-		if k != "car twin" or OS.get_cmdline_user_args().has("--helipopin-twins"):
+		if k not in ["car twin", "car behind something"] or OS.get_cmdline_user_args().has("--helipopin-twins"):
 			all += int(_total[k])      # (item 424: a twin is a swap for the far car at its place, not a pop; --helipopin-twins counts them)
 	print("HELIPOPIN table, pops a minute in view over %.1f minutes flown: %s" % [_total_mins, ", ".join(kinds.map(func(k): return "%s %.1f" % [k, float(_total[k]) / maxf(0.01, _total_mins)]))])
 	if not _other.is_empty():
 		var names: Array = _other.keys()
 		names.sort_custom(func(a, b): return int(_other[a]) > int(_other[b]))
 		print("HELIPOPIN pieces of no known kind that popped (name: count): %s" % ", ".join(names.slice(0, 15).map(func(n): return "%s: %d" % [n, _other[n]])))
+	print("HELIPOPIN settings: %s" % RunSettings.line(get_viewport()))
+	if watch:
+		print("HELIPOPIN: WATCHED (flown to be looked at; pops not judged)")
+		_end()
+		return
+	var walls := 0
+	for k in kinds:
+		if str(k).get_slice(",", 0) in WALLS:
+			walls += int(_total[k])
+	print("HELIPOPIN walls: %.1f a minute in view (%s)" % [float(walls) / maxf(0.01, _total_mins), ", ".join(WALLS)])
 	var rate := float(all) / maxf(0.01, _total_mins)
 	_verdict(rate <= most and _total_mins > 0.1, "%.1f pops a minute in view, all kinds (at most %.0f)" % [rate, most])
 	print("HELIPOPIN: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -204,6 +225,7 @@ func _run(name: String, up: float, speed: float, secs: float) -> String:
 	_frames = 0
 	_frame_ms = 0.0
 	_worst = 0.0
+	_long = [0, 0]
 	_look_ms = 0.0
 	_looks = 0
 	_speed = speed
@@ -215,14 +237,15 @@ func _run(name: String, up: float, speed: float, secs: float) -> String:
 		if not _judging and _clock >= SETTLE:
 			_judging = true
 			city.appear_log.clear()
-			_look(true)          # (every piece's state as judging begins, noting nothing: those made while settling are not pops)
+			if not watch:
+				_look(true)      # (every piece's state as judging begins, noting nothing: those made while settling are not pops)
 			_next_look = _clock + LOOK
 	_moving = false
 	_judging = false
 	var tag := "%s %.0f m %.0f m/s" % [name, up, speed]
 	var mins := secs / 60.0
 	_total_mins += mins
-	var pops := _once(_notes.filter(func(n): return n["seen"] and not n["faded"] and n["px"] >= MIN_PX and n["d"] < n["haze"]))
+	var pops := _once(_cars(_notes.filter(func(n): return n["seen"] and not n["faded"] and n["px"] >= MIN_PX and n["d"] < n["haze"])))
 	var shown := _squares.filter(func(n): return n["seen"])
 	print("HELIPOPIN %s: %d changes noted, %d in view, %d pops (in view, not faded, %.0f px or more, nearer than the haze's end, %.0f to %.0f m); an aircraft to the loader: %s" % [
 		tag, _notes.size(), _notes.filter(func(n): return n["seen"]).size(), pops.size(), MIN_PX, _haze_lo(), _haze_hi(), str(flying)])
@@ -250,6 +273,8 @@ func _run(name: String, up: float, speed: float, secs: float) -> String:
 			print("HELIPOPIN %s   squares: %d %s in view, at %s m" % [tag, these.size(), what, _spread(these.map(func(n): return n["d"]))])
 	var mean := (_frame_ms - _look_ms) / maxf(1.0, _frames)
 	print("HELIPOPIN %s   frames: %d, mean %.1f ms with the tool's looks taken out (they cost %.1f ms each, %d looks), worst %.1f ms" % [tag, _frames, mean, _look_ms / maxf(1.0, _looks), _looks, _worst])
+	if watch:
+		print("HELIPOPIN watched %s: %d frames, mean %.1f ms, worst %.1f, %d over 33.3 ms, %d of 100 ms or more" % [tag, _frames, mean, _worst, _long[0], _long[1]])
 	return "%s: %d / %.1f / %d / %.1f / %.1f" % [tag, pops.size(), pops.size() / mins, shown.size(), mean, _worst]
 
 
@@ -273,8 +298,10 @@ func _process(delta: float) -> void:
 	_frames += 1
 	_frame_ms += delta * 1000.0
 	_worst = maxf(_worst, delta * 1000.0)
+	_long[0] += int(delta * 1000.0 > 33.3)
+	_long[1] += int(delta * 1000.0 >= 100.0)
 	_read_squares()
-	if _clock >= _next_look:
+	if _clock >= _next_look and not watch:
 		_next_look = _clock + LOOK
 		var t0 := Time.get_ticks_usec()
 		_look()
@@ -390,10 +417,43 @@ func _note(what: String, g: GeometryInstance3D, p: Array, faded: bool) -> void:
 	var haze := float(main.haze.env.fog_depth_end)
 	_hz_lo = minf(_hz_lo, haze)
 	_hz_hi = maxf(_hz_hi, haze)
-	_notes.append({"what": what, "kind": p[2], "d": d, "seen": seen, "px": px, "faded": faded, "haze": haze, "holder": _holder(g), "t": _clock, "name": _short(g)})
+	_notes.append({"what": what, "kind": p[2], "d": d, "seen": seen, "px": px, "faded": faded, "haze": haze, "holder": _holder(g), "t": _clock, "name": _short(g), "part": str(g.name),
+		"hidden": what != "" and p[2] == "car" and seen and not faded and px >= MIN_PX and str(g.name) in BODY and _hidden(c)})
 	if p[2] == "other" and seen and not faded and px >= MIN_PX and d < haze:
 		var nm := _short(g)
 		_other[nm] = int(_other.get(nm, 0)) + 1
+
+
+## Whether something solid stands between the camera and a car there (its roof line, as the traffic's own view test asks).
+func _hidden(c: Vector3) -> bool:
+	var eye := cam.global_position
+	var to := c + Vector3.UP * 1.0
+	var q := PhysicsRayQueryParameters3D.create(eye + (to - eye).normalized() * 20.0, to)
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and hit.collider is StaticBody3D and hit.position.distance_to(to) > 4.0
+
+
+## Cars told apart: one car's pieces that change in one look are one thing. Its parts going for its far mesh, or back, are
+## a swap of the same car (core/far_car.gd), not a pop; a whole car is "car", or "car behind something" when nobody could
+## see it there (that is where the traffic puts cars on and takes them off); only a piece of one is "car part".
+func _cars(list: Array) -> Array:
+	var looks: Dictionary = {}
+	for n in list:
+		if n["kind"] == "car":
+			var key := "%s|%s" % [n["holder"], n["t"]]
+			var l: Dictionary = looks.get_or_add(key, {"in": false, "out": false, "hidden": false})
+			if n["part"] in BODY:
+				l[n["what"]] = true
+				l["hidden"] = l["hidden"] or n["hidden"]
+	var out: Array = []
+	for n in list:
+		if n["kind"] == "car":
+			var l: Dictionary = looks["%s|%s" % [n["holder"], n["t"]]]
+			if l["in"] and l["out"]:
+				continue
+			n["kind"] = ("car behind something" if l["hidden"] else "car") if l["in"] or l["out"] else "car part"
+		out.append(n)
+	return out
 
 
 ## What a drawn piece is, by where it hangs.

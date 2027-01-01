@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fieldhouse_painted.glb" id="oxgate_fieldhouse_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
+
+[node name="oxgate_stadium_71_76" type="Node3D"]
+script = ExtResource("block")
+title = "The university's stadium, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [37.9, -39.1, 38.1, -38.9], "gap": 0.5, "seed": 3140, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [44.4, 5.9, 44.6, 6.1], "gap": 0.5, "seed": 3141, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [3.9, -40.1, 4.1, -39.9], "gap": 0.5, "seed": 3142, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [21.9, -41.1, 22.1, -40.9], "gap": 0.5, "seed": 3143, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41], [49, 0, -6.5], [-25, 0, -6.5], [49, 0, -6.5], [49, 0, 41]]}}
+metadata/_about = "A square of Oxgate University (tools/plan_oxgate_university.py). Written by tools/make_oxgate_stadium.py: do not edit by hand."
+metadata/holds = 1
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(100, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Kerb" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 42.85)
+script = ExtResource("paint")
+size = Vector2(100, 0.3)
+color = Color(0.675, 0.675, 0.65, 1)
+
+[node name="Court" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(28, 26)
+color = Color(0.24, 0.34, 0.3, 1)
+
+[node name="CourtTop" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 0, -35.9)
+script = ExtResource("paint")
+size = Vector2(24, 0.2)
+color = Color(0.86, 0.86, 0.82, 1)
+
+[node name="CourtFoot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 0, -14.1)
+script = ExtResource("paint")
+size = Vector2(24, 0.2)
+color = Color(0.86, 0.86, 0.82, 1)
+
+[node name="CourtLeft" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.9, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(0.2, 22)
+color = Color(0.86, 0.86, 0.82, 1)
+
+[node name="CourtRight" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(0.2, 22)
+color = Color(0.86, 0.86, 0.82, 1)
+
+[node name="CourtHalf" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(0.2, 22)
+color = Color(0.86, 0.86, 0.82, 1)
+
+[node name="KeyLeft" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.9, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(5.8, 6)
+color = Color(0.45, 0.14, 0.14, 1)
+
+[node name="KeyRight" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.1, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(5.8, 6)
+color = Color(0.45, 0.14, 0.14, 1)
+
+[node name="BackWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0, -6.5)
+script = ExtResource("paint")
+size = Vector2(88, 3)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="CourtWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, -10.0)
+script = ExtResource("paint")
+size = Vector2(4, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="NorthStep" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -2.8)
+script = ExtResource("paint")
+size = Vector2(3, 4.4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="FieldWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.0, 0, 15.5)
+script = ExtResource("paint")
+size = Vector2(2, 47)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="EastDoorWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.4, 0, 19.1)
+script = ExtResource("paint")
+size = Vector2(7.2, 3.2)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Fieldhouse" parent="Buildings" instance=ExtResource("oxgate_fieldhouse_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 19.0)
+metadata/pad = "fieldhouse"
+metadata/height = 17.0
+metadata/walk_in = true
+metadata/about = "the basketball team, the rowing machines, and whoever wants the showers"
+metadata/front = 19.6
+metadata/half = 45.0
+metadata/deep = 6.0
+metadata/back = 19.6
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.19, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.12, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.04, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.97, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.18, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop7" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.25, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop8" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.33, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop9" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.4, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop10" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.48, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop11" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, -3.5)
+metadata/pad = false
+
+[node name="Prop12" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, -3.5)
+metadata/pad = false
+
+[node name="Prop13" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.0, 0, -3.5)
+metadata/pad = false
+
+[node name="Prop14" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0, -20.0)
+metadata/pad = false
+
+[node name="Prop15" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20.0, 0, -26.0)
+metadata/pad = false
+
+[node name="Prop16" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, -18.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.0, 0, -10.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 0, -10.0)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.5, 0, -40.0)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Basketball" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.0, 0.5, -30.0)
+script = ExtResource("spawn")
+thing = "base:ball"

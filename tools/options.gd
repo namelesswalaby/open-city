@@ -9,7 +9,9 @@ extends Node
 ## run does not read it); Esc opens the menu on its Sound tab, with a slider for every
 ## level, and closes it; and no sound plays outside the mixer: every sound player the code
 ## makes names a mixer bus (read from the scripts), and every one in the running game is
-## on one. With a window it saves .test/options/menu.png.
+## on one; the mouse look speed changes how far a real mouse movement turns the view, by its slider too, and is
+## kept (made fault: --options-break=mouse). With a window it saves .test/options/menu.png,
+## game.png and game_large.png.
 ## Ends with OPTIONS: PASS or FAIL.
 
 const Options := preload("res://core/options.gd")
@@ -177,6 +179,16 @@ func run(m: Node) -> void:
 	var in_view: bool = Rect2(Vector2.ZERO, screen).encloses(panel.get_global_rect()) and panel.get_global_rect().get_center().distance_to(screen * 0.5) < 4.0
 	panel.tabs.current_tab = 1
 	await _wait(0.1)
+	if DisplayServer.get_name() != "headless":      # (the mouse look speed is on this tab)
+		await _wait(0.2)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/options/game.png"))
+		Options.set_text_size("large")      # (and with Large text, which leaves less room)
+		await _wait(0.3)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/options/game_large.png"))
+		Options.set_text_size("normal")
+		await _wait(0.2)
 	var game_ok: bool = panel._run_box.is_visible_in_tree() and not panel._sliders["master"].is_visible_in_tree()
 	panel.tabs.current_tab = 0
 	await _esc()
@@ -213,6 +225,31 @@ func run(m: Node) -> void:
 		_say(main.rules_panel.visible and not panel.visible, "pressing it closes the menu and shows the rules")
 		main.rules_panel.hide()
 		main._set_ui_open(false)
+	# --- the mouse look speed (item 720): a real mouse movement turns the view by it, and it is kept ---
+	var old_path: String = Options.path
+	var old_keep: bool = Options.keep
+	Options.path = "user://options_mouse_check_%d.cfg" % OS.get_process_id()
+	Options.keep = true
+	Options.set_pad("mouse", 1.0)
+	var m1: Vector2 = await _mouse()
+	_say(absf(m1.x - 0.1) < 0.002 and absf(m1.y - 0.05) < 0.002, "as shipped, 40 pixels aside turn the view %.4f and 20 down tip it %.4f (0.1 and 0.05: as it always was)" % [m1.x, m1.y])
+	Options.set_pad("mouse", 2.0)
+	var m2: Vector2 = await _mouse()
+	_say(absf(m2.x - m1.x * 2.0) < 0.002 and absf(m2.y - m1.y * 2.0) < 0.002, "at x2 the same movement turns it twice as far (%.4f and %.4f)" % [m2.x, m2.y])
+	_say(main.options_panel._pad_sliders.has("mouse"), "the options have a mouse look speed slider")
+	if main.options_panel._pad_sliders.has("mouse"):
+		main.options_panel._pad_sliders["mouse"][0].value = 0.5
+		var m3: Vector2 = await _mouse()
+		_say(absf(m3.x - m1.x * 0.5) < 0.002, "the slider moved to x0.5 turns it half as far (%.4f)" % m3.x)
+	Options.start(false)
+	Options.keep = true
+	_say(is_equal_approx(Options.pad_value("mouse"), 1.0), "without its file it is x1")
+	Options.start(true)
+	_say(is_equal_approx(Options.pad_value("mouse"), 0.5), "read back from the file it is what was set (x%.2f)" % Options.pad_value("mouse"))
+	DirAccess.remove_absolute(Options.path)
+	Options.path = old_path
+	Options.start(false)
+	Options.keep = old_keep
 	print("OPTIONS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 
@@ -342,6 +379,31 @@ func _say(ok: bool, what: String) -> void:
 	print("OPTIONS %s: %s" % ["ok" if ok else "FAIL", what])
 	if not ok:
 		failed += 1
+
+
+## A mouse movement of 40 pixels to the side and 20 down, given to the player: how far the view turned and tipped.
+func _mouse() -> Vector2:
+	var me: Node3D = main.local_player()
+	Net.ui_open = false
+	Net.look_from = 0
+	me.pitch = 0.0
+	var turned: float = me.rotation.y
+	var e := InputEventMouseMotion.new()
+	e.relative = Vector2(40, 20)
+	e.screen_relative = Vector2(40, 20)
+	var eye: Camera3D = me.cam
+	if eye == null:
+		me.cam = Camera3D.new()      # (a run with no window has neither, and looks round with nothing)
+		me.pivot = Node3D.new()
+	me._unhandled_input(e)
+	if eye == null:
+		me.cam.free()
+		me.pivot.free()
+		me.cam = null
+		me.pivot = null
+	var got := Vector2(absf(wrapf(me.rotation.y - turned, -PI, PI)), absf(me.pitch))
+	await get_tree().physics_frame
+	return got
 
 
 func _wait(seconds: float) -> void:

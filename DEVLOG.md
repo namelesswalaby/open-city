@@ -93356,6 +93356,638 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** Open hands for talkers. A look at a wristwatch, made from a generated video, is ready as the next move.
 
+## Windows 865 (2027-01-01 03:04): in a wreck with solid ground all round, you keep your seat and are told there is no room
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1102.
+
+**What a player now has.** The use key in a wreck or a flooded car looks for room up to 15 m round it and 30 m over it. With nothing free anywhere, it put the player on the roof without looking, inside whatever was there, and that hurt them. Now they stay in the seat and hear "No room to get out", and can get out once there is room.
+
+**What changed.**
+- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word. A passenger with no way out of a wreck or a flooded car no longer asks for its wheel, which the host never gave.
+- `tools/way_out.gd`: W21, and made fault `--wayout-break=roof`. Stricter. W2 failed once by chance in 120 steps: a police car somebody had driven is kept when its square is put away, and came back under the next test car. The test now takes it away, and fails if anything else stands in its yard. `--wayout-only=ends` runs those cases alone, in a minute.
+- `tools/wedged_unit.gd`: the crew count as arrived only by the player, and not out of a wreck. Stricter. Its heading names the map.
+- `tools/guest_spot.gd`: a sedan is measured at its real half length, 2.1 m. Stricter. `tools/net_interest.gd`: its two people start on the ground, not some metres over it.
+
+**Verified.**
+- Every way out, a host and a guest: WAYOUT: PASS (run 27d431902d)
+- The game before this change, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 41eb59571f, with --wayout-solo, core/ and mods/ as in 0.1.1098). Both are W21.
+- The roof put back, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 6062009c87, with --wayout-solo, made fault --wayout-break=roof)
+- The yard with the older car left in it: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run b2324f436d, with --wayout-only=ends --wayout-solo, the test before it cleared its yard), both the car left there. Cleared, it is in the first line
+- A police car against a wall: WEDGED_UNIT: PASS (run f48a28af6c)
+- The same with the older fault put in: WEDGED_UNIT: FAIL (4) (run 66ebd595f0, made fault --unit-break=wedged)
+- A guest asks for a car: GUESTSPOT: PASS (run a61f9d9da7)
+- A guest comes back near people: NETINTEREST: PASS (run c892b2beff)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f3549fd316)
+
+**Not verified.** Windows. The made faults and the older game were run on this change alone, before it joined 0.1.1101. W21 has the host at the wheel; a guest's own machine runs the same code. No check has a passenger in a wreck with no way out.
+
+**Falls short.** Somebody in a wreck that nothing ever frees stays in it. Putting the car menu's place on top of stairs 1.5 m high can count the stairs as a wall, and the car then goes to the nearest clear ground another way.
+
+**Backlog.** Somebody shut in a wreck for good could be moved to the nearest road by the host.
+
+## Windows 867 (2027-01-01 03:59): a mouse look speed slider, and the options' Game tab fits the screen
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1103.
+
+**What a player now has.** Options, Game tab: "Look speed" under MOUSE, from a quarter to two and a half times. It turns the view on foot, in a vehicle and in photo mode, and it is remembered. Left alone, the mouse feels as it always has. The Game tab was wider and taller than the screen at every window size: part of the pad's settings and the buttons under them could not be seen. Now all of it is on the screen.
+
+**What changed.**
+- `core/options.gd`: `mouse_look`, kept as `mouse/look`, put back by "As shipped". The mouse and the pad stand in the left column, under the hints, and their sliders are 200 wide, not 280.
+- `core/player.gd`, `core/photo_mode.gd`: the mouse turns the view by it.
+- `core/main.gd`: the options are kept whole in the middle of the screen (`core/ui.gd` keep_fitted), as the how-to card is.
+- `tools/options.gd`: a real mouse movement, at three speeds and by the slider; kept and read back; made fault `--options-break=mouse`. With a window it saves a picture of the Game tab. Stricter.
+- `tools/fit.gd`: the Game tab too. Stricter. `tools/remap.gd`: two more keys on its list, which was one short of the game's 88 actions and failed on main too.
+
+**Verified.**
+- The slider: OPTIONS: PASS (run 7497d62113)
+- The slider doing nothing: OPTIONS: FAIL (2) (run 00fa5a4cb7, made fault --options-break=mouse)
+- The game before this change: OPTIONS: FAIL (3) (run 966d1a9a9b, core/ as in 0.1.1099)
+- Every card at eight window sizes: FIT: PASS (11 verdicts, 0 failed) (run 711a64882f)
+- The same on the game before this change: FIT: FAIL (11 verdicts, 1 failed) (run 9ba407969c, core/ and mods/ as in 0.1.1098). The Game tab was 1234 by 873 on a screen of 1152 by 648; it is now 1137 by 624 at most.
+- A pad alone, through the options and the game: PADPLAY: PASS (9 steps, 31 verdicts, 0 failed, 131 s) (run 52b90baded)
+- The key settings: REMAP: PASS (run 341fe53950). Before its list of keys was mended, on the same game: REMAP: FAIL (2) (run f33efb6360, 88 actions and 87 keys)
+- Photo mode: PHOTO: PASS (10 verdicts, 0 failed) (run a6d649d417). Text sizes: TEXTSIZE: PASS (run 8b6bd08eed). The words: WORDS: PASS (run a5e8c30649)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f7585eb0b1)
+
+**Not verified.** Windows: the pictures of the Game tab are owed there, at Normal and at Large text. Here, in a window of 1280 by 720, both were looked at and all of it was on the screen. Larger text has not been looked at. Options files cut short, junk, empty or from a later game were tried on this change alone, and the game came up and said so each time. The made fault and the older game were run on this change alone too.
+
+**Falls short.** One speed for both directions, and none of its own while aiming.
+
+**Backlog.** None new.
+
+## Windows 869 (2027-01-01 05:21): people say "Wyn's your uncle"
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1104.
+
+**What a player now has.** walaby, 2026-12-23: "idk wyn's your uncle rolls off the tongue better". Talk to people and some end an explanation with it: a quarryman, a mechanic, a baker, a clerk or somebody from the council, a welder or a machinist, and now and then anybody, on how to cross a road here. A quarryman or a hill farmer may say where it comes from: Wyn Merrock, who had Stanehollow's whole quarry to himself.
+
+**What changed.**
+- `mods/base/talk/sayings.json`, new: seven lines.
+- `tools/talk.gd`: the saying is in the game, open to the jobs each line names and to no other, and said by somebody asked. Stricter. Two faults of its own mended, both found here: a bus could run the tester over between two questions, so the buses are off; and a witness who spoke of the crime in a newer line was not counted, and has 12 answers to do it in, not 6. That one is looser: about one run in 25 failed by chance before.
+
+**Verified.**
+- Talking, a host and a guest: TALK: PASS (run cc9c7d05a3)
+- The same with the seven lines taken out: TALK: FAIL (1) (run 367d4a4349, talk/sayings.json taken out), the saying's own line
+- Nobody answering: TALK: FAIL (8) (run 6577760d50, made fault --talk-break=off)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e5a113c932)
+
+**Not verified.** Windows. That each of the six jobs' lines has been heard from somebody with that job: the check asks which jobs each is open to.
+
+**Falls short.** Nobody says it unasked.
+
+**Backlog.** None new.
+
+## Windows 868 (2027-01-01 05:24): the power fist winds up: hold the button, let go to strike
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1105.
+
+**What a player now has.** walaby, 2026-12-05: "also the power fist should charge for more impact and distance." Hold the button with the power fist and it winds up over about a second: the arm draws back, and a hum climbs until it is full. Let go and it strikes. A full one hits half as hard again and throws things nearly twice as fast: a dumpster goes 55 m, not 19 m. A quick click is the plain blow it always was, but made as the button comes up. Everyone near hears it and sees the arm go back. Putting the weapon away, dying, opening a menu or getting into a car lets it go with no blow. A hint says so the first two times.
+
+**What changed.**
+- `core/combat.gd`: a hand weapon's `charge` (the top of the file says each key). The host times it itself, from a guest's button down to its button up, so a guest cannot claim one.
+- `core/player.gd`: the button held and let go, the arm's pose, the fist drawn back and shaking in the first-person view. After a full blow the next takes 1.4 s, not 1.
+- `mods/base/weapons/power_fist.json`, `figures/person.json` (the pose `wind_up`), `hints/wind_up.json`, `core/hints.gd`. The hum is `beam_hum.wav`, already in the game, sped up as it climbs.
+- `tools/fist_charge.gd`, new: a tap, half a charge, a full one, a click and one put away, by the host and by a guest; and that no charge outlives its blow, a blow the host refuses, a blow whose message is lost, or getting into a car. Made fault `--heavy-break=charge`.
+- `tools/way_out.gd`, not about the fist: whoever gets out of a wreck that has been dug out must stand in no wall and lose no health. Stricter.
+
+**Verified.**
+- The charge, a host and a guest: FISTCHARGE: PASS (run e0d961933b)
+- A blow held made no more than a tap: FISTCHARGE: FAIL (4) (run e3f02d9eb0, made fault --heavy-break=charge), before this joined the pieces under it. C2 and C3, for the host and for the guest. The game before this has no charge to test.
+- Before a second reading, the same change: FISTCHARGE: FAIL (5) (run 14c68ed0eb, core/ as first written, and able to lose a blow's message). A charge outlived a lost message, a refused blow and a seat in a car.
+- The heavy weapons: HEAVY: PASS (run e98af9ac92). Hints: HINTS: PASS (run 3291fced12). Bare-handed fights: FIGHT: PASS (run 6797aff36d)
+- Getting out of cars, whose check now also asks that whoever is dug out stands in no wall: WAYOUT: PASS (run f9a919a9eb)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run a0987b7bdc)
+
+**Not verified.** Windows. Nobody has heard the hum: the check reads its pitch. The pose was looked at in still pictures, from outside and through the player's eyes, not in motion. A person thrown by a full charge. A pad's trigger goes through the same code; no check holds it. A lost message is tried with the host striking and the guest looking on, not the other way round. Climbing, swimming or stepping on a board with the button down, pressing before the fist is out, and the hint with free hands are mended but not tried.
+
+**Falls short.** No ground slam and no guard with it. Another weapon's blow cannot be wound up until its file says so.
+
+**Backlog.** For walaby to feel: how long it takes to fill (1.2 s) and how far a full one throws.
+
+## Windows 874 (2027-01-01 05:47): police cars on a chase go round other people instead of through them
+
+*Written by Claude, in a cloud session. walaby reported it from play on 2026-12-13 (NAM-134): a police car came in behind a man in traffic, siren on, drove into the back of him and went on pushing him around.*
+
+**Version.** 0.1.1106.
+
+**What a player now has.** A police car on a chase goes round the cars and people in its way, or brakes behind them when there is no room. That holds for the police after a player and for the police chasing somebody else in the traffic, which is most likely what was seen. Held up in a jam near you, the crew get out and come on foot.
+
+**What was wrong.** A unit steered straight for the next corner of its route and looked at nothing between. In a chase of somebody else the police car also braked too late for the one it was after: it only slowed within 17 m, from up to 24 m/s.
+
+**What changed.**
+- `mods/base/scripts/police.gd`: `make_way` looks, a few times a second, for everybody within 90 m who is not the quarry, not wanted and not the police: cars, people, and other players on foot. It picks the side with room, and never comes up faster than it can brake from. `_meets` brakes for those who will cross its way in the next second and a half. Held up with no way round for 3 seconds, the crew get out if their quarry is within 35 m and has stopped. A wreck or an empty car with no way round it is pushed aside slowly. `back_out` looks behind when reversing.
+- `mods/base/scripts/chases.gd` uses the same, and keeps a distance it can stop in from the driver it is after. It gives up after 12 seconds stuck in a queue, or 25 seconds after telling somebody to pull over if it cannot reach them; the driver goes on.
+- `mods/base/police/response.json` ("make_way", "held_out", "held_within") and `chases.json` ("held_for", "stop_for") hold the numbers.
+- `tools/spare_traffic.gd` (new, in the sweep): thirteen cases on a pad, one more with a guest, and two counts in real traffic that judge nothing. Made fault `--spare-break=ram`.
+
+**Verified.**
+- The cases on the pad: SPARE_TRAFFIC: PASS (run 99248829b6, with --audio-driver Dummy, on main 4c23dada8)
+- The same the old way: SPARE_TRAFFIC: FAIL (11) (run 41dac7bf34, with --audio-driver Dummy, made fault --spare-break=ram)
+- A guest on foot in the way, not wanted: SPARE_TRAFFIC: PASS (run 6cdc6e56b4, with --audio-driver --spare-guest Dummy ..., on main 4c23dada8)
+- A police car against a wall (Windows 859): WEDGED_UNIT: PASS (run 2447ed70e0, with --audio-driver Dummy, on main 4c23dada8)
+- Chases by car: PURSUIT: PASS (run 861c173738, with --audio-driver Dummy, on main 4c23dada8)
+- The climb to six stars: WANTED: PASS (run 73ffd17c77, with --audio-driver Dummy, on main 4c23dada8)
+- The police, arrests, and taking turns to fire in the street at four stars: POLICE: PASS (run a8ed48507a, with --audio-driver Dummy, on main 4c23dada8), ARREST: PASS (run cb7a6803eb, with --audio-driver Dummy, on main 4c23dada8), FIRE_TURNS: PASS (run 19f933e71e, with --audio-driver Dummy, on main 4c23dada8)
+- Chases of other people, a car, a runner, what is left after, and a player taking the police car: CHASES CAR: PASS (run ed21882a97, with --audio-driver Dummy, on main 4c23dada8), CHASES RUNNER: PASS (run 9491ab9789, with --audio-driver Dummy, on main 4c23dada8), CHASES AFTER: PASS (run 5c79f6950c, with --audio-driver Dummy, on main 4c23dada8), CHASES TAKE: PASS (run b598ac44ba, on main 4c23dada8)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4056761e61, with --audio-driver Dummy)
+- Counted: how often a police car after a player drove into somebody in the old town's traffic, 170 s a run: once in 411 s of driving now, at 3.1 m/s (run 8d6dfa3220), and once in 389 s the old way, at 7.9 m/s (run c3d0d90785). One run each says little. All the runs together: 28 times in 1,790 s the old way (4 runs, 2 of them on main), and 2 in 1,178 s with this (3 runs, two on earlier commits of it, before the last mends).
+- Counted: the same for the police after somebody else: once in 340 s now, at 2.5 m/s (run a0fac73a82), and 7 times in 243 s the old way (run 1af2fb5350), pushing for 17.4 s. All together: 45 times in 1,019 s the old way (4 runs), and 2 in 881 s with this (3 runs).
+
+**Not verified.** Windows, the real map's streets, hills, and how a chase feels to drive in. A guest's own screen: the host decides where police cars go, and the guest was only stood in the way.
+
+**Falls short.** The looking costs about 0.1 ms a unit a step in the cloud. It knows solid things and people, not sidewalks, drops or water. Behind a jam that never clears, with the quarry 35 m or more away, the crew stays in the car. A police car that was stuck three times in one place can, held in a queue later, push the car behind it slowly. All on NAM-179.
+
+**Backlog.** NAM-179, and the police car of such a chase still being put down about 26 m behind somebody whether or not a player is looking.
+
+## Windows 866 (2027-01-01 06:06): a car that scrapes along a bridge's rail no longer catches on it and flips
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1107.
+
+**What a player now has.** On the four bridges with a rail on their curb (the west, the north-west, the east and the south), a car that slides along the rail keeps sliding. Before, it could stop dead at 20 m/s, and sometimes it was thrown on its side and left leaning. Nothing looks different.
+
+**What was wrong.** What a car touches there was a row of square boxes, each up to 4 m long, end to end. Their faces were level, but a car's corner pressed a little into one box met the end of the next. It has been so since those rails were put in (Windows 836).
+
+**What changed.**
+- `core/ways.gd`: each piece of a deck's curb rail runs on 0.5 m into the next, its faces drawn in and its top brought down on the way, so no corner stands at a joint. The piece that slopes down at a bridge's end does the same.
+- `tools/bridges.gd`: cars scrape along that rail and off the bridge, twelve a bridge, at 20 m/s and 10 degrees. One fails that stops on the rail, loses more than 4 m/s in one step, climbs, goes over the side, rests off its wheels or cannot drive away. One of those four bridges with no rail fails too. Stricter: every run of the bridge check now has them. Made fault `--bridges-break=seams`.
+- `tools/bridge_edges.gd`: reads the new pieces as they are, sloping top and all. Neither stricter nor looser.
+- `tools/sweep.json`, `docs/testing_catalog.md`: the scrapes by themselves; more time for the far part of the north-west bridge.
+
+**Verified.**
+- Forty-eight cars scrape along the four bridges' rails, `--bridges-scrape-only`: BRIDGES: PASS (4 verdicts) (run 7cf94ea548, on main 30fa3c94d)
+- The square boxes put back: BRIDGES: FAIL : west_bridge scrapes; north_west_bridge scrapes; east_bridge scrapes; south_bridge scrapes (run 42e2ce89ab, made fault --bridges-break=seams)
+- A traffic car over each of the four bridges, six cars sent into the rail of each at 30 degrees, and the scrapes, `--bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge`: BRIDGES: PASS (12 verdicts) (run bb0d9a65d5, with --bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge, on main 30fa3c94d)
+- The same on the far part of the north-west bridge: BRIDGES: PASS (3 verdicts) (run 292e0d4f3b, on main 30fa3c94d)
+- The old highway's bridge: BRIDGES: PASS (2 verdicts) (run a2b7eef147, on main 30fa3c94d)
+- Every bridge and ramp, the rail whole, drawn and solid, and not past the bridge's end: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run b8b3078304, on main 30fa3c94d)
+- The rail's solids with gaps at the joints: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run a922c594e1, made fault --bridgeedges-break=gaps)
+- The rail's solids upright where the rail turns down: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 481c242d87, made fault --bridgeedges-break=ends)
+- The grass put back, as it was: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run b5d2eb4fa7, made fault --bridgeedges-break=grass)
+- The lamps left where they were: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 7f963afc2c, made fault --bridgeedges-break=lamps)
+- No rail: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 5e5adb7b41, made fault --bridgeedges-break=barrier)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run dae86d0ab9, with --fixed-fps 60, on main 30fa3c94d)
+- The rails of the other bridges: RAIL_LOOK: PASS (run 655e4a76f4, on main 30fa3c94d)
+- The roads on land with the same look: ARTERIAL: PASS (run aa4af2c75f, on main 30fa3c94d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dbdc0f9c7d)
+
+**Not verified.** Windows, for this piece by itself. Cars that scrape along coming onto a bridge, or over its crest. Any car but the sedan. What a guest sees of a car against the rail: the host decides it. Frame time; there are as many pieces as before.
+
+**Known.** From a bend of about 7 degrees between two pieces the tip of one would start to show on the inner side, and a piece beside an opening would run on into it. The four bridges are straight and have no such opening.
+
+**Falls short.** A car driven dead straight at the sloped tip of the rail can still climb it and hang there. That is the next piece (Windows 860).
+
+**Backlog.** Windows 860. The other rails laid as square boxes, on land and on the highways (Windows 871). The driver who is put on the ground under a bridge (Windows 836).
+
+## Windows 871 (2027-01-01 06:20): a car scraping along a highway's rail or a bridge's wall slides on
+
+*Written by Claude, in a cloud session. A second AI read the change and found two of its faults, both mended here.*
+
+**Version.** 0.1.1108.
+
+**What a player now has.** Scrape along the crash barrier of a motorway or a ramp, along the median, or along a bridge's concrete wall, and the car slides on. Before, it often stopped dead or was thrown on its side: of 144 test cars on seven such places, 111 did. It is the fault Windows 866 mends on the rail of a bridge's kerb, here on all the others.
+
+**What was wrong.** A rail is drawn in one piece, and was solid as square boxes laid end to end. A car pressed on one met the corner of the next.
+
+**What changed.**
+- `core/ways.gd`: every swept rail (`_sweep_rail`) and every bridge wall (`_fitted`) is solid in pieces that run on into each other (`_lay_solids`, `_lapped` from Windows 866). Where the run bends, the face on the outside draws in further so that no corner stands out, and the one on the inside runs on straight into the next piece. A swept rail's solids follow the very run that is drawn: 1,755 m of solid for 1,773 m of rail round the ring's sharpest bend. Their old places are no longer worked out.
+- `core/square.gd`: a thing laid along a road may bring its solid another way ("bare").
+- `tools/rail_scrape.gd` (new): cars sent at 20 and 30 m/s into the rail of nine highway places and a bridge's kerb rail, both ways along the road, and held on it. Each must come 50 m along it, if the rail is that long, and none may lose 6 m/s in a tenth of a second (more where the road itself has a corner), be thrown on its side or go over. `--scrape-break=seams` gives the square boxes back. Three rows in `tools/sweep.json`. It runs with `--bake=off`: a square read back from the kept city's files is not built, and the check could not see its rails.
+- From the review of Windows 854: `core/baked.gd` tells two roads of one width apart when their lanes and parking differ; `core/square.gd` keeps scattered trees as far from a wider shoulder as hedges; `tools/bridges.gd` and `tools/check_lines.py` ask a way for its own shoulder in one more place each.
+- Two old checks read the new shape: `tools/rail_look.gd` now counts metres of solid, within a tenth, where it counted boxes within a fifth (stricter), and runs with the kept city off, as above. `tools/tighten.gd` takes a lapped piece's middle as it took a box's (the same).
+
+**Verified.**
+- Motorway, the ring's 16.8 degree bend and both faces of the medians: RAIL_SCRAPE: PASS (run e106113328)
+- A ramp, its corner and its mouth: RAIL_SCRAPE: PASS (run dac3b58ba3)
+- Two bridges' walls, and a bridge's kerb rail: RAIL_SCRAPE: PASS (run 6c0b7abd6b)
+- The same three with the square boxes back: RAIL_SCRAPE: FAIL : motorway, ring_bend, median, ring_median (run 64b752ca2f, made fault --scrape-break=seams), RAIL_SCRAPE: FAIL : ramp, ramp_corner, ramp_mouth (run 6131538af9, made fault --scrape-break=seams), RAIL_SCRAPE: FAIL : motorway_bridge, highway_bridge (run 3135fa0fa7, made fault --scrape-break=seams)
+- The kerb rails of Windows 866: BRIDGES: PASS (4 verdicts) (run cf1c5714b9, history: on main ab25f088d, and since then: tools/bridges.gd)
+- Every long bridge, a traffic car over it and cars sent into its sides: BRIDGES: FAIL : row_6_1; row_6_1 rails (run a4ae35cde8, history: on main ab25f088d, and since then: tools/bridges.gd). Red, and landed all the same: the sweep's list names row_6_1, a road whose river piece is not in, so it has no bridge; the same on main. No other bridge is at fault
+- Every bridge's rail, lamps and sidewalk: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run a0e6cebbce, history: on main ab25f088d, and since then: tools/bridge_edges.gd)
+- The rails as drawn, and the length of their solids: RAIL_LOOK: PASS (run 9de9101bd3, on main ab25f088d)
+- Rails not swept: RAIL_LOOK: FAIL (drawn, solids, joined, ends) (run 163a54b693, made fault --tighten-make=unswept)
+- Roads over each other and rails on decks: TIGHTEN: FAIL (1673) pavement 86, water 0, rail 1531, junction counts 56 (run 96dd652a85, on main ab25f088d). Red, and landed all the same: the same faults as on main. Oxgate's gorge bridge, which has its rails from its own model, is written as 369 lines instead of 193, for the same 387 places
+- Kerbs: KERBS: PASS (run 562f593781, on main ab25f088d)
+- Drawing: DRAWS: PASS (run 0cac14c0dc, on main ab25f088d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dfcab237f6)
+
+**Measured.** Building the roads of 536 highway squares, on a cloud machine without a graphics card, four times each way: 10.9 to 11.0 s against 11.8 to 12.1 s with the square boxes, the longest single step 14 ms against 24 ms.
+
+**Known.** Where a bridge's wall begins, its blunt end stands about 0.8 m nearer the road than the land's rail before it, so a car scraping along that rail can meet it head on. It was so before; a piece of its own.
+
+**Not verified.** Frame time and a drive on Windows. What a guest sees: the rails are built the same way on each machine, from the map. Nothing of it can be seen, so no pictures. The full sweep.
+
+**Backlog.** The start of a bridge's wall. The highway's worn surface and its junctions, one at a time (NAM-128).
+
+## Windows 870 (2027-01-01 06:27): a car that loses a part while it is drawn plain goes back to its whole self
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1109.
+
+**What a player now has.** A car more than 60 m away is drawn as one plain shape (Iteration 809). If it crashed out there and a part came off for good, it stayed stuck that way: whole and undamaged from afar, its lamps never seen, and the game tried again in every frame. Now it goes back to its real parts at once.
+
+**Why.** `_off()` in `core/far_car.gd` put each part into a typed variable before it asked whether the part was still there. For one that is gone that is an error, and the rest of the step was left undone.
+
+**What changed.**
+- `core/far_car.gd`: a part is asked first, in `_off()` and in `_on()`.
+- `tools/far_car.gd`, `tools/sweep.json`: FC8, a car that has lost a part is lit and then dark again. Made fault `--farcar-break=gone`. Stricter.
+
+**Verified.**
+- Every case, with a part gone: FARCAR: PASS (run fa09ff0a2a)
+- The part not asked first, as before this entry: FARCAR: FAIL (1): FC8 a part gone, lights on (run 3c6eba08c7, made fault --farcar-break=gone)
+- The far shape kept whatever happens: FARCAR: FAIL (10): FC2 lights on; FC3 at the wheel; FC4 moving; FC6 the same with its lamps on; FC6 the same with a siren; FC6 the same with a player aboard; FC8 a part gone, lights on; FC5 no real hurt: health 14 [cut: 54 characters more in its log] (run bbf98b721f, made fault --farcar-break=keep)
+- With a guest, on the guest's own copies: FARCAR host: done (the guest judges): PASS (run 4370d47cf4)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c4c47a41c7)
+
+**Run on another machine.**
+- The Windows PC, commit bf0064d07 (the rail end post, not landed), run cfc78b1b18: 16 cars crashed into a bridge's rail, and this error was written 465 times. That is how it was found. That run has not been repeated with the mend.
+
+**Not verified.** Windows with this change. A crash itself: the check takes the part away by hand, and does not knock it off.
+
+**Backlog.** Repeat the rail run on Windows on top of this.
+
+## Windows 873 (2027-01-01 06:41): sedans and pickups keep their bumpers from far off, and the helicopter check tells a car from a bumper
+
+*Written by Claude, in a cloud session, for the cars that seemed to pop in at about 108 m (NAM-126).*
+
+**Version.** 0.1.1110.
+
+**What was wrong.** The helicopter check said cars appear at about 108 m. They do not. A sedan's and a pickup's own files drew their bumpers only nearer than 110 m, and every other car's are drawn at any distance. So a bar about 14 pixels wide came on at each end of a car that was already there. By day a parked car is one plain mesh with its bumpers from far off, so it showed only for a second or two after its square woke. At night a car with its lamps on has no such mesh, and its bumpers came on every time.
+
+**What changed.**
+- `mods/base/figures/sedan.json` and `pickup.json`: the bumpers are drawn to 400 m, as the lamps and the glass are.
+- `tools/far_car.gd`, new FC9: no outside part of a standing car may be cut where it is still 5 pixels across on a 1080-line screen. Its made fault is `--farcar-break=bumpers`.
+- `tools/heli_popin.gd` tells apart a whole car ("car"), a piece of one ("car part"), and a car put on or taken off where something solid hides it ("car behind something", told and not counted). A car going from its parts to its far mesh in one look is a swap, not a pop.
+- It gives the game a 16:9 screen when there is no window. The screen nobody sees is square, and the traffic goes by each player's view, so cars at the sides of the tool's wide look were taken away in plain sight of it.
+- Its rows in `tools/sweep.json` make the far meshes a window makes (`--farcar-make`).
+- The helicopter check got looser by the swaps and the hidden cars, and nearer to what a window draws by the far meshes. Its limit is the same, 100 a minute. `farcar` got stricter by FC9.
+
+**Verified.**
+- A car, its far mesh and its parts: FARCAR: PASS (run fca75c6488)
+- The old cut put back: FARCAR: FAIL (1): FC9 base:van bumper_f at 110 m is cut while 14.3 pixels across (under 5) (run 647f2f1943, made fault --farcar-break=bumpers)
+- The far mesh kept whatever happens: FARCAR: FAIL (10): FC2 lights on; FC3 at the wheel; FC4 moving; FC6 the same with its lamps on; FC6 the same with a siren; FC6 the same with a player aboard; FC8 a part gone, lights on; FC5 no real hurt: health 14 [cut: 54 characters more in its log] (run 6d003777e1, made fault --farcar-break=keep)
+- The helicopter, two routes and two heights: HELIPOPIN: PASS (run 25c7568ca2, on main 79e331a33)
+- The helicopter, every route and height: HELIPOPIN: PASS (run 4294d535b6, on main 79e331a33)
+- Squares shown at once, as before they faded: HELIPOPIN: FAIL (1) (run 375be7e36b, made fault --square-fade-old)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c61d5189d8)
+- Counted: FC9 on the car files as main has them, 14.2 pixels (at most 5); on these, 3.9.
+- Counted: the middle route at 40 m, 10 s each, pieces of cars coming on a minute: by day 138 before, 24 after; at 23:00, 144 before, 18 after.
+- Counted: the cost, on Oxgate's Main Street at 23:00 with 65 sedans and pickups within 300 m: 1,739 draws before, 1,739 after. Past 60 m all of them were one mesh there.
+- Looked at: twelve sedans and pickups with their lamps on, 130 m off, by day, before and after, drawn with OpenGL in the cloud (`--farcar-look=bumpers`, a new picture run): bare noses before, bumpers and number plates after.
+- Counted: the cost where the cars are lit and so not one mesh. That view: 27 draws more by day and 60 at 23:00 for the twelve, so up to five a car. On a drive along Oxgate's Main Street at 23:00 with the traffic moving: 4 to 27 such cars, of every kind, between 110 and 400 m, all round, and never over 214 bumper draws among them; those of kinds that had no cut were drawn before too.
+- Looked at: the same view on the Windows PC (Direct3D 12), made at 99406e4ac: through the long lens the sedans' and pickups' front bumpers and plates are there, by day and at 23:00, and the pickups' rear ones. Through the game's own lens the cars are about 20 pixels wide and little can be told.
+- Counted: on that PC, 59 to 89 draws more for the twelve cars. The first reading was still loading and is left out.
+
+**Not verified.** What the draws cost on Windows: every reading there sat at 60 frames a second, so a small cost would not show. No guest flew. FC9 sees the kinds that stand where the check looks: sedan, pickup, van and police car.
+
+**Left.** In the whole check four changes of a whole car were seen in plain sight: two at 54 to 58 m, probably the swap to the far mesh falling in two looks, and two cars coming on over 330 m off, 12 to 14 pixels across. Not looked into. Shop signs come on at about 114 m, and the far view's boxes change at about 650 to 750 m.
+
+## Windows 875 (2027-01-01 06:52): a fist held back lets go when you look away
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1111.
+
+**What a player now has.** With the power fist wound up, switching to another window ends the charge with no blow. Before, the arm stayed back until the next click, or struck by itself. On a slow line, a friend's second charge is no longer wiped from your screen when word of their first blow comes late. The pad's hint names whatever button you gave to striking.
+
+**What changed.**
+- `core/player.gd`: the window losing the keyboard drops the charge. `mods/base/hints/wind_up.json`: the pad's line takes the button from the settings.
+- `core/combat.gd`: the host sends each blow with the number of the charge it let go and how far that was; a machine ends only that one. A click the host refuses as too soon is told to the guest, for a guest who does not show its own blows at once.
+- `core/main.gd`: `--fistcharge` leaves the real mouse alone, as the other checks do. In a window its first made-up click was swallowed: on Windows the last build's check failed C1 for that, not for the fist.
+- `tools/fist_charge.gd`: C10, C11 and C12 for the three faults above. C9 looks at the guest too, and a guest that does not answer is a failure. Stricter. `tools/talk.gd`: each line of "Wyn's your uncle" must be there with its own jobs. Stricter.
+
+**Verified.**
+- The charge, a host and a guest: FISTCHARGE: PASS (run 1a87cb31c2)
+- The last build's fist with the new check: FISTCHARGE: FAIL (4) (run 38dd91d53c, C10 for the host and for the guest, C11 and C12)
+- The charge in a window, the host alone: FISTCHARGE: PASS (run d50d893a0f)
+- Hints: HINTS: PASS (run 5a09780ba2). Talk, a host and a guest: TALK: PASS (run 2cb026dd6c). Heavy weapons: HEAVY: PASS (run 0f5f92dd7f)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 68bc3ef64d)
+
+**Not verified.** Windows. Really switching windows: the check sends the player the same notice the system would. The pad's hint by eye.
+
+**Falls short.** On a very slow line, a late word that an earlier charge has stopped could still end a guest's new one in its first moments, before the host has numbered it.
+
+**Backlog.** As before, for walaby to feel: how long the fist takes to fill (1.2 s) and how far a full one throws.
+
+## Windows 857 (2027-01-01 06:50): one drive and one helicopter flight, run on two builds, say whether a change made the game freeze or let walls come in late
+
+*Written by Claude, in a cloud session, for walaby's word to stay vigilant as the map grows in detail and size (NAM-126).*
+
+No version: nothing in the game changes.
+
+**What changed.**
+- `tools/drive_compare.py` is new. `run` makes two fixed drives (Oxgate's Main Street; from the west to downtown, under the west bridge at ground level, not over its deck) and two helicopter flights (a held clear sky, a held storm) and keeps their logs. `compare` sets two builds' logs side by side and says at the end whether anything got worse, what and where, or that it cannot tell. It refuses a log made in a copy with missing files or failed scripts. A freeze that no earlier run had near that place, or one grown to over 1.5 times as long, is named with its place, and then, if nothing else is over a limit, the last line says WITH NEW FREEZES and the exit code is 3, not 0. It also judges the time lost in all frames of 50 ms or more after the first five seconds. Given two runs of the earlier build, it holds the later one against the worse of them, so one bad earlier run loosens it. `film` flies both flights in a 1920x1080 window to be watched. Every copy it starts is silent.
+- It stands on what was here: `--longdrive` (pool P3) and `--helipopin` (item 315). Both still work.
+- It refuses to judge runs made in another window, with other settings or with other switches (unless one side is marked as a made fault), and drives that began while the computer was busy (it looks once, just before the run, not during it) or whose load Windows did not tell. Nothing it runs starts while another copy of Godot or Blender does, and it looks before each. Idle helpers such as "blender-mcp" are not counted as one. Each log carries the commit, the window, the card and what else was running.
+- `tools/longdrive.gd` prints its settings and where each frame of 50 ms or more fell, with the district, in order, up to 1,000 of them; a log with that many is refused, since a later freeze could be missing from it, and so is a log that does not place its own longest frame. `tools/heli_popin.gd` prints its settings, counts walls, roads and ground apart from cars and small things, and has `--helipopin-watch`. `tools/run_settings.gd` writes the settings line. No limit of either check changed.
+- `tools/sweep.json` runs the self-test as `drivecompare`.
+
+**Verified.**
+- The judge on made logs: DRIVECOMPARE_SELFTEST: PASS (33 cases) (run e93f2fdec9, on main 79e331a33)
+- The judge with its eyes shut: DRIVECOMPARE_SELFTEST: FAIL : freezes gave 0, not 1; freezes: its new freezes were not told, or some were made up; a freeze at the start gave 0, not 3; a freeze at the start: its new freezes were not told, or some were made up; [cut: 603 characters more in its log] (run 10e902c324, made fault --break=blind)
+- One build against itself, the drive to downtown, two earlier runs and a third: DRIVECOMPARE: PASS (run ef5bb6e497, on main 79e331a33)
+- One build against itself, both flights, one run each side: DRIVECOMPARE: PASS (run 27f192851d, on main 79e331a33)
+- The old train freeze put back, people's bodies worked out in both runs: DRIVECOMPARE: FAIL : city, freezes (frames of 100 ms or more): 8.0, was 1.0; city, the longest frame after the start, ms: 250.8, was 111.2; city, time in frames of 50 ms or more, ms: 2754.9, was 1556.1 (run d8987f3fca, the one side run with --trainarrive-break=whole)
+- Squares shown at once, as before they faded: DRIVECOMPARE: FAIL : flight_clear, walls, roads or ground popping in, a minute: 364.0, was 57.0; flight_clear, everything popping in, a minute: 467.0, was 138.0 (run 81dc567159, the one side flown with --square-fade-old)
+- The drive check itself, run alone in the cloud: LONGDRIVE: FAIL (1): D1 the city's step (run 20faa6b7bf, on main 79e331a33). Red, and landed all the same: four steps over 12 ms, three allowed: 32.7 ms as the building sw_h_35_12 is put up, and three pieces of street, 13 to 15 ms. Nothing this entry changes is in those steps.
+- Read: the same drive twice on the build without this tool: two and three such steps, the building in both, 33.0 ms once and 16.5 and 16.3 ms the other time. Eleven runs earlier in the night, in whole copies: nine had one to three, two had four and five. So it is at its edge. No limit was moved. The building's step is the check's own: without a window the game reads every model on the main thread unless told `--models=thread`, and a player's game reads them on others. With that switch the building is gone from the list and pieces of street take its place: five steps, 12 to 16 ms, one run.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3a5b8c4f84)
+- Read: where those comparisons' logs come from. All were made without a window in the cloud: the flights from main 0f8d3c50e, the drives from main 04ee2b394.
+
+- Read: both drives and both flights on the Windows PC, made at b57b561e2, an earlier state of this tool, each once on the same build, and the drive to downtown a third time with the first-rain fix undone on a dry day. Every number stayed inside its limit. The widest apart were frames over 33.3 ms on Oxgate's Main Street (143 and 99, 1.44 times, 1.5 allowed) and the time lost downtown (4,687 and 3,538 ms, 1.32 times). So no limit moved.
+- Read: those logs needed two things left out by hand before they could be judged. The tool took two idle helpers for a running game, mended since. And one drive held 249 script errors from `core/far_car.gd` line 109, which main had then: Windows 870 has mended it since.
+- Read: on that PC one build against itself still names one new freeze each time, 138 and 149 ms, in another place. The catalogue says to run again and believe the one that comes back.
+
+**Found by it.**
+- A copy of the game whose import is not whole still runs, with painted buildings missing, and freezes ten times as often: 42 and 27 freezes in a drive that has one in a whole copy. Nothing said so but the engine's own error lines. The tool now refuses such a log and says to import again.
+- In a held storm, no building or ground popped in nearer than the rain hides (320 m) in two flights of 40 s; in a third, one piece of street did. Looked at: 20 pictures from the air over the Circle, drawn with OpenGL in the cloud: the towers come through the rain little by little.
+- Under a clear sky the shorter flight was red on main before the bumpers' entry (Windows 873), which came of this: most of what it called cars, about 108 m off, were bumpers of cars already there. With that in: HELIPOPIN: PASS (run 94e46da2ea, on main 79e331a33). What is left there is the far view's boxes changing at 640 to 1,100 m, and the adverts.
+- On the Windows PC the drive to downtown froze three times in each of three runs (102 to 149 ms), each time at 10 to 13 s, west of the warehouses, and at 104 to 106 s, past downtown. The first is the physics engine itself, about 75 ms in all three runs; the second is scripts in the physics step, 82 to 96 ms. Neither is the city being put up. Not looked into.
+- In a lightning flash the sky goes white and the air below it stays grey, so the horizon shows as a hard straight line. Seen on the Windows PC too, clearest from 150 m up. Its film showed no tower or wall coming in all at once in the rain.
+
+**Not verified.** Nothing ran on Windows with the tool as it is now: its looks at what else runs there are read from the code and made logs. How busy the disk was is not measured off Windows.
+
+**Falls short.** Freezes in the flights are not judged, and walls that come in late during a drive are not counted. The flights count what comes in at once. They do not see a fade that is ugly, nor a wall that shows through the rain by its colour: that is for the film.
+
+## Windows 876 (2027-01-01 07:22): no tree stands in a town's street
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1112.
+
+**What a player now has.** Oxgate's southernmost street and the one up its south-east side are clear. Trees stood in a lane of each, for 180 m of the first, and a car stopped dead at them.
+
+**What was wrong.** The forest round the map keeps its trees 11 m off the edge of every highway and country road, which are the map's "ways". A town's own streets run on the squares' lines and are no ways, so it knew nothing of them. The map robot (pull request 25) found it on its drive.
+
+**What changed.**
+- `mods/base/ways/edge_forest.gd`: no trunk within 18 m of the middle of a town's street, which is the same 11 m from its edge. Trees along highways and country roads stand where they did.
+- `core/square.gd`: the country's own trees kept off a street along a square's side, but not off one that only turns or ends at its corner. Three trees in the whole map stood there, in three squares; the corner is kept clear now.
+- `tools/forest_streets.gd` (new): plants every open square beside a town's street with the game's own code and measures each trunk to the nearest street. `--streets-break` keeps no room, as it was: 61 trees too near in 5 squares of Oxgate, 42 of them in a lane, and the three on corners. A row in `tools/sweep.json`.
+- `tools/forest_plant.gd` was red on main: two of its four tiles hold no trees any more, and the other two fewer than the 300 it asks for. It now plants four full tiles of the same forest, 539 to 567 trees each. Its limits are as they were.
+
+**Verified.**
+- Every town street in the map, 529 squares: FOREST_STREETS: PASS (run 5fef2a1f6c)
+- The same with no room kept: FOREST_STREETS: FAIL (2) (run 1e16a2e50e, made fault --streets-break)
+- The forest still plants quickly, and its trunks are solid: FOREST_PLANT: PASS (run 346a964bfd)
+- The same with the trunks put into the world first: FOREST_PLANT: FAIL (4) (run 52efe7d865, made fault --plant-break)
+- The forest round the whole map, its river openings and its tiles as a player moves: FOREST: FAIL errors=86 (run cf6647473c). Red, and landed all the same: the same 86 faults as on main, line for line: squares at the map's south-west edge without trees, which the check expects to have some. Why is not looked into. Its counts of trunks and tiles at ten places are the same as on main
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 87015e280b, on main f24ac28d4)
+
+**Run by hand.** The map robot drove a sedan along the street. Before: trees stopped it again and again, and it lost four cars. After: one car, end to end, nothing hit.
+
+**Not verified.** Windows. Pictures before and after are from a cloud machine, whose colors are not the game's. A guest plants the same trees from the same numbers; not watched in a second game. The full sweep.
+
+**Backlog.** The lane where Axis West meets the Circle, beside a shop front's corner: mended on a branch, and lands after Oxgate's pieces, which change the same map file. The six small review notes on pull request 80.
+
+## Windows 848 (2027-01-01 07:31): Oxgate University's stadium, fieldhouse and heating plant stand on Station Street
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1113.
+
+**What you can see and do.** North of Station Street in Oxgate, between Sixth and Tenth, five empty squares are now the college's: a brick heating plant with its coal yard, a fieldhouse with a court behind it, the football field with its grandstand along the street, and the stadium's parking lot. You can walk in at every door of the plant and the fieldhouse, under the grandstand by each of its eight ways, up the rear stair to the top and down between the seats, and round to the field. A truck gets into the coal yard, round the heap and out, and through the lot.
+
+**What changed.**
+- `tools/make_oxgate_stadium.py`: the five squares, where the signed drawing has them (detail drawing 5), and their checks. `tools/make_region.py` puts them on the map; `tools/built_squares.json` and `tools/real_map.json` have them.
+- Two small models: a goalpost and a heap of coal. The three big buildings were already made and painted, and placed nowhere.
+- `tools/oxgate_stadium.gd`: the check in the real game. `tools/oxgate_stadium_views.json`: where its pictures are taken from, at street level.
+- Mended after the first Windows pictures: Station Street has its light curb on the college's side; the coal yard's asphalt fills its corner and reaches the plant's big doors, with no strip of grass between; the sidewalk no longer stops dead at the plant's west corner. About 25 people bunched between the plant and the fieldhouse: one long sidewalk was the only way to walk, so everyone was on it, going the same way. They now also walk to the yard, the court, the field and the lot.
+- A second reader's points, mended: the ground under the grandstand's west half ran downhill, up to 15 cm under its foot; it is level now from end to end (two corners of the map). A goalpost's crossbar and uprights are solid, so a ball comes back off them. The football starts inside one square.
+- The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
+
+**Verified.**
+- On foot: OXGATE_STADIUM_GAME: PASS (run 8907c4d39e, with --only=walk). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run c8181c6272, with --only=walk)
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 69b62558ca, with --only=drive). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d33aa76b25)
+- The land check: LAND: PASS (13 verdicts) (run 16af1101b2)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run 75d893749c)
+- The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
+- The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
+- A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
+- A post on the sidewalk: OXGATE_STADIUM_GAME: FAIL (1) (run 61ec862841, made fault --break=post)
+- A building read as missing: OXGATE_STADIUM_GAME: FAIL (1) (run 59e90a4793, made fault --break=gone)
+- A box across the grandstand's stair: OXGATE_STADIUM_GAME: FAIL (1) (run eb881841ac, made fault --break=stair)
+- A crate in the coal drive: OXGATE_STADIUM_GAME: FAIL (1) (run 44ff356058, made fault --break=lane)
+- The same check with main's map: OXGATE_STADIUM_GAME: FAIL (27) (run e6f0011a9a, mods/base/maps/region.json as on main before this entry, so none of the five squares is there)
+
+**Not verified.** No match is played and nobody sits in the stand. The field has no floodlights, so at 23:00 it is dark. What they cost to draw on the Windows PC.
+
+**Backlog.** Market Road and its shops (849), the cereal works' boiler house (850), then the painted buildings that still stand plain.
+
+## Windows 849 (2027-01-01 07:33): Market Road is a town street in Oxgate, with the library and 55 shops round it
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1114.
+
+**What you can see and do.** Where Market Road cuts slantwise through the middle of Oxgate there were six empty squares, and a country road ran through them. Now there is the public library, up its steps or its ramp, the wedding chapel, the boat works with its sheds, a car park, and 55 shops with their names painted on, every one of them open to walk into and lit at night. Market Road is a town street from Depot and Third to Water and Main: curbs, sidewalks both sides, a yellow line down the middle, crosswalks at the corners.
+
+**What changed.**
+- `tools/make_oxgate_market.py`: the six squares and their checks. `art/oxgate_market_signs.py`: the shops' signs. Every building is a painted one that was already made.
+- `mods/base/ways/ways_look.json`: a new dress, `market_road`. `tools/make_region.py` puts it on the country road inside the town only. Past the last corner each way it is the country road it was.
+- `tools/oxgate_downtown.gd`: **an old check can do more.** It walks a line up steps or a ramp to a door that is not on the street's side (W10), walks in at doors that look east or west as well as north and south, and knows these six squares and the boat works.
+- `tools/oxgate_painted.py`: **two rules changed, both looser.** Solid things a painter added may lie inside the outline the old model was drawn in, not only inside its solid part. One model in the whole town changes by it, the 25 m wide shop, which was left plain because its painted counter is further forward than the old one. And the library's eaves may reach past the old model's at its two sharp corners, over its own lot.
+- In the market's own maker the clearance from the middle of Market Road is 8.3 m where it was 6.2 m, because there is a sidewalk now: stricter. Two trees moved for it.
+- Sidewalk corners where a road comes in slantwise looked like bare asphalt inside the curb, two of them at the library's crossing. The sidewalk was there, drawn with its back side up, so it took no light. `core/ways.gd` turns it over at slip roads, at junctions with curb ramps and where a junction is marked for it.
+- A second reader's points, mended: the signs of the shops that face First, Second and Third (Fresh Eggs, Lunch Pails, Canning Jars, Polka & Waltz Lessons) hung at the middle of the square's north edge, 55 m from their shops; they hang over their own doors now, and the maker checks every row. The climb up to the library and the chapel must now end as high as their floors.
+
+**Verified.**
+- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run 9428597ca7, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
+- As a second player, on a host with nobody out: OXGATE_DOWNTOWN_WALK: PASS (run fbf0024ed0, with --piece=market)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2192ddef77)
+- The land check: LAND: PASS (13 verdicts) (run 53e7de8c47)
+- A pane across a shop's door: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 3370e50fc9, with --piece=market, made fault --break=shut)
+- One window list in each square read as missing: OXGATE_DOWNTOWN_WALK: FAIL (6) (run a3dac1726a, with --piece=market, made fault --break=dark)
+- Something solid across two of the ways in: OXGATE_DOWNTOWN_WALK: FAIL (2) (run 4efaa7d48c, with --piece=market, made fault --break=drive)
+- Buildings read as missing: OXGATE_DOWNTOWN_WALK: FAIL (1) (run bb068eb448, with --piece=market, made fault --break=gone)
+- A block across the steps of the library and the chapel: OXGATE_DOWNTOWN_WALK: FAIL (2) (run e646ac3cd4, with --piece=market, made fault --break=bar)
+- The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
+- The corners with their back sides up, as they were: OXGATE_DOWNTOWN_WALK: FAIL (1) (run c9a50527d3, with --piece=market, made fault --tighten-make=cornerback)
+- The climbs read as ending 9 m lower: OXGATE_DOWNTOWN_WALK: FAIL (3) (run c284fedc09, with --piece=market, made fault --break=flat)
+- The signs as they first hung: OXGATE_MARKET: FAIL (the signs hang over their own shops) (run e08541ce8b, made fault --break=signs)
+- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run 01d10ef8b1)
+- The freight row's own check, which builds on the same script: OXGATE_FREIGHT_ROW_GAME: PASS (run 7314f32d86). Two functions of one name had kept it from starting; the newer one is `_climb_line` now.
+- The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 1aeeeefa93, made fault --break=country)
+- A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run 2e52e48b79, made fault --break=road)
+
+**Not verified.** Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
+
+**Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. Somebody useful behind every open door on Main (NAM-135).
+
+## Windows 850 (2027-01-01 07:36): the cereal works' boiler house and the east side of Mill Street stand in Oxgate
+
+*Built by Codex on one of walaby's Macs; checked, put on top of Market Road and written up by Claude, in a cloud session.*
+
+**Version.** 0.1.1115.
+
+**What you can see and do.** Across Mill Street from the cereal mills in Oxgate lay eight empty squares. Now there is the boiler house with its tall stack and the steam pipe over the street to the mills, the works' water tower, the yard gate with its arm up, a used car lot, the church that would not sell, and the two big parking lots the shifts park in. Mill Street and Oat Street have sidewalks and lit street lamps there. You can walk the sidewalks, go in at the church, the car office and the gatehouse, and drive in at the yard gate and through both lots.
+
+**What changed.**
+- `tools/make_oxgate_cereal.py`: the eight squares, from the signed drawing, every building a painted one already made.
+- `tools/oxgate_cereal.gd`: the check knows the new squares. New: it counts lit lamp posts along Mill Street and Oat Street at 23:00 (W8), and needs the gate's arm.
+- Mended after the first Windows pictures: the game's own ring of sidewalk ran through the staff's and the dealer's lots, with bays painted over it and cars parked on it; it is off there, and the sidewalks are the streets' own. The boiler house's arched windows light to the top. The works' name is on its long sign and on the gate's board. Two lamps stand at the works gate, and the walk from it reaches the road.
+- A second reader's points, mended: the lamp check asks for every post its squares were written with, where one on each square was enough, and the maker lets no more than 90 m pass between two; the church must itself stand on its lot. All three are stricter.
+- New in the check: no ring of sidewalk runs through the boiler house's lots (W9).
+- **An old check changed, and is looser.** A drawn lot counted as built with a quarter of it under a roof, and grain silos with 15%. The church's lot now counts at 15% too (it is 21%): the rest of it is churchyard.
+
+**Verified.**
+- On foot and at the wheel, in the real game: OXGATE_CEREAL_WALK: PASS (run c6cc37910b, with --piece=boilers)
+- The army truck on the works' streets and yard: OXGATE_CEREAL_WALK: PASS (run 0d1abe392d, with --piece=trucks)
+- The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run 376d54794e)
+- As a second player, on a host with nobody out: OXGATE_CEREAL_WALK: PASS (run 9696eb40e2, with --piece=boilers)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6c11e9d0be)
+- The land check: LAND: PASS (13 verdicts) (run def9954685)
+- The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run e566b46261, with --piece=boilers, made fault --break=ring)
+- One street lamp out: OXGATE_CEREAL_WALK: FAIL (6) (run 84872e3010, with --piece=boilers, made fault --break=onelamp)
+- Every second lamp left out: OXGATE_CEREAL: FAIL (no more than 90 m between lamps along Mill Street) (run d2c7d4f2fb, made fault --break=halflamps)
+- The church gone: OXGATE_CEREAL: FAIL (the church stands on its lot) (run bc946285f5, made fault --break=nochurch)
+- The gate's arm down: OXGATE_CEREAL_WALK: FAIL (1) (run de9c5f5c76, made fault --break=arm)
+- The street lamps out: OXGATE_CEREAL_WALK: FAIL (6) (run 668b2d9500, made fault --break=lamps)
+- A post on the sidewalk: OXGATE_CEREAL_WALK: FAIL (1) (run f3ba85ac5e, made fault --break=walk)
+- A building read as missing: OXGATE_CEREAL_WALK: FAIL (1) (run 5e394feca7, made fault --break=gone)
+- The same check with the map as it was: OXGATE_CEREAL_WALK: FAIL (10) (run 6e2f6bb327, mods/base/maps/region.json as it was before this entry, so none of the eight squares is there)
+
+**Not verified.** There is no painted crosswalk from the yard gate over to the mills: Market Road is still a country road there, and that road has no crossings. Nobody works the boilers yet. The gatehouse clock is painted and always says the same: no clock in the game moves. What the squares cost to draw on the Windows PC.
+
+**Backlog.** The painted buildings for plain ones (858), then Sixth Street with the arena, the station quarter and the glass works' gate.
+
+## Windows 858 (2027-01-01 07:39): six buildings in Oxgate wear their finished paintings
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1116.
+
+**What you can see.** Beepis's head office, the movie palace, the signal tower, the mall, the tractor dealer out on the highway and the eight bus stops on Main stood in Oxgate as plain colored boxes, although painters had finished each of them on a branch. Now they look like the painted shops round them: brick, stone, stained signs, rust on the roof. Same places, same doors, same rooms. At night their own windows light, and the mall's store boards, doors and shop windows are all lit, as an open mall's are.
+
+**What changed.**
+- Six painted models with their scripts and far versions, brought over from `oxgate/town` and built again from their scripts on today's solid shapes. The movie palace's, the head office's and the mall's were older than the solid roofs and sign they have now.
+- The tractor dealer's roof was three flat slabs, one on the other. It is drawn as one low gable, never more than 0.4 m off what you stand on. Three stacks of parts behind the shop that you could walk through are gone.
+- `tools/make_oxgate_main.py`, `_edge.py` and `_hospital.py` place them.
+- **Rules that changed.** The mall may be drawn 0.33 m taller than the plain one, for the ridge of its middle skylight, and the bus stop needs no far version (60 triangles): both looser, each for that model alone (`tools/oxgate_painted.py`). The mall's night check knows a painted mall and asks for its seven kinds of light in its own list, all lit; without them it fails as it did before.
+- New: `python3 tools/oxgate_painted.py --plain`. It fails when a plain model of these six stands anywhere in Oxgate, so that a maker run later cannot bring one back.
+- Mended after the first Windows pictures: at 23:00 the dealer's show windows were dark and nearly all of the head office's upstairs. The dealer's now light every night, and 27 of the head office's 40 windows upstairs can, by the same draw of lots every other building has. The palace's faded wall ad was a patch nobody could read; it says what it sells. The two sides of its marquee say what is on.
+- New: `python3 tools/oxgate_painted.py --lit` works out how many windows are alight in those two where they stand.
+- Mended after a second reader went through the files. You stood 24 cm above the movie palace's drawn roof and sank 16 cm into the mall's: both roofs, their edges, ridges, ledges and the marquee's two rims are now drawn where the solid is. The mall's 20 shops inside were dark at night; their glass and boards, the food stalls' boards and the ceiling lamps light every night. From two blocks off the mall's department stores had a blank wall for an entrance; the far version now has the doors, the board and the windows.
+- **Checks that changed, all stricter.** `tools/check_roof_solids.py` holds the painted palace, mall, head office and tractor dealer to its rules (it judged the plain ones by name). The dealer's sloped roof is on its list of things to mend: it is up to 0.3 m off the three solid steps, and 1.1 m in the last half metre at the east end. The mall's night check asks for 11 lights outside (it asked for 7) and 30 inside. `--lit` refuses an empty list and asks that the mall's far version has every outside light. One looser, for the mall alone: four lights at the back of its porches may see little sky and still count as outside (`tools/make_painted_json.py`).
+- **Mended after the second Windows pictures**, in the squares round these six as well:
+  - A brown block lay over the middle of Third and Depot: the country road's last stretch runs on through the junction, whose ground is the town's gray. That one stretch wears the town's gray now (a new look, `country_mouth`), and the brown begins at the next bend, 84 m out.
+  - The walk from the mills to the works gate ended in two steps with grass beside them. It runs under the edge of Market Road and ends where the road does.
+  - People stood packed at the corner of the heating plant's coal yard. Each side of a round gets as many people as any other, and one side was 8 m. They now walk right round the plant, and no side of a stadium round is under 30 m. The tightest knot there, in the running game: 14 to 18 people within 8 m before, 7 to 10 after.
+  - A strip of daylight ran along the foot of the seats under the grandstand. The underside of the seats comes down to the floor.
+  - The mall's shop windows were lit at night and its hall was dark. Twelve real lamps burn inside, in the two wings, the court, the two entries and both department stores, day and night, while somebody is near.
+- Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,832 in 18.
+
+**Verified.**
+- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 08b29b3a87)
+- The dealer's, the head office's and the mall's windows at 23:00: OXGATE_LIT: PASS (run 30020c73b5)
+- The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run 5e3ba231c6, mods/base/painted.json as it was)
+- The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
+- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run 76e83316f8, with --blocks=1,8,10,13)
+- A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
+- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run 0ce1ff3f58, with --blocks=10,13)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5ea5c172f1)
+- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 25c618b587)
+- The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
+- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 697e480558)
+- Every roof on the list stands where it is drawn: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run 3dcd96e58d)
+- The same with the palace and the mall as they were: ROOF_SOLIDS: FAIL (19) (59 models, 333 pieces) (run c17cd4c911, their models as they were)
+- The mall's lights with its list as it was: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (run 765ff2c011, mods/base/painted.json as it was)
+- The mall with its old far version: OXGATE_LIT: FAIL , oxgate_mall_painted (run 3e3f28d569, mods/base/models/oxgate_mall_painted_far.glb as it was)
+- Empty lists of windows: OXGATE_LIT: FAIL , oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted; oxgate_mall_painted (run 86169c8870, made fault --break=empty)
+- After the second pictures, the gray at Third and Depot: OXGATE_MARKET: PASS (6 squares) (run 2d228424ba), and with the stretch brown again: OXGATE_MARKET: FAIL (no brown road over the middle of a gray junction) (run 3910dc956e, made fault --break=brown)
+- The heating plant's round: OXGATE_STADIUM: PASS (5 squares) (run 71296bd90e), and with its 8 m end again: OXGATE_STADIUM: FAIL (no short end for walkers to pack on) (run 49fa82acc8, made fault --break=knot)
+- The mall with no lamps inside: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: halls) (run 3502079ab8, made fault --break=halls)
+- The works' walks and yards: OXGATE_CEREAL: PASS (30 squares) (run 49dc93595e)
+- The looks of the roads: WAYS_LOOK: PASS (37 kinds, 0 faults) (run 28e13f2762)
+- Market Road walked and driven: OXGATE_DOWNTOWN_WALK: PASS (run bad46128f8, with --piece=market)
+- The stadium walked: OXGATE_STADIUM_GAME: PASS (run 3c65db4c73, with --only=walk), and as a second player: OXGATE_STADIUM_GAME: PASS (run b1d181fed6, with --only=walk, before this was joined with the four builds below it)
+- The boiler house walked, and the works' trucks: OXGATE_CEREAL_WALK: PASS (run 80110b7543, with --piece=boilers) and OXGATE_CEREAL_WALK: PASS (run d8d55d2f17, with --piece=trucks, before this was joined with the four builds below it)
+- The land: LAND: PASS (13 verdicts) (run b4311d2443)
+- Read once in the running game, before and after: the road over the junction's middle was #4a4943 and is #3a3a3d; lamps burning inside the mall were 0 and are 12.
+
+**Not verified.** The strip under the grandstand and the walk's end at the works gate have no check of their own; they are judged on the pictures. Nobody walked through the mall or the dealer in this run; their solid shapes are the plain ones', triangle for triangle. The gain in frames on the Windows PC.
+
+**Backlog.** Plain models with a finished painting still standing in Oxgate: the park shelter, the drive-in, six mailbox clusters, three yard sales.
+
+## Windows 877 (2027-01-01 08:30): shop windows on Main break
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1117.
+
+**What a player now has.** Shoot a shop's front window on Main in Oxgate, or set off a blast near it, and that pane breaks: it falls as splinters with the sound of glass, and leaves a jagged hole with the room behind it seen clear. Bullets go on through the glass into the shop, to where the crosshair is. Everyone in the game sees the same panes broken. The way in is still the door: the hole keeps people out.
+
+**What changed.**
+- `core/windows.gd`: it broke only windows painted on a wall. Now also a painted shop's own glass: the pane is cut out of the model's glass and a clear one with a hole put there. All the painted fronts on Main are built alike (a marker for each pane), so this holds for all of them. Each such pane carries its own values, since the room for per-instance ones can be full in a street of painted shops, and then no hole shows. The falling glass, for every window, is now flat splinters of uneven sizes that tumble, in place of upright triangles.
+- `core/combat.gd` `ray`: one function for every line a gun's shot takes: the crosshair's aim, the mark that says a shot will be stopped (`core/player.gd`), a guest's own shot and the host's. A bullet goes on through a shop's pane, whole or broken. Only the shop's own wall counts as the pane: a door, a sign or a body stops it.
+- `tools/shop_glass.gd` (`--shopglass`), new, in the sweep and the catalog. `tools/fist_charge.gd`: C11 also asks that the guest was told of the late blow. Stricter.
+
+**Verified.**
+- At the Phone Shop, 1511 Main, a host and a guest: SHOPGLASS: PASS (run 7d963d88ca)
+- The same check with the last build's windows and weapons: SHOPGLASS: FAIL (6) (run 223d47584f, nothing breaks for either)
+- The same check with this change as first written, before its second read: SHOPGLASS: FAIL (3) (run 2212866033, G10, for the host and the guest: a shot aimed at a thing inside missed it, and the guest saw its own stop at the glass)
+- House windows: WINDOWS: PASS (run 6d059cd21a). Bullet marks: BULLETMARKS: PASS (run f173649e2d). Heavy weapons: HEAVY: PASS (run 40ce057ad8). Pistol aim, alone and with a guest: PISTOLAIM: PASS (40 verdicts) (run 3c45bb971a), PISTOLAIM_GUEST: PASS (28 verdicts) (run d7780ca73f). Sights: SIGHTS: PASS (15 verdicts) (run 69cfceb71a). The shop glass itself: CLEARGLASS: PASS (run 16af29b45a). The fist, a host and a guest: FISTCHARGE: PASS (run 671ddd2361)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2b3995bf4f)
+- Looked at: pictures and a clip with sound, from a window on Linux: the hole, the splinters, a blast.
+
+**Run on another machine.**
+- The Windows PC, commit 51c2e2a82, the change as first written (the glass is drawn the same since; only the aim changed): the host alone, its own check passed (run 17f19a5ee6), and its pictures were looked at.
+
+**Not verified.** On Windows: aiming through the glass, a second player, and whether the picture hitches as a pane breaks. What it costs with every front on a street broken. Other shops than the Phone Shop, one by one.
+
+**Falls short.** No climbing through the hole. A front far off shows whole. Glass in other models (the strip mall, doors of other buildings) was not tried. Nobody in the shop minds: no alarm, no shopkeeper's word. Police and townspeople do not see you through it (NAM-185). The splinters are solid, not see-through, and none stay on the sidewalk.
+
+**Backlog.** An alarm or a shopkeeper who answers a broken front; then the other streets' shops.
+
+## Windows 837 (2027-01-01 08:56): Nine painted townspeople, with hands that close on a gun
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1118.
+
+**What a player now has.** Nine of the 45 street designs are a new make: smoother bodies, painted faces and clothes, sizes taken from measured people. A man in his fifties, a young woman, an older woman, a road mender in a work vest, a student, a clerk, a nurse, a grandfather and a cook. walaby chose this look for everybody on 2026-12-31; the rest follow a few at a time.
+
+**What changed.**
+- `core/painted_rig.gd` is new: it draws one smooth skin with one picture on the same nineteen bones as everybody else, near and far. `core/figure.gd`, `core/human_rig.gd` and `core/human_geometry.gd` ask it when a design has a painted body, and `core/main.gd` reads them all before play. `--no-painted` gives everybody the old body.
+- `mods/base/figures/person.json`: `human_rig.painted` says which design is painted. A mod with its own person file adds its own there the same way.
+- `art/town_man.py`, `art/town_woman.py`, `art/town_older_woman.py`, `art/lib/oc_body.py` and `art/lib/oc_person_out.py` build them. Everything is modelled and painted by these scripts: no download, scan or photograph.
+- `art/lib/oc_wardrobe.py`: a person is a short list of body, face, hair and clothes, and it does the rest; a setting it does not know is refused. The other six scripts are `art/town_road_worker.py`, `town_student.py`, `town_clerk.py`, `town_nurse.py`, `town_grandfather.py` and `town_cook.py`.
+- Body sizes come from the US Army's 2012 survey (ANSUR II), cleared for unlimited public release. Only its numbers are used, in `art/data/body_sizes.json`, with their source. Before this, hands were too small on all three, and the young woman's shoulders too narrow.
+- Cheeks: walaby said the faces looked ill. The cheekbone stood out over a hollow. The cheek now runs down to the jaw, and the eye sockets are lighter.
+- After a second reading: a painted person blown apart no longer leaves their trunk standing, nor a sheet of skin in the air (410 to 457 square cm before, 0 now); a missing or damaged skin is told of once and that design keeps its old body; what is held sits in the palm. `npc_has_figure`, `one_piece` and `sized` in `core/main.gd` asked every townsperson for the old body's clothes, hair and height: a painted one is now asked for their own, and old bodies are judged as before. A driver pulled out of a car is known by the car's own number when they are painted, by their colours when not.
+- Hands close on what they hold (walaby, 2027-01-01: "Good, but fix the gun hands first"). Each skin carries its hands in five closed shapes as well as hanging open (`HOLDS` in `art/town_woman.py`), and `core/painted_rig.gd` wears the one that fits: round a gun's grip with the first finger to the trigger, round a long gun's front, a fist for a bat, a knife or an umbrella. A weapon's file says where its hands go (`hands`; `mods/base/weapons/README.md`), so a mod's gun can too. Behind a long gun the chest turns and the gun is drawn back to the shoulder: without that the front hand came 15 cm short. A move can ask for closed hands (`human.closed()`); what is held goes before it.
+- After the first Windows pictures: hems and cuffs were lit as if they faced the ground and went black; a bare arm now runs into its hand; fingers hang curled. The hand is measured laid flat, as the survey does, since a curled one is shorter: a change to how `body_sizes` measures, not to its limits.
+- `tools/street_moves.gd` takes `--styles=`, to picture and time chosen people.
+- Checks: `tools/painted_guest.gd` is new: what a second player sees. `tools/painted_people.gd` and `tools/body_sizes.py` are new. `tools/limb_match.gd` takes a painted person apart too: stricter. The near body may have 8,200 triangles and a picture 1,024 wide, where this check first asked for 4,200 and 512 while it was being written: looser, for rounder heads in 4K. Today's bodies have 6,200 triangles on average and 22,300 at most.
+- After a review of the hands: one open hand could shut because another person's had, a gun showed for a frame already aimed, and a gun sat 13 cm back once the left arm was gone. A gun or umbrella given to somebody whose body was still being made turned invisible when the body came, on old bodies too (`core/human_rig.gd`). A falling body now has its gun in the hand.
+- `tools/painted_people.gd` has two new parts, P7 for the hands and P8 for a gun given before the body has come. `tools/painted_guest.gd` measured from the wrist to the gun's own zero, under 14 cm, which says nothing of a closed hand: it now measures from the middle of the closed hand to the middle of the grip, under 3 cm. Stricter.
+- `tools/limb_match.gd` takes the painted people six to a run (`--limbmatch-share=2` for the next six), since nine ran to 398 of the 400 seconds it may take. It fails if `tools/sweep.json` does not run every share. Nobody is left out.
+- `tools/street_moves.gd` with `--styles=` lets the three who wait fold their arms or not: which designs have thick sleeves is not known there. Without `--styles=` it is as strict as before.
+
+**Verified.**
+- Each is found, read before play, the right height and on the ground, with hands that close on what they hold: PAINTED_PEOPLE: PASS (run 1745ab76d6)
+- Made faults: PAINTED_PEOPLE: FAIL (9) (run a582422c99), PAINTED_PEOPLE: FAIL (9) (run 541830d24e), PAINTED_PEOPLE: FAIL (28) (run 69ed243ccf), PAINTED_PEOPLE: FAIL (10) (run d52c779989), and with the hands left open PAINTED_PEOPLE: FAIL (8) (run 59bce28ba7)
+- Their sizes lie in the usual range for their height: BODY_SIZES: PASS (run 252360a3f8), and with narrowed shoulders BODY_SIZES: FAIL (16) (run 3988e44aeb)
+- A limb that comes off is the limb they had, on the host and on a guest, for all nine: LIMBMATCH: PASS (run 845139e039) and LIMBMATCH: PASS (run 2a3c28065c). With the old switch put back, at an earlier commit: LIMBMATCH: FAIL (54) (run d8ab9ed3c2)
+- A guest sees all nine in their own skin, the right height, five with a gun in the closed hand: PAINTED_GUEST host: PASS (run 60416b6789), the guest's half passing too; the guest fails with `--no-painted`: PAINTED_GUEST FAIL G3 0 of them hold a gun: FAIL (run a5215f0c00)
+- The five faults of the review each failed their new check on the old code first (run by hand, 12 and 2 failed lines).
+- Two copies side by side, the whole test: RESULT: PASS (run 6d0a0f2d23)
+- The recorded street moves still hold: NPC_ANIM_CLIPS: PASS (86 checks, 0 wrong) (run df7c4f2afd)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 8161c83429)
+- On Windows, at 0ffcaa71a, before the hands: pictures by day, a guest's pictures, and a crowd of 60 timed eight times. Middle frame 13.54 ms with the nine painted designs and 13.29 without; 13.32 and 13.37 for the ordinary mix. Two runs of one kind differ by more than that.
+
+- On Windows, gun hands at 0e5716d88: PAINTED_PEOPLE PASS, PAINTED_GUEST PASS for host and guest, and pictures of the grandmother and the nurse from both sides and below.
+
+**Not verified.** The joined commit on Windows. Walking and falling with a gun there. A 4K picture on a Mac.
+
+**Falls short.** With bare arms, as the nurse has, the left wrist bends with a hard corner on top. The left palm stands a little below a long gun: the fingers and thumb touch it, the palm does not. On the launcher the fingertips go slightly into the barrel. P7 measures the front hand on the host only, not what a guest sees of it. A bat is held in one hand, the other closed on nothing. The fingers change shape at once, not over a moment. The fingers of a hand cut off while it holds something open again. A turned chest bends the road mender's zip. The player's own hands are the old ones. A small dark patch where the road mender's sleeve meets the vest. Drivers, the player and uniforms keep the old bodies; a driver steps out as the painted person in other clothes. No children: the nineteen bones are an adult's. The survey is of soldiers of 17 to 58, so an older body's sizes rest on a younger range. Beside the old bodies they are slimmer with smaller heads, until the rest are replaced.
+
+**Backlog.** Thirty-six street designs still to be replaced. A second hand on the bat.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

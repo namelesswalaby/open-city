@@ -78,7 +78,7 @@ const Seats := preload("res://core/seats.gd")
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
 
 const REACH := 8.0
-const LOOK := 0.0025
+const LOOK := 0.0025               # radians a screen pixel of mouse movement turns the view, times the options' mouse look speed
 
 var peer_id := 1
 var in_car := false            # shared with everyone
@@ -216,6 +216,9 @@ var _own_until := 0             # ...shown until then (ms), before the host's wo
 var _click_use := false         # free hands: the click is holding the use key down
 var click_horn := false         # in a car: the click holds the horn
 var _trigger := false
+var _winding := ""              # the weapon this machine's own player is winding up, the button held (core/combat.gd, "charge")
+var _wind_idle := 0             # steps since that was last looked at (_wind_on): more than one, and the step went another way (a seat, a board, a climb, water)
+var _wound_up := false          # the body shown is in the pose of winding one up
 var _pad_fire := false          # the pad's fire trigger is down (read each frame; see _pad_step)
 var _gun_click := false         # the left mouse button went down in a vehicle with a gun (fired in _tank_gun)
 var _pad_aim := false           # the pad's left trigger is down
@@ -471,11 +474,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		# screen_relative is in real screen pixels, so look speed does not change with window size.
 		if vehicle != null or board != null:           # in a car (or on a board) the mouse looks around; the view drifts back behind
-			car_look = wrapf(car_look - event.screen_relative.x * LOOK, -PI, PI)
+			car_look = wrapf(car_look - event.screen_relative.x * look_per_unit(), -PI, PI)
 			_look_idle = 0.0
 		else:
-			rotate_y(-event.screen_relative.x * LOOK)
-		pitch = clampf(pitch - event.screen_relative.y * LOOK, -1.4, 1.2)
+			rotate_y(-event.screen_relative.x * look_per_unit())
+		pitch = clampf(pitch - event.screen_relative.y * look_per_unit(), -1.4, 1.2)
 		pivot.rotation.x = pitch
 	elif event is InputEventMouseButton:
 		match event.button_index:
@@ -563,6 +566,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _winding != "":
+		_wind_idle += 1
+		if _wind_idle > 1:
+			_wind_drop()
 	if self_drive != null and (dead or not in_car or riding >= 0 or not SelfDrive.eligible(vehicle, peer_id) or self_drive.car != vehicle):
 		_stop_drive("Self-drive ended")
 	_foot_step(delta)
@@ -664,6 +671,18 @@ func _physics_process(delta: float) -> void:
 			if _strike <= 0.0 and (stance == "" or stance == "crouch" or stance == "block"):
 				figure.pose = str(guard_def().get("pose", _pose)) if stance == "block" else _pose
 				figure.flip = false
+	var wind: Array = _main.combat.winding.get(peer_id, []) if _main and _main.get("combat") != null else []
+	if figure and (stance == "" or stance == "crouch"):      # winding up a blow, or done with it
+		if not wind.is_empty():
+			var drawn := str(_main.combat.charge_def(str(wind[0])).get("pose", _pose))
+			if figure.pose != drawn:         # (also after crouching or standing up, which set their own)
+				_strike = 0.0
+				figure.pose = drawn
+			_wound_up = true
+		elif _wound_up:
+			_wound_up = false
+			if _strike <= 0.0:
+				figure.pose = _pose
 	if is_instance_valid(_hands_view):
 		_update_hands(delta)
 	if is_instance_valid(_gun_view):
@@ -682,6 +701,13 @@ func _physics_process(delta: float) -> void:
 		var swing_turn := Prop._v3(_swing_conf.get("turn", []), Vector3.ZERO) * (PI / 180.0)
 		_gun_view.position = _view_at + Vector3(0, 0.012, 0.045) * back + Prop._v3(_swing_conf.get("move", []), Vector3.ZERO) * swing
 		_gun_view.rotation = _view_rot + Vector3(-0.06 * back, 0, 0) + swing_turn * swing
+		if not wind.is_empty():              # drawn back as it winds up, and shaking
+			var full: float = _main.combat.charge_of(peer_id)
+			var wv = _main.combat.charge_def(str(wind[0])).get("view")
+			if wv is Dictionary:
+				var shake := float(wv.get("shake", 0.0)) * full
+				_gun_view.position += Prop._v3(wv.get("move", []), Vector3.ZERO) * sqrt(full) + Vector3(randf_range(-shake, shake), randf_range(-shake, shake), 0.0)
+				_gun_view.rotation += Prop._v3(wv.get("turn", []), Vector3.ZERO) * (PI / 180.0) * sqrt(full)
 	var combat = _main.get("combat") if _main else null
 	var now_dead: bool = combat != null and combat.is_dead(peer_id)
 	if now_dead != dead:
@@ -1098,8 +1124,11 @@ func _physics_process(delta: float) -> void:
 		_touch_down(coming_down, fall, depth)
 
 	_look_stopped()
-	if _trigger and weapon != "" and cam and not Net.ui_open and not dead:
-		_fire()
+	if _winding != "":
+		_wind_on()
+	elif _trigger and weapon != "" and cam and not Net.ui_open and not dead:
+		if not _wind_begin():
+			_fire()
 	if held != null:
 		if not is_instance_valid(held):
 			held = null
@@ -1839,6 +1868,8 @@ func _primary(pressed: bool) -> void:
 		return
 	if weapon != "":           # a weapon in hand: the button is the trigger
 		_trigger = pressed and vehicle == null and not dead
+		if pressed and _trigger and not Net.ui_open:
+			_wind_begin()            # (at once: a click shorter than a step is still a blow)
 	elif pressed:
 		# Empty hands pick up what the crosshair is on, or punch; with the fists up (a fight
 		# going on) they punch whatever is there.
@@ -2057,6 +2088,8 @@ func _lets_go() -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_focus_lost = held != null
+		if _winding != "":
+			_wind_drop()                   # (the button may be let go where this window does not hear it)
 
 
 func _release(freeze_it: bool) -> void:
@@ -2165,7 +2198,7 @@ func _use(must := false) -> void:
 		var side := 1.0
 		if riding >= 0:
 			side = -1.0 if vehicle.seats[riding].x < 0.0 else 1.0      # out of the door beside the seat
-		var spot := exit_spot(vehicle, side, must or vehicle.wrecked or vehicle.flooded)      # (one that will not drive again cannot be driven clear)
+		var spot := exit_spot(vehicle, side, must or vehicle.wrecked or vehicle.flooded, must)      # (one that will not drive again cannot be driven clear)
 		if spot == Vector3.INF:
 			_no_way_out()
 			return
@@ -2200,6 +2233,11 @@ func use_pick() -> Array:
 		return ["", null]
 	var w: Dictionary = _main.offers.look(self)
 	return ["", null] if w.is_empty() else [str(w["verb"]), w["thing"]]
+
+
+## How far one screen pixel of mouse movement turns the view, in radians.
+static func look_per_unit() -> float:
+	return LOOK * (1.0 if OS.get_cmdline_user_args().has("--options-break=mouse") else Options.mouse_look)      # (made fault: the slider does nothing)
 
 
 # --- Sitting (core/seats.gd; docs/objects.md, section 5) ---
@@ -2918,7 +2956,7 @@ func _under_ground_check(delta: float) -> void:
 ## bus's middle is inside the bus, and its solid killed whoever was put there. So how far out is taken from the
 ## solid shapes it has. Never under the ground there. Vector3.INF: there is no room anywhere round it; with
 ## `must` (the host has taken the seat, a blow, a drowning) it is then the nearest room further off.
-func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
+func exit_spot(v: Node3D, first_side: float = 1.0, must := false, at_last := false) -> Vector3:
 	var b: Basis = v.global_basis
 	var side := Vector3(b.x.x, 0, b.x.z) * signf(first_side)
 	var ahead := Vector3(b.z.x, 0, b.z.z)
@@ -2985,7 +3023,7 @@ func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
 			query.transform = Transform3D(Basis(), p + Vector3.UP * (0.95 + up))
 			if space.intersect_shape(query, 1).is_empty():
 				return p + Vector3.UP * (0.2 + up)
-	return v.global_position + Vector3.UP * (tall + 0.05) if must else Vector3.INF
+	return v.global_position + Vector3.UP * (tall + 0.05) if at_last else Vector3.INF      # (onto the roof, whatever is there: only for somebody who cannot keep the seat)
 
 
 ## Everything of a vehicle that can be bumped into, as one box in its own space, from the shapes it has.
@@ -3003,7 +3041,7 @@ func _solid_box(v: Node3D) -> AABB:
 func _no_way_out() -> void:
 	stop_to_leave = false
 	_thud()
-	var over: bool = riding >= 0 and vehicle.driver_id == 0 and not vehicle.autopilot \
+	var over: bool = riding >= 0 and not vehicle.wrecked and not vehicle.flooded and vehicle.driver_id == 0 and not vehicle.autopilot \
 			and (vehicle.home_place == "" or vehicle._home_wheel(peer_id))
 	if over:
 		_over = 5.0
@@ -3075,10 +3113,8 @@ func _would_stop() -> bool:
 	var to: Vector3 = aimed["at"]
 	if kind == "launcher":                # (its shell sets off up its arc: the first of that)
 		to = from + _main.combat._launch_way(def, from, to) * minf(from.distance_to(to), float(said.get("within", 2.25)))
-	var q := PhysicsRayQueryParameters3D.create(from, to)
-	q.exclude = [get_rid()]
-	var met: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
-	if met.is_empty() or from.distance_to(met.position) > float(said.get("within", 2.25)):
+	var met: Dictionary = _main.combat.ray(def, from, to, [get_rid()])
+	if not met.has("position") or from.distance_to(met.position) > float(said.get("within", 2.25)):
 		return false
 	if met.collider == aimed.get("collider") and not (met.collider is StaticBody3D):
 		return false                     # (the very person, or car, the crosshair is on: hit a little nearer)
@@ -3137,6 +3173,35 @@ func _rumble_step(delta: float) -> void:
 	Rumble.step(delta, stars)
 
 
+## A weapon that is wound up (core/combat.gd, "charge"): the button held begins it. False for any other.
+func _wind_begin() -> bool:
+	if _winding != "" or _main.combat.charge_def(weapon).is_empty():
+		return _winding != ""
+	if Time.get_ticks_msec() / 1000.0 >= _next_fire:      # (too soon after the last: it begins as soon as it may, if the button is still down)
+		_winding = weapon
+		_wind_idle = 0
+		_main.combat.wind_up(weapon)
+	return true
+
+
+## The button still down: it builds. Let go: the blow. Anything else that stops a blow lets it go with none.
+func _wind_on() -> void:
+	_wind_idle = 0
+	if weapon != _winding or Net.ui_open or dead or downed_now() or vehicle != null or not armed() or cam == null:
+		_wind_drop()
+	elif not _trigger:
+		_winding = ""
+		_fire()
+	elif _main.combat.wind_lost(peer_id):
+		_wind_drop()
+
+
+func _wind_drop() -> void:
+	_winding = ""
+	_trigger = false
+	_main.combat.wind_up("")
+
+
 func _fire(with: String = "") -> void:
 	if with == "":
 		with = weapon
@@ -3156,9 +3221,12 @@ func _fire(with: String = "") -> void:
 		var hit := _aim_shot(def)
 		aim = hit["at"]
 		lying = hit.has("collider") and hit.collider.get("limp") == true
+	var wound: float = _main.combat.charge_of(peer_id, with)
 	var move: String = _main.combat.pull_trigger(with, aim, lying)
 	Rumble.play(str(def.get("rumble", "punch" if str(def.get("kind", "hitscan")) == "melee" else "shot")))      # (a weapon file may name its own: core/rumble.gd)
 	var wait := float(_main.combat.move_of(def, move).get("wait", 0.0))
+	if wound > 0.0:
+		wait = _main.combat.charged_wait(def, wound)
 	if wait > 0.0:                       # a heavy move: longer before the next
 		_next_fire = now + wait
 
@@ -3347,6 +3415,7 @@ func _weapon_model(def: Dictionary) -> Node3D:
 		model.add_child(box)
 		_muzzle = Vector3(0, size.y * 0.25, size.z - 0.06)
 	model.name = "Held"
+	model.set_meta("hands", def.get("hands", {}))
 	return model
 
 

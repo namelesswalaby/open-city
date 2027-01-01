@@ -1,0 +1,30 @@
+{
+  "model": "town_grandfather",
+  "file": "mods/base/models/town_grandfather.glb",
+  "skin": "mods/base/models/people_painted/town_grandfather.json",
+  "reads": "man",
+  "head": [
+    0.151,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7868,
+    "corners": 4599
+  },
+  "far": {
+    "triangles": 1316,
+    "corners": 952
+  },
+  "parts": {
+    "triangles": 4238,
+    "bytes": 1035072
+  },
+  "skin_bytes": 672884,
+  "notes": "One old man, modelled and painted by art/town_grandfather.py: a smooth skin on the game's nineteen bones, one image."
+}

@@ -1,5 +1,5 @@
 { "name": "M4", "slot": 3, "kind": "hitscan", "damage": 17, "range": 110, "rate": 11, "spread": 1.15, "push": 79, "auto": true,
   "sound": "sounds/m4.wav", "loudness": 20, "noise": 72, "size": [0.08, 0.24, 0.92], "color": "#353a3e",
-  "model": "models/m4.glb", "muzzle": [0, 0.097, 0.595], "pose": "aim_long", "kick": 0.84, "view": [0.2, -0.21, -0.66],
+  "model": "models/m4.glb", "muzzle": [0, 0.097, 0.595], "pose": "aim_long", "hands": { "grip": [0, -0.015, -0.008], "lean": 11, "front": [0, 0.097, 0.34], "front_half": 0.049, "along": 0.14, "front_hold": "wide" }, "kick": 0.84, "view": [0.2, -0.21, -0.66],
   "wounds": { "severs": false, "pierce": 0.19, "keeps": 0.5 },
   "sights": { "zoom": 1.65, "speed": 0.6, "spread": 0.35, "time": 0.2, "shoulder": [0.55, 1.6], "cross": 0.6 } }

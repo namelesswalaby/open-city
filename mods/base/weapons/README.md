@@ -63,6 +63,13 @@ way: it is the check `modweapon` in `tools/sweep.json`.
   `aim_long` are two hands with the stock at the shoulder. To make a new pose, give
   `python tools/arm_pose.py right x y z` the point the hand should be at and paste what
   it prints.
+- `hands`: where the hands go on it, for the people whose fingers close (`core/painted_rig.gd`), in
+  metres from the model's zero. `grip`: the middle of its grip; `lean`: degrees the foot of the grip
+  is set back. For a long gun, `front`: the middle of the part the other hand holds, as far forward
+  as it is held; `front_half`: half its thickness; `along`: how far back from there the hand may slide for a short arm; `front_hold`:
+  `fore` round a slim one (if not said) or `wide` for one over 7 cm thick. Without `hands` the fist
+  closes where the arm is, and the other hand does as the pose says. What has a `held_turn` is held in
+  a fist and needs none of this.
 - `kick`: how hard it kicks in the hand when fired. 1 is the pistol (three degrees up,
   settling in a sixth of a second); 0 is none.
 - `strike_pose`: a pose the body takes for a moment each time the weapon is used (fists
@@ -178,6 +185,12 @@ models and the grenade.
   ball, a dumpster and a car at much the same speed. `lift`: how much of the shove goes
   upwards. `floors`: `true` makes every blow put people down. `puff`: the size of the dust
   where a blow lands.
+- `charge`: a hand weapon that is wound up: the button held, the blow made when it is let go. Held
+  no longer than `tap` seconds it is the plain blow; over the next `time` seconds it grows to
+  `damage`, `push` and `throw` times that, and waits there. `wait`: seconds before the next blow
+  after a full one. `sound` rises in `pitch` [from, to] as it builds, and everyone near hears it;
+  `pose` is the body's meanwhile, and `view` (`move`, `turn`, `shake`) the first-person model's.
+  The host times it. `tools/fist_charge.gd` checks it, with a guest.
 - `"kind": "launcher"` throws a shell instead of casting a ray. `speed` (metres a second),
   `drop` (1 falls as everything falls, 0 flies straight), `fuse` (seconds until it bursts
   in the air if it has hit nothing), `shell` (the model that flies, nose along +Z). The

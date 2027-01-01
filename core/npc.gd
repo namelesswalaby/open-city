@@ -843,6 +843,9 @@ func _process(delta: float) -> void:
 			var up := wants_umbrella(weather()) and not limp and not dead and drawn == "" and aboard == ""
 			# (down under a roof, a deck or the land: W10, asked only of those who would carry one; WS8)
 			_show_umbrella(up and Weather.open_at(global_position + Vector3.UP * 0.9, [get_rid()]) > 0.5)
+	if drawn != _drawn_shown:
+		_drawn_shown = drawn           # (before the pose is chosen: it is the gun's)
+		_show_drawn()
 	if figure:
 		# Fists up while in a fight, and a swing each time a blow is thrown.
 		if parries != _parries_shown:
@@ -869,9 +872,6 @@ func _process(delta: float) -> void:
 			figure.flip = false
 			if figure.pose != wanted:
 				figure.pose = wanted
-	if drawn != _drawn_shown:
-		_drawn_shown = drawn
-		_show_drawn()
 	if limp != _limp_shown and not staggering:
 		_limp_shown = limp
 		if _limp:
@@ -955,6 +955,7 @@ func _show_drawn() -> void:
 		model.add_child(box)
 	model.name = "Held"
 	model.set_meta("pose", str(def.get("pose", "aim")))
+	model.set_meta("hands", def.get("hands", {}))
 	var follow: Variant = null
 	if def.has("held_turn"):
 		follow = Basis.from_euler(_v3(def["held_turn"], Vector3.ZERO) * (PI / 180.0))

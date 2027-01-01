@@ -137,7 +137,7 @@ func run(m: Node) -> void:
 		var h4 := _near(yard)
 		var past := 0
 		for c in h4["cars"] + g4["cars"]:
-			if float(c[3]) - 2.0 < wall:
+			if float(c[3]) - 2.1 < wall:      # (half a sedan)
 				past += 1
 		_say(_made(guest) == made4 + 1 and h4["cars"].size() == (2 if seated else 1) and g4["cars"].size() == h4["cars"].size(), "%s: made once, and both copies show it (%d made, %d and %d near)" % [what, _made(guest) - made4, h4["cars"].size(), g4["cars"].size()])
 		_say(past == 0, "%s: nothing past the wall on either copy (%d past; the wall at %.1f; %s, %s)" % [what, past, wall, str(h4["cars"]), str(g4["cars"])])
