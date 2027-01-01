@@ -94,14 +94,14 @@ omni_range = 16.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.0, 3.4, 4.0)
 light_color = Color(1, 0.93, 0.8, 1)
 light_energy = 0.8
-omni_range = 20.0
+omni_range = 14.0
 omni_attenuation = 0.2
 
 [node name="RoomLightStoreWestMidNorthB" type="OmniLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.0, 3.4, 31.0)
 light_color = Color(1, 0.93, 0.8, 1)
 light_energy = 0.8
-omni_range = 20.0
+omni_range = 14.0
 omni_attenuation = 0.2
 
 [node name="Vehicles" type="Node3D" parent="."]
