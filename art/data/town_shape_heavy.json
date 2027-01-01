@@ -1,0 +1,30 @@
+{
+  "model": "town_shape_heavy",
+  "file": "mods/base/models/town_shape_heavy.glb",
+  "skin": "mods/base/models/people_painted/town_shape_heavy.json",
+  "reads": "woman",
+  "head": [
+    0.1531,
+    0.1946
+  ],
+  "hand": 0.1984,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7564,
+    "corners": 4421
+  },
+  "far": {
+    "triangles": 1302,
+    "corners": 936
+  },
+  "parts": {
+    "triangles": 4185,
+    "bytes": 930688
+  },
+  "skin_bytes": 650370,
+  "notes": "A depot electrician, 36, at the end of her shift, modelled and painted by art/town_shape_heavy.py: a smooth skin on the game's nineteen bones, one image."
+}

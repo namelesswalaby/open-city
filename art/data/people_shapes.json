@@ -1,0 +1,36 @@
+{
+  "bodies": {
+    "heavy": {
+      "model": "town_shape_heavy",
+      "slot": "04",
+      "who": "A depot electrician, 36, at the end of her shift",
+      "reads": "woman",
+      "lean": 1.6,
+      "skin": "#a96b47",
+      "body": {
+        "span": 1.04, "slope": 0.21, "hips": 1.42, "stance": [0.154, 0.129],
+        "wide": 1.30, "deep": 1.32, "belly": 0.078, "belly_at": 1.055, "back": 0.025,
+        "hip": 1.36, "seat": 1.35, "bust": 1.55, "neck": 1.29, "arm": 1.48,
+        "leg": 1.32, "clearance": 0.048, "hand": 1.0, "long": 1.14
+      },
+      "face": {
+        "wide": 1.035, "jaw": 0.12, "cheeks": 1.13, "flesh": 1.17, "jowl": 0.64,
+        "nose": 1.08, "mouth": 1.15, "eyes": "brown", "earring": "#d9ae63"
+      },
+      "hair": {
+        "style": "up", "colour": "#261c19", "light": "#5c3d2e", "full": 1.04,
+        "loose_knot": true, "curly": 0.015
+      }
+    }
+  },
+  "outfits": {
+    "work": {
+      "top": {"kind": "shirt", "colour": "#2a777a", "sleeve": 0.193, "flare": 1.08,
+              "hem": 0.897, "loose": 0.035, "open": [1.386, 0.48, 0.055],
+              "thread": "#8cc8bd", "dark": "#16434c"},
+      "low": {"kind": "jeans", "colour": "#324b74", "light": "#718ab0", "hem_room": 0.006},
+      "shoes": {"kind": "lug", "colour": "#795037", "toe": "#a06b44", "sole": "#29231e", "welt": "#c18a50"},
+      "hat": null
+    }
+  }
+}

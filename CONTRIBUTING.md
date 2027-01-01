@@ -105,6 +105,8 @@ does not know them yet.
     preview/    snapshots of the city for the editor (made by tools/preview.ps1)
     DEVLOG.md   the build log: what was done, what was checked, what is still missing
 
+For the painted body and outfit sample, see [Bodies and clothes](docs/people_shapes.md) and the fitting data in `art/data/people_shapes.json`.
+
 **The base game is a mod.** `mods/base/` is loaded the same way as any other mod, so
 anything the base game does, a mod can do. Mods are looked for in `mods/` inside the
 project, in a `mods/` folder beside an exported game, and in `user://mods`.
