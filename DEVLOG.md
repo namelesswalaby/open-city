@@ -92984,16 +92984,17 @@ The version number is given when it lands.
 - In the market's own maker the clearance from the middle of Market Road is 8.3 m where it was 6.2 m, because there is a sidewalk now: stricter. Two trees moved for it.
 
 **Verified.**
-- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run a82a5a029e, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5867083040)
-- The land check: LAND: PASS (13 verdicts) (run 0a3dd2a54f)
+- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run 91a848dc56, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 8e07b8a5a1)
+- The land check: LAND: PASS (13 verdicts) (run 077ac8b990)
 - A pane across a shop's door: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 3370e50fc9, with --piece=market, made fault --break=shut)
 - One window list in each square read as missing: OXGATE_DOWNTOWN_WALK: FAIL (6) (run a3dac1726a, with --piece=market, made fault --break=dark)
 - Something solid across two of the ways in: OXGATE_DOWNTOWN_WALK: FAIL (2) (run 4efaa7d48c, with --piece=market, made fault --break=drive)
 - Buildings read as missing: OXGATE_DOWNTOWN_WALK: FAIL (1) (run bb068eb448, with --piece=market, made fault --break=gone)
 - A block across the steps of the library and the chapel: OXGATE_DOWNTOWN_WALK: FAIL (2) (run e646ac3cd4, with --piece=market, made fault --break=bar)
 - The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
-- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run c594491f50)
+- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run 316b76039e)
+- The freight row's own check, which builds on the same script: OXGATE_FREIGHT_ROW_GAME: PASS (run 856bbd62ba). Two functions of one name had kept it from starting; the newer one is `_climb_line` now.
 - The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 7d3b2c77ea, made fault --break=country)
 - A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run ad270e5d92, made fault --break=road)
 
