@@ -19,8 +19,9 @@ var dead_shifts: Dictionary = {}
 var wait_until: Dictionary = {}
 var last_day := -1
 var loaded_refund := false
+var pending: Dictionary = {}
 var fault := ""
-var bell: AudioStreamPlayer
+var bell: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -36,7 +37,9 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--bakers-break=") and "--bakers-run" in OS.get_cmdline_user_args():
 			fault = arg.get_slice("=", 1)
-	bell = AudioStreamPlayer.new()
+	bell = AudioStreamPlayer3D.new()
+	bell.unit_size = 3.0
+	bell.max_distance = 20.0
 	bell.bus = "Ambience"
 	bell.stream = Mods.sound(Mods.dir_of("base").path_join(str(data["sound"])))
 	add_child(bell)
@@ -57,21 +60,81 @@ func _opened(info: Dictionary) -> void:
 	var save: Node = info["save"]
 	main = save.main
 	var saved: Dictionary = save.data
+	dead_shifts.clear()
+	loaded_refund = false
+	last_day = 0
+	var clock: Variant = saved.get("clock")
+	if clock is Dictionary and _whole(clock.get("day")):
+		last_day = int(clock["day"])
 	var shifts: Variant = saved.get("bread_shifts")
-	if shifts is Dictionary:
-		dead_shifts = shifts.duplicate()
-	last_day = int(saved.get("clock", {}).get("day", 0))
-	var stores: Variant = saved.get("money", {}).get("stores", {})
-	if stores is Dictionary:
-		for key: String in stores:
-			if key.begins_with("bread:") and int(stores[key]) > 0:
+	if shifts is Dictionary and fault != "shifts":
+		for key in shifts:
+			if key is String and not key.is_empty() and _whole(shifts[key]):
+				dead_shifts[key] = int(shifts[key])
+	var money: Variant = saved.get("money")
+	if money is Dictionary and money.get("stores") is Dictionary:
+		var stores: Dictionary = money["stores"]
+		for key in stores:
+			if key is String and key.begins_with("bread:") and _whole(stores[key]) and stores[key] > 0:
 				loaded_refund = true
+	# Register the mod's optional world field for the save compatibility check.
+	if not save.fields["top"].has(SHARED):
+		save.fields["top"].append(SHARED)
+	pending = _read_run(saved)
+	if not pending.is_empty():
+		loaded_refund = false
 	if not save.saving.is_connected(_save):
 		save.saving.connect(_save)
 
 
+# JSON reads whole numbers back as floats.
+func _whole(value: Variant) -> bool:
+	return (value is int or value is float) and value >= 0 and value < 9223372036854775808.0 and value == floorf(value)
+
+
+func _now_ms() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0)
+
+
+func _read_run(saved: Dictionary) -> Dictionary:
+	var order: Variant = saved.get(SHARED)
+	if not order is Dictionary or not order.get("owner") is String or order["owner"].is_empty():
+		return {}
+	if not order.get("door") is String or not order.get("text") is String:
+		return {}
+	if order["owner"].length() != 64 or not order["owner"].is_valid_hex_number():
+		return {}
+	if not _whole(order.get("pay")) or not _whole(order.get("day")) or not _whole(order.get("expires")):
+		return {}
+	var pos: Variant = order.get("at")
+	if not pos is Array or pos.size() != 3:
+		return {}
+	for value in pos:
+		if not (value is float or value is int) or absf(value) > 20000 or not is_finite(value):
+			return {}
+	var pay := int(order["pay"])
+	if pay > 0:
+		var place := HoursKeeper.building_key(order["door"])
+		var money: Variant = saved.get("money")
+		if not money is Dictionary or not money.get("stores") is Dictionary:
+			return {}
+		if money["stores"].get("bread:" + place) != pay:
+			return {}
+	return order.duplicate(true)
+
+
 func _save(saved: Dictionary) -> void:
 	saved["bread_shifts"] = dead_shifts.duplicate()
+	saved.erase(SHARED)
+	if not pending.is_empty():
+		saved[SHARED] = pending.duplicate(true)
+	elif run.get("picked", false) and is_instance_valid(crate) and not crate.is_queued_for_deletion():
+		var owner: String = main.world_save.keys.get(run["peer"], "")
+		if not owner.is_empty():
+			var at := crate.global_position
+			saved[SHARED] = {"owner": owner, "door": run["door"], "text": run["text"],
+				"pay": run["pay"], "day": run["day"], "at": [at.x, at.y, at.z],
+				"expires": _now_ms() + int(run["until"]) - Time.get_ticks_msec()}
 
 
 func _joined(info: Dictionary) -> void:
@@ -219,7 +282,7 @@ func reply(n: Npc, player: Node3D, peer: int, answer: Dictionary, why: String) -
 	var reach := float(data["reach_m"])
 	if reason == "" and (player.global_position.distance_to(n.global_position) > reach or not main.guest_may(peer, n.global_position, reach, "bread", 3)):
 		reason = "ahead"
-	if reason == "" and not run.is_empty() and peer != run["peer"]:
+	if reason == "" and (not pending.is_empty() or (not run.is_empty() and peer != run["peer"])):
 		reason = "ahead"
 	if reason == "" and run.is_empty():
 		reason = _offer(n, peer)
@@ -263,7 +326,8 @@ func _offer(n: Npc, peer: int) -> String:
 		if crate == null:
 			return "gone"
 		baker = n
-		var fill: Dictionary = {"where": route["directions"], "pay": e.shown(pay)}
+		var fill: Dictionary = {"where": route["directions"], "pay": e.shown(pay),
+			"seconds": int(data["run_seconds"])}
 		run = {"peer": peer, "crate": str(crate.name), "door": d["key"], "place": place, "shop": d,
 			"pay": pay, "picked": false, "text": _word("offer" if e.on() else "free", fill),
 			"day": int(Net.shared.get("day", 0)), "until": Time.get_ticks_msec() + int(data["wait_seconds"]) * 1000}
@@ -304,6 +368,7 @@ func _picked(info: Dictionary) -> void:
 			_finish("empty")
 			return
 	run["picked"] = true
+	run["until"] = Time.get_ticks_msec() + int(data["run_seconds"]) * 1000
 	main.world_save.changed()
 	_publish()
 
@@ -350,13 +415,15 @@ func _finish(reason: String) -> void:
 	if reason == "paid":
 		var pay := int(order["pay"])
 		_tell(order["peer"], "paid" if pay > 0 else "thanks", {"pay": main.economy.shown(pay)})
-		_chime.rpc()
+		var door: Dictionary = main.hours_keeper.doors[order["door"]]
+		_chime.rpc(door["door_at"])
 	else:
 		_tell(order["peer"], reason)
 
 
 @rpc("authority", "call_local", "reliable")
-func _chime() -> void:
+func _chime(at: Vector3) -> void:
+	bell.global_position = at
 	if bell.stream != null:
 		bell.play()
 
@@ -400,6 +467,63 @@ func _in_vehicle(at: Vector3) -> bool:
 	return false
 
 
+# Peer numbers change on reconnect. Only the same world record can collect
+# the saved crate. Time away counts, even if the driver has yet to join.
+func _resume() -> void:
+	var order := pending
+	var keys: Dictionary = main.world_save.keys
+	var peer := int(keys.find_key(order["owner"])) if keys.values().has(order["owner"]) else 0
+	var remaining := mini(int(order["expires"]) - _now_ms(), int(data["run_seconds"]) * 1000)
+	var place := HoursKeeper.building_key(order["door"])
+	var held := "bread:" + place
+	var e = main.economy
+	var pay := int(order["pay"])
+	var reason := ""
+	if remaining <= 0:
+		reason = "late"
+	elif int(order["day"]) != int(Net.shared.get("day", 0)):
+		reason = "shut"
+	elif pay > 0 and not e.on():
+		reason = "off"
+	elif peer == 0 or main.players.get_node_or_null(str(peer)) == null:
+		return
+	pending = {}
+	main.world_save.changed()
+	var shop := {}
+	if reason == "":
+		for route: Dictionary in routes:
+			if route.get("map") == main.map_id:
+				var d := _shop(route)
+				if d.get("key") == order["door"]:
+					shop = d
+					break
+		if not _open(shop):
+			reason = "shut"
+	# Older economy readers return the reserve on load. Draw it back only
+	# if the reader returned it. A live reserve is already the shop's money.
+	if reason == "" and pay > 0 and e.balance(held) == 0:
+		if not e.reserve_till("shop", place, HoursKeeper.hour_now(), held, pay):
+			reason = "empty"
+	if reason == "" and e.balance(held) != pay:
+		reason = "lost"
+	if reason == "":
+		var pos: Array = order["at"]
+		var at := Vector3(pos[0], pos[1], pos[2])
+		crate = main.spawn_entity({"id": data["crate"], "xform": Transform3D(Basis(), at), "transient": true}) as Prop
+		if crate == null:
+			reason = "lost"
+	if reason != "":
+		if e.balance(held) > 0:
+			e.return_bread(held)
+		if peer != 0:
+			_tell(peer, reason)
+		return
+	run = {"peer": peer, "crate": str(crate.name), "door": order["door"], "place": place, "shop": shop,
+		"pay": pay, "picked": true, "text": order["text"], "day": int(order["day"]),
+		"until": Time.get_ticks_msec() + remaining}
+	_publish()
+
+
 func _check() -> void:
 	var player: Node3D = main.players.get_node_or_null(str(run["peer"]))
 	if player == null or player.is_queued_for_deletion() or player.get("dead"):
@@ -409,12 +533,15 @@ func _check() -> void:
 		_finish("lost")
 		return
 	var at := crate.global_position
-	if player.global_position.distance_to(at) > float(data["lost_m"]) or at.y < main.city.water_level - 1.0:
+	if player.global_position.distance_to(at) > float(data["lost_m"]) or main.city.water_depth_at(at) > 1.0:
 		_finish("lost")
 		return
 	var d: Dictionary = run["shop"]
 	if not _open(d) or int(Net.shared.get("day", 0)) != run["day"]:
 		_finish("shut")
+		return
+	if run["picked"] and fault != "late" and Time.get_ticks_msec() >= run["until"]:
+		_finish("late")
 		return
 	var in_car := _in_vehicle(at)
 	if run.is_empty():
@@ -465,6 +592,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if multiplayer.is_server():
 		_shift()
+		if not pending.is_empty():
+			_resume()
 		if not run.is_empty():
 			_check()
 	_signs()

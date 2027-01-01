@@ -157,6 +157,7 @@ func _ready_at_counter() -> void:
 
 
 func _host() -> void:
+	_check_damaged_save()
 	if not await _counter(5):
 		return
 	var n: Node3D = _keeper()
@@ -201,7 +202,7 @@ func _host() -> void:
 	_check(_balance(LONG_HELD) == LONG_PAY and e.holds("shop", LONG_PLACE, 9.0) == cash - LONG_PAY
 		and e.holds("shop", PLACE, 9.0) == short_cash and _balance(purse) == before, "only the far shop set aside $28")
 	_total("pickup")
-	_check_save(cash, purse, before)
+	_check_save(cash, purse, before, peer)
 	Net.share(STAGE, {"leg": 0})
 	for i in STOPS.size():
 		var stop: Vector2 = STOPS[i]
@@ -212,13 +213,14 @@ func _host() -> void:
 	if not await _until("far shop to load and open", func(): return _far_open()):
 		return
 	_check_door()
-	Net.share(STAGE, {"deliver": true})
+	Net.share(STAGE, {"leg": STOPS.size(), "deliver": true})
 	if not await _until("guest to set the crate down at the far shop", func(): return bread.run.is_empty()):
 		return
 	await get_tree().create_timer(0.6).timeout
 	var paid: Array = e.ledger.filter(func(row): return row[3] == "bread: delivered")
 	_check(paid.size() == 1 and paid[0] == [LONG_HELD, purse, LONG_PAY, "bread: delivered"], "one payment from the reserve")
 	_check(_balance(purse) == before + LONG_PAY and _balance("purse:peer 1") == own and _balance(LONG_HELD) == 0, "guest alone paid")
+	_check(bread.bell.global_position.is_equal_approx(_door(LONG_SHOP)["door_at"]), "host bell at the shop door")
 	_total("delivery")
 	Net.share(STAGE, {"done": true})
 	if not await _until("guest to leave", func(): return not multiplayer.get_peers().has(peer)):
@@ -227,15 +229,81 @@ func _host() -> void:
 	await _other_runs()
 
 
-func _check_save(cash: int, purse: String, before: int) -> void:
+func _check_damaged_save() -> void:
+	# Use a separate reader so a bad sample can't change the live world.
+	var reader: Node = bread.get_script().new()
+	reader.fault = bread.fault
+	var save := WorldSave.new()
+	save.main = main
+	save.data = {"clock": [], "money": false, "bread_shifts": ["bad"]}
+	reader._opened({"save": save})
+	_check(reader.last_day == 0 and not reader.loaded_refund and reader.dead_shifts.is_empty()
+		and save.saving.is_connected(reader._save), "bad clock and money use defaults and still save")
+	save.data = {"clock": {"day": "bad"}, "money": {"stores": {"bread:bad": []}},
+		"bread_shifts": {"good": 2.0, "bad": {}, "negative": -1, "fraction": 1.5}}
+	reader._opened({"save": save})
+	var clean := {}
+	save.saving.emit(clean)
+	_check(reader.last_day == 0 and not reader.loaded_refund and clean.get("bread_shifts") == {"good": 2},
+		"bad fields skipped and good shift kept")
+	save.free()
+	reader.free()
+
+
+func _check_save(cash: int, purse: String, before: int, peer: int) -> void:
 	var saved: Dictionary = main.world_save.data.duplicate(true)
 	main.world_save.saving.emit(saved)
 	var read: Dictionary = JSON.parse_string(JSON.stringify(saved))
 	_check(WorldSave.check(read) == "" and read.has("bread_shifts") and "bread_shifts" in WorldSave.FIELDS["top"], "valid world file with bread shifts")
+	var order: Dictionary = read.get("bread_run", {})
+	var remaining: int = int(order.get("expires", 0)) - bread._now_ms()
+	_check(order.get("owner") == main.world_save.keys.get(peer) and order.get("door") == LONG_SHOP
+		and remaining > 0 and remaining <= int(bread.data["run_seconds"]) * 1000
+		and main.world_save.unknown_parts(read).is_empty(), "driver and deadline saved with the crate")
 	var restored := Economy.new()
 	_check(int(read["money"]["stores"].get(LONG_HELD, 0)) == LONG_PAY and restored.keep_from(read["money"]), "saved with the crate out")
 	_check(restored.balance(LONG_HELD) == 0 and restored.holds("shop", LONG_PLACE, 9.0) == cash
 		and restored.balance(purse) == before and restored.sum_kept() == total, "load refunds the drawer once")
+
+
+func _check_reload() -> void:
+	# Leave two minutes before saving. Read the JSON into a separate reader
+	# and economy so the live run can still test the normal timeout.
+	var live: int = bread.run["until"]
+	bread.run["until"] = Time.get_ticks_msec() + 120000
+	var saved: Dictionary = main.world_save.data.duplicate(true)
+	main.world_save.saving.emit(saved)
+	bread.run["until"] = live
+	var save := WorldSave.new()
+	save.main = main
+	save.data = JSON.parse_string(JSON.stringify(saved))
+	var reader: Node = bread.get_script().new()
+	reader.data = bread.data
+	reader.routes = bread.routes
+	reader._opened({"save": save})
+	var restored := Economy.new()
+	if not _check(restored.keep_from(save.data["money"]) and not reader.pending.is_empty()
+		and not reader.loaded_refund, "picked run read back with its reserve"):
+		reader.free()
+		save.free()
+		return
+	main.economy = restored
+	reader._resume()
+	var left: int = int(reader.run.get("until", 0)) - Time.get_ticks_msec()
+	_check(left > 119000 and left <= 120000 and reader.run.get("peer") == 1
+		and restored.balance(HELD) == 3 and restored.holds("shop", PLACE, 9.0) == 0,
+		"reload keeps two minutes and one reserve")
+	if not reader.run.is_empty():
+		reader.run["until"] = Time.get_ticks_msec() - 1
+		reader._check()
+	if is_instance_valid(reader.crate):
+		reader.crate.queue_free()
+	_check(reader.run.is_empty() and restored.balance(HELD) == 0 and restored.holds("shop", PLACE, 9.0) == 3
+		and restored.sum_kept() == total, "loaded run expires and refunds once")
+	main.economy = e
+	bread._publish()
+	reader.free()
+	save.free()
 
 
 func _far_open() -> bool:
@@ -285,6 +353,20 @@ func _other_runs() -> void:
 	if not _take(3):
 		return
 	var box: Prop = bread.crate
+	var deadline: int = bread.run["until"]
+	var duration: int = int(bread.data["run_seconds"]) * 1000
+	_check(deadline > Time.get_ticks_msec() + duration - 1000 and deadline <= Time.get_ticks_msec() + duration,
+		"full time from pickup")
+	var late_before := told.count(bread._word("late"))
+	bread.run["until"] = Time.get_ticks_msec() - 1
+	bread._check()
+	_check(bread.run.is_empty() and box.is_queued_for_deletion() and _balance(HELD) == 0
+		and e.holds("shop", PLACE, 9.0) == 3 and _balance("purse:peer 1") == own + 5
+		and told.count(bread._word("late")) == late_before + 1, "late crate cleared, shop refunded and driver told once")
+	if not _take(3):
+		return
+	_check_reload()
+	box = bread.crate
 	box.hurt(1000.0, 1, {})
 	_check(bread.run.is_empty() and _balance(HELD) == 0 and e.holds("shop", PLACE, 9.0) == 3, "broken crate refunded")
 	if not _take(3):
@@ -394,7 +476,9 @@ func _guest() -> void:
 		return (Net.shared[STAGE].get("done", false) and mine.size() == 2 and mine[0] == expected
 			and told.has(receipt) and Net.shared.get("bread_run", {}).is_empty() and not is_instance_valid(box))):
 		return
-	_check(told.count(receipt) == 1 and bread.bell.stream != null, "one $28 receipt, purse and bell, crate gone")
+	_check(told.count(receipt) == 1 and bread.bell.stream != null
+		and bread.bell.global_position.is_equal_approx(_door(LONG_SHOP)["door_at"]),
+		"one $28 receipt, purse and bell at the door, crate gone")
 
 
 func _carry(box: Prop) -> bool:
