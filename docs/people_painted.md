@@ -43,6 +43,15 @@ says where the numbers come from and why they may be used). Run it after buildin
 as the survey does, and hangs curled). The survey covers soldiers of 17
 to 58; for people past 60 only height and waist are known here, so an older body's other sizes rest on the same range.
 
+## Hands
+
+Each skin carries its hands closed in five ways as well as hanging open (`HOLDS` in `art/town_woman.py`): `fist`, `trigger` (a gun's
+grip), `fore` and `wide` (under a long gun's front) and `phone`. What is in the hand picks one by itself; a weapon's file says where the
+hands go (`hands`, `mods/base/weapons/README.md`). A move asks for one with `human.closed(left, right)`, `""` for an open hand, and what
+is held goes before it. Behind a long gun the chest turns and the gun is drawn back to the shoulder, or the front hand comes short.
+A skin written without them keeps its hands open. `--painted-shots --painted-hands --painted-only=24` takes pictures of one person
+with everything.
+
 ## Faces
 
 Nobody looks ill unless they are meant to. The soft of the cheek runs from the cheekbone to the jaw (`flesh()` in `art/town_woman.py`;
