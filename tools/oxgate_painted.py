@@ -4,6 +4,7 @@
     python tools/oxgate_painted.py NAME ...      only these blocks (oxgate_flats_lime_1); refused if one's own maker does not dress it here
     python tools/oxgate_painted.py NAME ... --not-its-makers      dresses such a block all the same: it is meant
     python tools/oxgate_painted.py --plain       does any plain model in PUT_IN below still stand in a block of Oxgate? OXGATE_PLAIN: PASS or FAIL; writes nothing
+    python tools/oxgate_painted.py --lit         are enough windows alight at 23:00 in the buildings of LIT_LEAST below? OXGATE_LIT: PASS or FAIL; writes nothing
     python tools/oxgate_painted.py --look        says what fits and what does not, and writes nothing
     python tools/oxgate_painted.py --break=lost | moved | twin | missing | nofar | bare      spoils the result on purpose: the check must FAIL
 
@@ -580,9 +581,47 @@ def plain():
     return 1 if bad else 0
 
 
+# The share of its windows that must be alight on a full night where each stands: before Windows 858 both were lit, and its first pictures showed them
+# nearly dark: a show window with nobody in, and offices whose painter had lit half of 6 windows out of 40.
+LIT_LEAST = {"oxgate_implement_dealer_painted": 1.0, "oxgate_beepis_head_office_painted": 0.5}
+UPSTAIRS = 20                                               # (of the head office's 40 windows upstairs, how many whole ones its list must be able to light)
+
+
+def alight(number, x, z, share):
+    """Is a window lit at full night? The sums of window_lit in core/blocks/night_glass.gd."""
+    full = 0xFFFFFFFF
+    k = (number * 747796405 & full) ^ (math.floor(x + .5) * 2891336453 & full) ^ (math.floor(z + .5) * 1181783497 & full)
+    k ^= k >> 16
+    k = k * 2246822519 & full
+    k ^= k >> 13
+    k = k * 3266489917 & full
+    k ^= k >> 16
+    return (k & 65535) / 65536.0 < share
+
+
+def night():
+    lists, bad, seen = json.load(open(os.path.join(ROOT, "mods", "base", "painted.json"), encoding="utf-8"))["models"], [], set()
+    for n, b in sorted(town().items()):
+        for _, g, t, _ in b:
+            for x, z, _, _ in stands(n, t) if g in LIT_LEAST and n in _at else []:
+                seen.add(g)
+                lit = lists[g]["lit"]
+                numbers = {int(q[4]) if len(q) > 4 else k + 1 for k, q in enumerate(lit["windows"])}
+                on = sum(alight(k, x, z, lit["share"]) for k in numbers)
+                up = sum(q[3] - q[1] < 30 <= q[2] - q[0] for q in lit["windows"])
+                ok = on >= LIT_LEAST[g] * len(numbers) and ("office" not in g or up >= UPSTAIRS)
+                print("%s at (%.0f, %.0f): %d of its %d windows alight at 23:00%s" % (g, x, z, on, len(numbers), "" if ok else ": too few"))
+                bad += [] if ok else [g]
+    bad += ["%s stands nowhere" % g for g in LIT_LEAST if g not in seen]
+    print("OXGATE_LIT: %s" % ("FAIL, " + "; ".join(bad) if bad else "PASS"))
+    return 1 if bad else 0
+
+
 def main():
     if "--plain" in sys.argv:
         return plain()
+    if "--lit" in sys.argv:
+        return night()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     mine = sorted(n for n in town() if not mains(n) and own(n))
     names = args or mine

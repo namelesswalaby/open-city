@@ -42,7 +42,7 @@ def office(r, u, y, n):
     r.shade(r.box(u - 1.48, y - 1.52, u + 1.48, y - 1.33), SOOT, 0.45)
     r.fill(BRONZE, r.box(u - 1.35, y - 1.17, u + 1.35, y + 1.17))
     for i, (a, b) in enumerate(((u - 1.27, u - 0.06), (u + 0.06, u + 1.27))):
-        lit = (n + i * 3) % 13 == 4
+        lit = n % 3 != 1                                                     # (two in three may light, both halves of a window together)
         op.pane(r, a, y - 1.09, b, y + 1.09, seed_x=u + i * 1.7 + y, warm=0.7 if lit else 0.0,
                 blind=(0.0, 0.5, 0.0, 0.3, 0.0, 0.75, 0.0)[(n * 2 + i) % 7], lights=lit)
         r.fill(BRONZE, r.box(a, y - 0.02, b, y + 0.06))

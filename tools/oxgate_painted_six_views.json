@@ -148,5 +148,35 @@
   ],
   "hour": 23.0,
   "settle": 12.0
+ },
+ {
+  "name": "movie_palace_front",
+  "from": [
+   -7845,
+   3,
+   7960
+  ],
+  "at": [
+   -7814,
+   9,
+   7934
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "movie_palace_front_night",
+  "from": [
+   -7845,
+   3,
+   7960
+  ],
+  "at": [
+   -7814,
+   9,
+   7934
+  ],
+  "hour": 23.0,
+  "settle": 12.0
  }
 ]
