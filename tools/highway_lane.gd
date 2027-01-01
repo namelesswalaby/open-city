@@ -47,6 +47,7 @@ func _run() -> void:
 		highway.erase("shoulder")
 	# The old highway: lane, width, shoulder, lane centre, paint, paving.
 	_way(main, highway, 4.25, 8.5, 5.75, 2.125, 4.15)
+	_hedges(city, highway)
 	# A country road that gives no lane of its own: exactly as before.
 	_way(main, named["row_-6_1"], 3.5, 7.0, 3.8, 1.75, 3.4)
 	var others: Array = []
@@ -157,6 +158,39 @@ func _way(main: Node, w: Dictionary, lane: float, width: float, paved: float, ce
 	for id: int in ribbons:
 		_stretch(ways, id, ribbons[id], drawn, look, paved, edge)
 	_far(city, w, look, lane, centre, edge)
+
+
+## The hedges and walls across the fields keep as far from the highway's paving as from any country
+## road's: the middle of a piece 2 m from the lanes of a road whose shoulder is 0.3 m, so 1.7 m.
+func _hedges(city: Node, w: Dictionary) -> void:
+	var ways = city.ways
+	var squares := {}
+	for k: Vector2i in ways.in_cell:
+		for id: int in w["segs"]:
+			if ways.in_cell[k].has(id):
+				squares[k] = true
+				break
+	var paved: float = ways.paved_of(w)
+	var count := 0
+	var nearest := INF
+	var where := Vector2.ZERO
+	for k: Vector2i in squares:
+		for thing: Dictionary in city.street_things(k):
+			if str(thing.get("placed", "")) != "hedge":
+				continue
+			var at: Vector3 = thing["xform"].origin
+			var p := Vector2(at.x + k.x * city.cell_size, at.z + k.y * city.cell_size)
+			var off := INF
+			for id: int in w["segs"]:
+				var a: Vector2 = ways.flat(ways.seg_keys[id][0])
+				var b: Vector2 = ways.flat(ways.seg_keys[id][1])
+				off = minf(off, p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) - paved)
+			if off < 20.0:
+				count += 1
+			if off < nearest:
+				nearest = off
+				where = p
+	_say(count > 0 and nearest >= 1.7 - EPS, "%d pieces of hedge and wall within 20 m of the highway's paving, the nearest %.2f m from it at %s (want 1.70)" % [count, nearest, where.round()])
 
 
 func _break_paint(pieces: Array, edge: float) -> void:
