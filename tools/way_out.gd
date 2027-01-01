@@ -522,7 +522,8 @@ func _wreck(tag: String, sealed: bool, wet := false, buried := false) -> void:
 		_says.clear()
 		_press(v)      # (dug out: now they can)
 		await _until(func(): return _says.has("in"), 8.0)
-		_say(me.vehicle == null, "%s the ground round it gone: out %s" % [tag, me.vehicle == null])
+		_say(me.vehicle == null and _says.get("in", -1) == 0 and main.combat.health_of(1) >= had, "%s the ground round it gone: out %s, inside a solid in %d of 120 steps, health %.0f of %.0f" % [
+			tag, me.vehicle == null, _says.get("in", -1), main.combat.health_of(1), had])
 	else:
 		_say(seated and me.vehicle == null and _says.get("in", -1) == 0 and main.combat.health_of(1) >= had, "%s a %s sedan, %s, the host at the wheel (%s): out %s, at %s in its space, inside a solid in %d of 120 steps, health %.0f of %.0f" % [
 			tag, "flooded" if wet else "wrecked", "a low garage in solid ground, nothing free within 16 m" if sealed else "every place blocked", seated, me.vehicle == null, _says.get("spot"), _says.get("in", -1), main.combat.health_of(1), had])

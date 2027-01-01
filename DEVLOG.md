@@ -93386,6 +93386,364 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** Somebody shut in a wreck for good could be moved to the nearest road by the host.
 
+## Windows 867 (2027-01-01 03:59): a mouse look speed slider, and the options' Game tab fits the screen
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1103.
+
+**What a player now has.** Options, Game tab: "Look speed" under MOUSE, from a quarter to two and a half times. It turns the view on foot, in a vehicle and in photo mode, and it is remembered. Left alone, the mouse feels as it always has. The Game tab was wider and taller than the screen at every window size: part of the pad's settings and the buttons under them could not be seen. Now all of it is on the screen.
+
+**What changed.**
+- `core/options.gd`: `mouse_look`, kept as `mouse/look`, put back by "As shipped". The mouse and the pad stand in the left column, under the hints, and their sliders are 200 wide, not 280.
+- `core/player.gd`, `core/photo_mode.gd`: the mouse turns the view by it.
+- `core/main.gd`: the options are kept whole in the middle of the screen (`core/ui.gd` keep_fitted), as the how-to card is.
+- `tools/options.gd`: a real mouse movement, at three speeds and by the slider; kept and read back; made fault `--options-break=mouse`. With a window it saves a picture of the Game tab. Stricter.
+- `tools/fit.gd`: the Game tab too. Stricter. `tools/remap.gd`: two more keys on its list, which was one short of the game's 88 actions and failed on main too.
+
+**Verified.**
+- The slider: OPTIONS: PASS (run 7497d62113)
+- The slider doing nothing: OPTIONS: FAIL (2) (run 00fa5a4cb7, made fault --options-break=mouse)
+- The game before this change: OPTIONS: FAIL (3) (run 966d1a9a9b, core/ as in 0.1.1099)
+- Every card at eight window sizes: FIT: PASS (11 verdicts, 0 failed) (run 711a64882f)
+- The same on the game before this change: FIT: FAIL (11 verdicts, 1 failed) (run 9ba407969c, core/ and mods/ as in 0.1.1098). The Game tab was 1234 by 873 on a screen of 1152 by 648; it is now 1137 by 624 at most.
+- A pad alone, through the options and the game: PADPLAY: PASS (9 steps, 31 verdicts, 0 failed, 131 s) (run 52b90baded)
+- The key settings: REMAP: PASS (run 341fe53950). Before its list of keys was mended, on the same game: REMAP: FAIL (2) (run f33efb6360, 88 actions and 87 keys)
+- Photo mode: PHOTO: PASS (10 verdicts, 0 failed) (run a6d649d417). Text sizes: TEXTSIZE: PASS (run 8b6bd08eed). The words: WORDS: PASS (run a5e8c30649)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f7585eb0b1)
+
+**Not verified.** Windows: the pictures of the Game tab are owed there, at Normal and at Large text. Here, in a window of 1280 by 720, both were looked at and all of it was on the screen. Larger text has not been looked at. Options files cut short, junk, empty or from a later game were tried on this change alone, and the game came up and said so each time. The made fault and the older game were run on this change alone too.
+
+**Falls short.** One speed for both directions, and none of its own while aiming.
+
+**Backlog.** None new.
+
+## Windows 869 (2027-01-01 05:21): people say "Wyn's your uncle"
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1104.
+
+**What a player now has.** walaby, 2026-12-23: "idk wyn's your uncle rolls off the tongue better". Talk to people and some end an explanation with it: a quarryman, a mechanic, a baker, a clerk or somebody from the council, a welder or a machinist, and now and then anybody, on how to cross a road here. A quarryman or a hill farmer may say where it comes from: Wyn Merrock, who had Stanehollow's whole quarry to himself.
+
+**What changed.**
+- `mods/base/talk/sayings.json`, new: seven lines.
+- `tools/talk.gd`: the saying is in the game, open to the jobs each line names and to no other, and said by somebody asked. Stricter. Two faults of its own mended, both found here: a bus could run the tester over between two questions, so the buses are off; and a witness who spoke of the crime in a newer line was not counted, and has 12 answers to do it in, not 6. That one is looser: about one run in 25 failed by chance before.
+
+**Verified.**
+- Talking, a host and a guest: TALK: PASS (run cc9c7d05a3)
+- The same with the seven lines taken out: TALK: FAIL (1) (run 367d4a4349, talk/sayings.json taken out), the saying's own line
+- Nobody answering: TALK: FAIL (8) (run 6577760d50, made fault --talk-break=off)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e5a113c932)
+
+**Not verified.** Windows. That each of the six jobs' lines has been heard from somebody with that job: the check asks which jobs each is open to.
+
+**Falls short.** Nobody says it unasked.
+
+**Backlog.** None new.
+
+## Windows 868 (2027-01-01 05:24): the power fist winds up: hold the button, let go to strike
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1105.
+
+**What a player now has.** walaby, 2026-12-05: "also the power fist should charge for more impact and distance." Hold the button with the power fist and it winds up over about a second: the arm draws back, and a hum climbs until it is full. Let go and it strikes. A full one hits half as hard again and throws things nearly twice as fast: a dumpster goes 55 m, not 19 m. A quick click is the plain blow it always was, but made as the button comes up. Everyone near hears it and sees the arm go back. Putting the weapon away, dying, opening a menu or getting into a car lets it go with no blow. A hint says so the first two times.
+
+**What changed.**
+- `core/combat.gd`: a hand weapon's `charge` (the top of the file says each key). The host times it itself, from a guest's button down to its button up, so a guest cannot claim one.
+- `core/player.gd`: the button held and let go, the arm's pose, the fist drawn back and shaking in the first-person view. After a full blow the next takes 1.4 s, not 1.
+- `mods/base/weapons/power_fist.json`, `figures/person.json` (the pose `wind_up`), `hints/wind_up.json`, `core/hints.gd`. The hum is `beam_hum.wav`, already in the game, sped up as it climbs.
+- `tools/fist_charge.gd`, new: a tap, half a charge, a full one, a click and one put away, by the host and by a guest; and that no charge outlives its blow, a blow the host refuses, a blow whose message is lost, or getting into a car. Made fault `--heavy-break=charge`.
+- `tools/way_out.gd`, not about the fist: whoever gets out of a wreck that has been dug out must stand in no wall and lose no health. Stricter.
+
+**Verified.**
+- The charge, a host and a guest: FISTCHARGE: PASS (run e0d961933b)
+- A blow held made no more than a tap: FISTCHARGE: FAIL (4) (run e3f02d9eb0, made fault --heavy-break=charge), before this joined the pieces under it. C2 and C3, for the host and for the guest. The game before this has no charge to test.
+- Before a second reading, the same change: FISTCHARGE: FAIL (5) (run 14c68ed0eb, core/ as first written, and able to lose a blow's message). A charge outlived a lost message, a refused blow and a seat in a car.
+- The heavy weapons: HEAVY: PASS (run e98af9ac92). Hints: HINTS: PASS (run 3291fced12). Bare-handed fights: FIGHT: PASS (run 6797aff36d)
+- Getting out of cars, whose check now also asks that whoever is dug out stands in no wall: WAYOUT: PASS (run f9a919a9eb)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run a0987b7bdc)
+
+**Not verified.** Windows. Nobody has heard the hum: the check reads its pitch. The pose was looked at in still pictures, from outside and through the player's eyes, not in motion. A person thrown by a full charge. A pad's trigger goes through the same code; no check holds it. A lost message is tried with the host striking and the guest looking on, not the other way round. Climbing, swimming or stepping on a board with the button down, pressing before the fist is out, and the hint with free hands are mended but not tried.
+
+**Falls short.** No ground slam and no guard with it. Another weapon's blow cannot be wound up until its file says so.
+
+**Backlog.** For walaby to feel: how long it takes to fill (1.2 s) and how far a full one throws.
+
+## Windows 874 (2027-01-01 05:47): police cars on a chase go round other people instead of through them
+
+*Written by Claude, in a cloud session. walaby reported it from play on 2026-12-13 (NAM-134): a police car came in behind a man in traffic, siren on, drove into the back of him and went on pushing him around.*
+
+**Version.** 0.1.1106.
+
+**What a player now has.** A police car on a chase goes round the cars and people in its way, or brakes behind them when there is no room. That holds for the police after a player and for the police chasing somebody else in the traffic, which is most likely what was seen. Held up in a jam near you, the crew get out and come on foot.
+
+**What was wrong.** A unit steered straight for the next corner of its route and looked at nothing between. In a chase of somebody else the police car also braked too late for the one it was after: it only slowed within 17 m, from up to 24 m/s.
+
+**What changed.**
+- `mods/base/scripts/police.gd`: `make_way` looks, a few times a second, for everybody within 90 m who is not the quarry, not wanted and not the police: cars, people, and other players on foot. It picks the side with room, and never comes up faster than it can brake from. `_meets` brakes for those who will cross its way in the next second and a half. Held up with no way round for 3 seconds, the crew get out if their quarry is within 35 m and has stopped. A wreck or an empty car with no way round it is pushed aside slowly. `back_out` looks behind when reversing.
+- `mods/base/scripts/chases.gd` uses the same, and keeps a distance it can stop in from the driver it is after. It gives up after 12 seconds stuck in a queue, or 25 seconds after telling somebody to pull over if it cannot reach them; the driver goes on.
+- `mods/base/police/response.json` ("make_way", "held_out", "held_within") and `chases.json` ("held_for", "stop_for") hold the numbers.
+- `tools/spare_traffic.gd` (new, in the sweep): thirteen cases on a pad, one more with a guest, and two counts in real traffic that judge nothing. Made fault `--spare-break=ram`.
+
+**Verified.**
+- The cases on the pad: SPARE_TRAFFIC: PASS (run 99248829b6, with --audio-driver Dummy, on main 4c23dada8)
+- The same the old way: SPARE_TRAFFIC: FAIL (11) (run 41dac7bf34, with --audio-driver Dummy, made fault --spare-break=ram)
+- A guest on foot in the way, not wanted: SPARE_TRAFFIC: PASS (run 6cdc6e56b4, with --audio-driver --spare-guest Dummy ..., on main 4c23dada8)
+- A police car against a wall (Windows 859): WEDGED_UNIT: PASS (run 2447ed70e0, with --audio-driver Dummy, on main 4c23dada8)
+- Chases by car: PURSUIT: PASS (run 861c173738, with --audio-driver Dummy, on main 4c23dada8)
+- The climb to six stars: WANTED: PASS (run 73ffd17c77, with --audio-driver Dummy, on main 4c23dada8)
+- The police, arrests, and taking turns to fire in the street at four stars: POLICE: PASS (run a8ed48507a, with --audio-driver Dummy, on main 4c23dada8), ARREST: PASS (run cb7a6803eb, with --audio-driver Dummy, on main 4c23dada8), FIRE_TURNS: PASS (run 19f933e71e, with --audio-driver Dummy, on main 4c23dada8)
+- Chases of other people, a car, a runner, what is left after, and a player taking the police car: CHASES CAR: PASS (run ed21882a97, with --audio-driver Dummy, on main 4c23dada8), CHASES RUNNER: PASS (run 9491ab9789, with --audio-driver Dummy, on main 4c23dada8), CHASES AFTER: PASS (run 5c79f6950c, with --audio-driver Dummy, on main 4c23dada8), CHASES TAKE: PASS (run b598ac44ba, on main 4c23dada8)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4056761e61, with --audio-driver Dummy)
+- Counted: how often a police car after a player drove into somebody in the old town's traffic, 170 s a run: once in 411 s of driving now, at 3.1 m/s (run 8d6dfa3220), and once in 389 s the old way, at 7.9 m/s (run c3d0d90785). One run each says little. All the runs together: 28 times in 1,790 s the old way (4 runs, 2 of them on main), and 2 in 1,178 s with this (3 runs, two on earlier commits of it, before the last mends).
+- Counted: the same for the police after somebody else: once in 340 s now, at 2.5 m/s (run a0fac73a82), and 7 times in 243 s the old way (run 1af2fb5350), pushing for 17.4 s. All together: 45 times in 1,019 s the old way (4 runs), and 2 in 881 s with this (3 runs).
+
+**Not verified.** Windows, the real map's streets, hills, and how a chase feels to drive in. A guest's own screen: the host decides where police cars go, and the guest was only stood in the way.
+
+**Falls short.** The looking costs about 0.1 ms a unit a step in the cloud. It knows solid things and people, not sidewalks, drops or water. Behind a jam that never clears, with the quarry 35 m or more away, the crew stays in the car. A police car that was stuck three times in one place can, held in a queue later, push the car behind it slowly. All on NAM-179.
+
+**Backlog.** NAM-179, and the police car of such a chase still being put down about 26 m behind somebody whether or not a player is looking.
+
+## Windows 866 (2027-01-01 06:06): a car that scrapes along a bridge's rail no longer catches on it and flips
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1107.
+
+**What a player now has.** On the four bridges with a rail on their curb (the west, the north-west, the east and the south), a car that slides along the rail keeps sliding. Before, it could stop dead at 20 m/s, and sometimes it was thrown on its side and left leaning. Nothing looks different.
+
+**What was wrong.** What a car touches there was a row of square boxes, each up to 4 m long, end to end. Their faces were level, but a car's corner pressed a little into one box met the end of the next. It has been so since those rails were put in (Windows 836).
+
+**What changed.**
+- `core/ways.gd`: each piece of a deck's curb rail runs on 0.5 m into the next, its faces drawn in and its top brought down on the way, so no corner stands at a joint. The piece that slopes down at a bridge's end does the same.
+- `tools/bridges.gd`: cars scrape along that rail and off the bridge, twelve a bridge, at 20 m/s and 10 degrees. One fails that stops on the rail, loses more than 4 m/s in one step, climbs, goes over the side, rests off its wheels or cannot drive away. One of those four bridges with no rail fails too. Stricter: every run of the bridge check now has them. Made fault `--bridges-break=seams`.
+- `tools/bridge_edges.gd`: reads the new pieces as they are, sloping top and all. Neither stricter nor looser.
+- `tools/sweep.json`, `docs/testing_catalog.md`: the scrapes by themselves; more time for the far part of the north-west bridge.
+
+**Verified.**
+- Forty-eight cars scrape along the four bridges' rails, `--bridges-scrape-only`: BRIDGES: PASS (4 verdicts) (run 7cf94ea548, on main 30fa3c94d)
+- The square boxes put back: BRIDGES: FAIL : west_bridge scrapes; north_west_bridge scrapes; east_bridge scrapes; south_bridge scrapes (run 42e2ce89ab, made fault --bridges-break=seams)
+- A traffic car over each of the four bridges, six cars sent into the rail of each at 30 degrees, and the scrapes, `--bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge`: BRIDGES: PASS (12 verdicts) (run bb0d9a65d5, with --bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge, on main 30fa3c94d)
+- The same on the far part of the north-west bridge: BRIDGES: PASS (3 verdicts) (run 292e0d4f3b, on main 30fa3c94d)
+- The old highway's bridge: BRIDGES: PASS (2 verdicts) (run a2b7eef147, on main 30fa3c94d)
+- Every bridge and ramp, the rail whole, drawn and solid, and not past the bridge's end: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run b8b3078304, on main 30fa3c94d)
+- The rail's solids with gaps at the joints: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run a922c594e1, made fault --bridgeedges-break=gaps)
+- The rail's solids upright where the rail turns down: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 481c242d87, made fault --bridgeedges-break=ends)
+- The grass put back, as it was: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run b5d2eb4fa7, made fault --bridgeedges-break=grass)
+- The lamps left where they were: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 7f963afc2c, made fault --bridgeedges-break=lamps)
+- No rail: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 5e5adb7b41, made fault --bridgeedges-break=barrier)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run dae86d0ab9, with --fixed-fps 60, on main 30fa3c94d)
+- The rails of the other bridges: RAIL_LOOK: PASS (run 655e4a76f4, on main 30fa3c94d)
+- The roads on land with the same look: ARTERIAL: PASS (run aa4af2c75f, on main 30fa3c94d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dbdc0f9c7d)
+
+**Not verified.** Windows, for this piece by itself. Cars that scrape along coming onto a bridge, or over its crest. Any car but the sedan. What a guest sees of a car against the rail: the host decides it. Frame time; there are as many pieces as before.
+
+**Known.** From a bend of about 7 degrees between two pieces the tip of one would start to show on the inner side, and a piece beside an opening would run on into it. The four bridges are straight and have no such opening.
+
+**Falls short.** A car driven dead straight at the sloped tip of the rail can still climb it and hang there. That is the next piece (Windows 860).
+
+**Backlog.** Windows 860. The other rails laid as square boxes, on land and on the highways (Windows 871). The driver who is put on the ground under a bridge (Windows 836).
+
+## Windows 871 (2027-01-01 06:20): a car scraping along a highway's rail or a bridge's wall slides on
+
+*Written by Claude, in a cloud session. A second AI read the change and found two of its faults, both mended here.*
+
+**Version.** 0.1.1108.
+
+**What a player now has.** Scrape along the crash barrier of a motorway or a ramp, along the median, or along a bridge's concrete wall, and the car slides on. Before, it often stopped dead or was thrown on its side: of 144 test cars on seven such places, 111 did. It is the fault Windows 866 mends on the rail of a bridge's kerb, here on all the others.
+
+**What was wrong.** A rail is drawn in one piece, and was solid as square boxes laid end to end. A car pressed on one met the corner of the next.
+
+**What changed.**
+- `core/ways.gd`: every swept rail (`_sweep_rail`) and every bridge wall (`_fitted`) is solid in pieces that run on into each other (`_lay_solids`, `_lapped` from Windows 866). Where the run bends, the face on the outside draws in further so that no corner stands out, and the one on the inside runs on straight into the next piece. A swept rail's solids follow the very run that is drawn: 1,755 m of solid for 1,773 m of rail round the ring's sharpest bend. Their old places are no longer worked out.
+- `core/square.gd`: a thing laid along a road may bring its solid another way ("bare").
+- `tools/rail_scrape.gd` (new): cars sent at 20 and 30 m/s into the rail of nine highway places and a bridge's kerb rail, both ways along the road, and held on it. Each must come 50 m along it, if the rail is that long, and none may lose 6 m/s in a tenth of a second (more where the road itself has a corner), be thrown on its side or go over. `--scrape-break=seams` gives the square boxes back. Three rows in `tools/sweep.json`. It runs with `--bake=off`: a square read back from the kept city's files is not built, and the check could not see its rails.
+- From the review of Windows 854: `core/baked.gd` tells two roads of one width apart when their lanes and parking differ; `core/square.gd` keeps scattered trees as far from a wider shoulder as hedges; `tools/bridges.gd` and `tools/check_lines.py` ask a way for its own shoulder in one more place each.
+- Two old checks read the new shape: `tools/rail_look.gd` now counts metres of solid, within a tenth, where it counted boxes within a fifth (stricter), and runs with the kept city off, as above. `tools/tighten.gd` takes a lapped piece's middle as it took a box's (the same).
+
+**Verified.**
+- Motorway, the ring's 16.8 degree bend and both faces of the medians: RAIL_SCRAPE: PASS (run e106113328)
+- A ramp, its corner and its mouth: RAIL_SCRAPE: PASS (run dac3b58ba3)
+- Two bridges' walls, and a bridge's kerb rail: RAIL_SCRAPE: PASS (run 6c0b7abd6b)
+- The same three with the square boxes back: RAIL_SCRAPE: FAIL : motorway, ring_bend, median, ring_median (run 64b752ca2f, made fault --scrape-break=seams), RAIL_SCRAPE: FAIL : ramp, ramp_corner, ramp_mouth (run 6131538af9, made fault --scrape-break=seams), RAIL_SCRAPE: FAIL : motorway_bridge, highway_bridge (run 3135fa0fa7, made fault --scrape-break=seams)
+- The kerb rails of Windows 866: BRIDGES: PASS (4 verdicts) (run cf1c5714b9, history: on main ab25f088d, and since then: tools/bridges.gd)
+- Every long bridge, a traffic car over it and cars sent into its sides: BRIDGES: FAIL : row_6_1; row_6_1 rails (run a4ae35cde8, history: on main ab25f088d, and since then: tools/bridges.gd). Red, and landed all the same: the sweep's list names row_6_1, a road whose river piece is not in, so it has no bridge; the same on main. No other bridge is at fault
+- Every bridge's rail, lamps and sidewalk: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run a0e6cebbce, history: on main ab25f088d, and since then: tools/bridge_edges.gd)
+- The rails as drawn, and the length of their solids: RAIL_LOOK: PASS (run 9de9101bd3, on main ab25f088d)
+- Rails not swept: RAIL_LOOK: FAIL (drawn, solids, joined, ends) (run 163a54b693, made fault --tighten-make=unswept)
+- Roads over each other and rails on decks: TIGHTEN: FAIL (1673) pavement 86, water 0, rail 1531, junction counts 56 (run 96dd652a85, on main ab25f088d). Red, and landed all the same: the same faults as on main. Oxgate's gorge bridge, which has its rails from its own model, is written as 369 lines instead of 193, for the same 387 places
+- Kerbs: KERBS: PASS (run 562f593781, on main ab25f088d)
+- Drawing: DRAWS: PASS (run 0cac14c0dc, on main ab25f088d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dfcab237f6)
+
+**Measured.** Building the roads of 536 highway squares, on a cloud machine without a graphics card, four times each way: 10.9 to 11.0 s against 11.8 to 12.1 s with the square boxes, the longest single step 14 ms against 24 ms.
+
+**Known.** Where a bridge's wall begins, its blunt end stands about 0.8 m nearer the road than the land's rail before it, so a car scraping along that rail can meet it head on. It was so before; a piece of its own.
+
+**Not verified.** Frame time and a drive on Windows. What a guest sees: the rails are built the same way on each machine, from the map. Nothing of it can be seen, so no pictures. The full sweep.
+
+**Backlog.** The start of a bridge's wall. The highway's worn surface and its junctions, one at a time (NAM-128).
+
+## Windows 870 (2027-01-01 06:27): a car that loses a part while it is drawn plain goes back to its whole self
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1109.
+
+**What a player now has.** A car more than 60 m away is drawn as one plain shape (Iteration 809). If it crashed out there and a part came off for good, it stayed stuck that way: whole and undamaged from afar, its lamps never seen, and the game tried again in every frame. Now it goes back to its real parts at once.
+
+**Why.** `_off()` in `core/far_car.gd` put each part into a typed variable before it asked whether the part was still there. For one that is gone that is an error, and the rest of the step was left undone.
+
+**What changed.**
+- `core/far_car.gd`: a part is asked first, in `_off()` and in `_on()`.
+- `tools/far_car.gd`, `tools/sweep.json`: FC8, a car that has lost a part is lit and then dark again. Made fault `--farcar-break=gone`. Stricter.
+
+**Verified.**
+- Every case, with a part gone: FARCAR: PASS (run fa09ff0a2a)
+- The part not asked first, as before this entry: FARCAR: FAIL (1): FC8 a part gone, lights on (run 3c6eba08c7, made fault --farcar-break=gone)
+- The far shape kept whatever happens: FARCAR: FAIL (10): FC2 lights on; FC3 at the wheel; FC4 moving; FC6 the same with its lamps on; FC6 the same with a siren; FC6 the same with a player aboard; FC8 a part gone, lights on; FC5 no real hurt: health 14 [cut: 54 characters more in its log] (run bbf98b721f, made fault --farcar-break=keep)
+- With a guest, on the guest's own copies: FARCAR host: done (the guest judges): PASS (run 4370d47cf4)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c4c47a41c7)
+
+**Run on another machine.**
+- The Windows PC, commit bf0064d07 (the rail end post, not landed), run cfc78b1b18: 16 cars crashed into a bridge's rail, and this error was written 465 times. That is how it was found. That run has not been repeated with the mend.
+
+**Not verified.** Windows with this change. A crash itself: the check takes the part away by hand, and does not knock it off.
+
+**Backlog.** Repeat the rail run on Windows on top of this.
+
+## Windows 873 (2027-01-01 06:41): sedans and pickups keep their bumpers from far off, and the helicopter check tells a car from a bumper
+
+*Written by Claude, in a cloud session, for the cars that seemed to pop in at about 108 m (NAM-126).*
+
+**Version.** 0.1.1110.
+
+**What was wrong.** The helicopter check said cars appear at about 108 m. They do not. A sedan's and a pickup's own files drew their bumpers only nearer than 110 m, and every other car's are drawn at any distance. So a bar about 14 pixels wide came on at each end of a car that was already there. By day a parked car is one plain mesh with its bumpers from far off, so it showed only for a second or two after its square woke. At night a car with its lamps on has no such mesh, and its bumpers came on every time.
+
+**What changed.**
+- `mods/base/figures/sedan.json` and `pickup.json`: the bumpers are drawn to 400 m, as the lamps and the glass are.
+- `tools/far_car.gd`, new FC9: no outside part of a standing car may be cut where it is still 5 pixels across on a 1080-line screen. Its made fault is `--farcar-break=bumpers`.
+- `tools/heli_popin.gd` tells apart a whole car ("car"), a piece of one ("car part"), and a car put on or taken off where something solid hides it ("car behind something", told and not counted). A car going from its parts to its far mesh in one look is a swap, not a pop.
+- It gives the game a 16:9 screen when there is no window. The screen nobody sees is square, and the traffic goes by each player's view, so cars at the sides of the tool's wide look were taken away in plain sight of it.
+- Its rows in `tools/sweep.json` make the far meshes a window makes (`--farcar-make`).
+- The helicopter check got looser by the swaps and the hidden cars, and nearer to what a window draws by the far meshes. Its limit is the same, 100 a minute. `farcar` got stricter by FC9.
+
+**Verified.**
+- A car, its far mesh and its parts: FARCAR: PASS (run fca75c6488)
+- The old cut put back: FARCAR: FAIL (1): FC9 base:van bumper_f at 110 m is cut while 14.3 pixels across (under 5) (run 647f2f1943, made fault --farcar-break=bumpers)
+- The far mesh kept whatever happens: FARCAR: FAIL (10): FC2 lights on; FC3 at the wheel; FC4 moving; FC6 the same with its lamps on; FC6 the same with a siren; FC6 the same with a player aboard; FC8 a part gone, lights on; FC5 no real hurt: health 14 [cut: 54 characters more in its log] (run 6d003777e1, made fault --farcar-break=keep)
+- The helicopter, two routes and two heights: HELIPOPIN: PASS (run 25c7568ca2, on main 79e331a33)
+- The helicopter, every route and height: HELIPOPIN: PASS (run 4294d535b6, on main 79e331a33)
+- Squares shown at once, as before they faded: HELIPOPIN: FAIL (1) (run 375be7e36b, made fault --square-fade-old)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c61d5189d8)
+- Counted: FC9 on the car files as main has them, 14.2 pixels (at most 5); on these, 3.9.
+- Counted: the middle route at 40 m, 10 s each, pieces of cars coming on a minute: by day 138 before, 24 after; at 23:00, 144 before, 18 after.
+- Counted: the cost, on Oxgate's Main Street at 23:00 with 65 sedans and pickups within 300 m: 1,739 draws before, 1,739 after. Past 60 m all of them were one mesh there.
+- Looked at: twelve sedans and pickups with their lamps on, 130 m off, by day, before and after, drawn with OpenGL in the cloud (`--farcar-look=bumpers`, a new picture run): bare noses before, bumpers and number plates after.
+- Counted: the cost where the cars are lit and so not one mesh. That view: 27 draws more by day and 60 at 23:00 for the twelve, so up to five a car. On a drive along Oxgate's Main Street at 23:00 with the traffic moving: 4 to 27 such cars, of every kind, between 110 and 400 m, all round, and never over 214 bumper draws among them; those of kinds that had no cut were drawn before too.
+- Looked at: the same view on the Windows PC (Direct3D 12), made at 99406e4ac: through the long lens the sedans' and pickups' front bumpers and plates are there, by day and at 23:00, and the pickups' rear ones. Through the game's own lens the cars are about 20 pixels wide and little can be told.
+- Counted: on that PC, 59 to 89 draws more for the twelve cars. The first reading was still loading and is left out.
+
+**Not verified.** What the draws cost on Windows: every reading there sat at 60 frames a second, so a small cost would not show. No guest flew. FC9 sees the kinds that stand where the check looks: sedan, pickup, van and police car.
+
+**Left.** In the whole check four changes of a whole car were seen in plain sight: two at 54 to 58 m, probably the swap to the far mesh falling in two looks, and two cars coming on over 330 m off, 12 to 14 pixels across. Not looked into. Shop signs come on at about 114 m, and the far view's boxes change at about 650 to 750 m.
+
+## Windows 875 (2027-01-01 06:52): a fist held back lets go when you look away
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1111.
+
+**What a player now has.** With the power fist wound up, switching to another window ends the charge with no blow. Before, the arm stayed back until the next click, or struck by itself. On a slow line, a friend's second charge is no longer wiped from your screen when word of their first blow comes late. The pad's hint names whatever button you gave to striking.
+
+**What changed.**
+- `core/player.gd`: the window losing the keyboard drops the charge. `mods/base/hints/wind_up.json`: the pad's line takes the button from the settings.
+- `core/combat.gd`: the host sends each blow with the number of the charge it let go and how far that was; a machine ends only that one. A click the host refuses as too soon is told to the guest, for a guest who does not show its own blows at once.
+- `core/main.gd`: `--fistcharge` leaves the real mouse alone, as the other checks do. In a window its first made-up click was swallowed: on Windows the last build's check failed C1 for that, not for the fist.
+- `tools/fist_charge.gd`: C10, C11 and C12 for the three faults above. C9 looks at the guest too, and a guest that does not answer is a failure. Stricter. `tools/talk.gd`: each line of "Wyn's your uncle" must be there with its own jobs. Stricter.
+
+**Verified.**
+- The charge, a host and a guest: FISTCHARGE: PASS (run 1a87cb31c2)
+- The last build's fist with the new check: FISTCHARGE: FAIL (4) (run 38dd91d53c, C10 for the host and for the guest, C11 and C12)
+- The charge in a window, the host alone: FISTCHARGE: PASS (run d50d893a0f)
+- Hints: HINTS: PASS (run 5a09780ba2). Talk, a host and a guest: TALK: PASS (run 2cb026dd6c). Heavy weapons: HEAVY: PASS (run 0f5f92dd7f)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 68bc3ef64d)
+
+**Not verified.** Windows. Really switching windows: the check sends the player the same notice the system would. The pad's hint by eye.
+
+**Falls short.** On a very slow line, a late word that an earlier charge has stopped could still end a guest's new one in its first moments, before the host has numbered it.
+
+**Backlog.** As before, for walaby to feel: how long the fist takes to fill (1.2 s) and how far a full one throws.
+
+## Windows 857 (2027-01-01 06:50): one drive and one helicopter flight, run on two builds, say whether a change made the game freeze or let walls come in late
+
+*Written by Claude, in a cloud session, for walaby's word to stay vigilant as the map grows in detail and size (NAM-126).*
+
+No version: nothing in the game changes.
+
+**What changed.**
+- `tools/drive_compare.py` is new. `run` makes two fixed drives (Oxgate's Main Street; from the west to downtown, under the west bridge at ground level, not over its deck) and two helicopter flights (a held clear sky, a held storm) and keeps their logs. `compare` sets two builds' logs side by side and says at the end whether anything got worse, what and where, or that it cannot tell. It refuses a log made in a copy with missing files or failed scripts. A freeze that no earlier run had near that place, or one grown to over 1.5 times as long, is named with its place, and then, if nothing else is over a limit, the last line says WITH NEW FREEZES and the exit code is 3, not 0. It also judges the time lost in all frames of 50 ms or more after the first five seconds. Given two runs of the earlier build, it holds the later one against the worse of them, so one bad earlier run loosens it. `film` flies both flights in a 1920x1080 window to be watched. Every copy it starts is silent.
+- It stands on what was here: `--longdrive` (pool P3) and `--helipopin` (item 315). Both still work.
+- It refuses to judge runs made in another window, with other settings or with other switches (unless one side is marked as a made fault), and drives that began while the computer was busy (it looks once, just before the run, not during it) or whose load Windows did not tell. Nothing it runs starts while another copy of Godot or Blender does, and it looks before each. Idle helpers such as "blender-mcp" are not counted as one. Each log carries the commit, the window, the card and what else was running.
+- `tools/longdrive.gd` prints its settings and where each frame of 50 ms or more fell, with the district, in order, up to 1,000 of them; a log with that many is refused, since a later freeze could be missing from it, and so is a log that does not place its own longest frame. `tools/heli_popin.gd` prints its settings, counts walls, roads and ground apart from cars and small things, and has `--helipopin-watch`. `tools/run_settings.gd` writes the settings line. No limit of either check changed.
+- `tools/sweep.json` runs the self-test as `drivecompare`.
+
+**Verified.**
+- The judge on made logs: DRIVECOMPARE_SELFTEST: PASS (33 cases) (run e93f2fdec9, on main 79e331a33)
+- The judge with its eyes shut: DRIVECOMPARE_SELFTEST: FAIL : freezes gave 0, not 1; freezes: its new freezes were not told, or some were made up; a freeze at the start gave 0, not 3; a freeze at the start: its new freezes were not told, or some were made up; [cut: 603 characters more in its log] (run 10e902c324, made fault --break=blind)
+- One build against itself, the drive to downtown, two earlier runs and a third: DRIVECOMPARE: PASS (run ef5bb6e497, on main 79e331a33)
+- One build against itself, both flights, one run each side: DRIVECOMPARE: PASS (run 27f192851d, on main 79e331a33)
+- The old train freeze put back, people's bodies worked out in both runs: DRIVECOMPARE: FAIL : city, freezes (frames of 100 ms or more): 8.0, was 1.0; city, the longest frame after the start, ms: 250.8, was 111.2; city, time in frames of 50 ms or more, ms: 2754.9, was 1556.1 (run d8987f3fca, the one side run with --trainarrive-break=whole)
+- Squares shown at once, as before they faded: DRIVECOMPARE: FAIL : flight_clear, walls, roads or ground popping in, a minute: 364.0, was 57.0; flight_clear, everything popping in, a minute: 467.0, was 138.0 (run 81dc567159, the one side flown with --square-fade-old)
+- The drive check itself, run alone in the cloud: LONGDRIVE: FAIL (1): D1 the city's step (run 20faa6b7bf, on main 79e331a33). Red, and landed all the same: four steps over 12 ms, three allowed: 32.7 ms as the building sw_h_35_12 is put up, and three pieces of street, 13 to 15 ms. Nothing this entry changes is in those steps.
+- Read: the same drive twice on the build without this tool: two and three such steps, the building in both, 33.0 ms once and 16.5 and 16.3 ms the other time. Eleven runs earlier in the night, in whole copies: nine had one to three, two had four and five. So it is at its edge. No limit was moved. The building's step is the check's own: without a window the game reads every model on the main thread unless told `--models=thread`, and a player's game reads them on others. With that switch the building is gone from the list and pieces of street take its place: five steps, 12 to 16 ms, one run.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3a5b8c4f84)
+- Read: where those comparisons' logs come from. All were made without a window in the cloud: the flights from main 0f8d3c50e, the drives from main 04ee2b394.
+
+- Read: both drives and both flights on the Windows PC, made at b57b561e2, an earlier state of this tool, each once on the same build, and the drive to downtown a third time with the first-rain fix undone on a dry day. Every number stayed inside its limit. The widest apart were frames over 33.3 ms on Oxgate's Main Street (143 and 99, 1.44 times, 1.5 allowed) and the time lost downtown (4,687 and 3,538 ms, 1.32 times). So no limit moved.
+- Read: those logs needed two things left out by hand before they could be judged. The tool took two idle helpers for a running game, mended since. And one drive held 249 script errors from `core/far_car.gd` line 109, which main had then: Windows 870 has mended it since.
+- Read: on that PC one build against itself still names one new freeze each time, 138 and 149 ms, in another place. The catalogue says to run again and believe the one that comes back.
+
+**Found by it.**
+- A copy of the game whose import is not whole still runs, with painted buildings missing, and freezes ten times as often: 42 and 27 freezes in a drive that has one in a whole copy. Nothing said so but the engine's own error lines. The tool now refuses such a log and says to import again.
+- In a held storm, no building or ground popped in nearer than the rain hides (320 m) in two flights of 40 s; in a third, one piece of street did. Looked at: 20 pictures from the air over the Circle, drawn with OpenGL in the cloud: the towers come through the rain little by little.
+- Under a clear sky the shorter flight was red on main before the bumpers' entry (Windows 873), which came of this: most of what it called cars, about 108 m off, were bumpers of cars already there. With that in: HELIPOPIN: PASS (run 94e46da2ea, on main 79e331a33). What is left there is the far view's boxes changing at 640 to 1,100 m, and the adverts.
+- On the Windows PC the drive to downtown froze three times in each of three runs (102 to 149 ms), each time at 10 to 13 s, west of the warehouses, and at 104 to 106 s, past downtown. The first is the physics engine itself, about 75 ms in all three runs; the second is scripts in the physics step, 82 to 96 ms. Neither is the city being put up. Not looked into.
+- In a lightning flash the sky goes white and the air below it stays grey, so the horizon shows as a hard straight line. Seen on the Windows PC too, clearest from 150 m up. Its film showed no tower or wall coming in all at once in the rain.
+
+**Not verified.** Nothing ran on Windows with the tool as it is now: its looks at what else runs there are read from the code and made logs. How busy the disk was is not measured off Windows.
+
+**Falls short.** Freezes in the flights are not judged, and walls that come in late during a drive are not counted. The flights count what comes in at once. They do not see a fade that is ugly, nor a wall that shows through the rain by its colour: that is for the film.
+
+## Windows 876 (2027-01-01 07:22): no tree stands in a town's street
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1112.
+
+**What a player now has.** Oxgate's southernmost street and the one up its south-east side are clear. Trees stood in a lane of each, for 180 m of the first, and a car stopped dead at them.
+
+**What was wrong.** The forest round the map keeps its trees 11 m off the edge of every highway and country road, which are the map's "ways". A town's own streets run on the squares' lines and are no ways, so it knew nothing of them. The map robot (pull request 25) found it on its drive.
+
+**What changed.**
+- `mods/base/ways/edge_forest.gd`: no trunk within 18 m of the middle of a town's street, which is the same 11 m from its edge. Trees along highways and country roads stand where they did.
+- `core/square.gd`: the country's own trees kept off a street along a square's side, but not off one that only turns or ends at its corner. Three trees in the whole map stood there, in three squares; the corner is kept clear now.
+- `tools/forest_streets.gd` (new): plants every open square beside a town's street with the game's own code and measures each trunk to the nearest street. `--streets-break` keeps no room, as it was: 61 trees too near in 5 squares of Oxgate, 42 of them in a lane, and the three on corners. A row in `tools/sweep.json`.
+- `tools/forest_plant.gd` was red on main: two of its four tiles hold no trees any more, and the other two fewer than the 300 it asks for. It now plants four full tiles of the same forest, 539 to 567 trees each. Its limits are as they were.
+
+**Verified.**
+- Every town street in the map, 529 squares: FOREST_STREETS: PASS (run 5fef2a1f6c)
+- The same with no room kept: FOREST_STREETS: FAIL (2) (run 1e16a2e50e, made fault --streets-break)
+- The forest still plants quickly, and its trunks are solid: FOREST_PLANT: PASS (run 346a964bfd)
+- The same with the trunks put into the world first: FOREST_PLANT: FAIL (4) (run 52efe7d865, made fault --plant-break)
+- The forest round the whole map, its river openings and its tiles as a player moves: FOREST: FAIL errors=86 (run cf6647473c). Red, and landed all the same: the same 86 faults as on main, line for line: squares at the map's south-west edge without trees, which the check expects to have some. Why is not looked into. Its counts of trunks and tiles at ten places are the same as on main
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 87015e280b, on main f24ac28d4)
+
+**Run by hand.** The map robot drove a sedan along the street. Before: trees stopped it again and again, and it lost four cars. After: one car, end to end, nothing hit.
+
+**Not verified.** Windows. Pictures before and after are from a cloud machine, whose colors are not the game's. A guest plants the same trees from the same numbers; not watched in a second game. The full sweep.
+
+**Backlog.** The lane where Axis West meets the Circle, beside a shop front's corner: mended on a branch, and lands after Oxgate's pieces, which change the same map file. The six small review notes on pull request 80.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

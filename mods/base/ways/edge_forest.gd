@@ -7,6 +7,7 @@ const West := preload("res://mods/base/ways/west_forest.gd")
 const Batch := preload("res://core/batch.gd")
 const MAP := Rect2(-10050, -10450, 20000, 20800)
 const TILE := 200.0
+const CORNERS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
 const BAYS := [
 	[[-9200, 1350, 975], [-3300, 810, 610], [5500, 1170, 880]],
 	[[-5240, 890, 985], [4210, 1090, 955]],
@@ -17,6 +18,7 @@ var city: Node
 var hill := FastNoiseLite.new()
 var profile: Array[PackedFloat32Array] = []
 var banks := {}      # square -> centreline segments with a protected width
+var street_room := 0.0 if "--streets-break" in OS.get_cmdline_user_args() else 18.0    # (the flag: tools/forest_streets.gd's fault) no trunk nearer a town street's middle line: its half width (7 m) and the 11 m kept from a way's edge
 var live := {}       # tile -> node (null for an empty tile)
 var detail := {}     # tile -> 0 distant, 1 middle, 2 close
 var queue: Array[Vector2i] = []
@@ -198,8 +200,24 @@ func clear_at(k: Vector2i, p: Vector2) -> bool:
 			return false
 	if city.earth != null and city.earth.bare_at(p.x, p.y):
 		return false             # rule 6 (core/earthworks.gd): nothing planted inside a bare earthwork's first line (a trunk stood in Oxgate's launch ramp)
+	if street_distance(k, p) < street_room:
+		return false             # a town's own streets run on the squares' lines and are no ways: trees stood in Oxgate's southernmost street
 	var local := p - Vector2(k) * 100
 	return city.way_edge_distance(k, local.x, local.y) >= 11
+
+
+# Metres from p, in square k, to the middle of the nearest street that runs along k's sides or ends or turns
+# at its corners. INF with none.
+func street_distance(k: Vector2i, p: Vector2) -> float:
+	var best := INF
+	for corner in CORNERS:
+		var j: Vector2i = k + corner
+		for n: Vector2i in city.roads.get(j, []):
+			if city.is_way(j, n) or absi(n.x - j.x) + absi(n.y - j.y) != 1:
+				continue         # (a way's stretch: way_edge_distance has it)
+			var a: Vector2 = city.corner_flat(j)
+			best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, city.corner_flat(n))))
+	return best
 
 
 func _tile(k: Vector2i, level: int) -> Node3D:

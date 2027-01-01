@@ -1,5 +1,5 @@
 {
-  "_about": "Item 303: now and then the police chase somebody else, a car among the traffic or a person on foot, near a player (mods/base/scripts/chases.gd). Merged into the police's settings like response.json; only the 'chases' record is read by the chases. Keys: on (false: never); every [from, to] seconds between one chase's chance and the next; first_after seconds into a game before the first; most chases at once; near [from, to] metres from the nearest player the quarry must be; runner_share of chases that are of somebody on foot; flee_speed times its own pace a fleeing car drives (and it runs every light); behind metres back the police car comes in; lasts [from, to] seconds before it ends; arrest_share of ends that are an arrest (the rest get away); gives_up metres apart at which the police lose them; stays seconds a finished chase's car stands before it is taken away, once no player is within 60 m; gone metres from every player at which it is taken away at once; vehicle and npc what is sent; car_speed and foot_speed m/s the police car drives after a car and after a runner.",
+  "_about": "Item 303: now and then the police chase somebody else, a car among the traffic or a person on foot, near a player (mods/base/scripts/chases.gd). Merged into the police's settings like response.json; only the 'chases' record is read by the chases. Keys: on (false: never); every [from, to] seconds between one chase's chance and the next; first_after seconds into a game before the first; most chases at once; near [from, to] metres from the nearest player the quarry must be; runner_share of chases that are of somebody on foot; flee_speed times its own pace a fleeing car drives (and it runs every light); behind metres back the police car comes in; lasts [from, to] seconds before it ends; arrest_share of ends that are an arrest (the rest get away); gives_up metres apart at which the police lose them; stays seconds a finished chase's car stands before it is taken away, once no player is within 60 m; gone metres from every player at which it is taken away at once; vehicle and npc what is sent; held_for seconds stuck behind other people with no way round, and stop_for seconds of waiting to reach somebody told to pull over, after which the police give it up; car_speed and foot_speed m/s the police car drives after a car and after a runner.",
   "chases": {
     "on": true,
     "every": [120, 300],
@@ -12,6 +12,8 @@
     "lasts": [25, 55],
     "arrest_share": 0.55,
     "gives_up": 160,
+    "held_for": 12,
+    "stop_for": 25,
     "stays": 25,
     "gone": 180,
     "vehicle": "base:police_car",
