@@ -348,7 +348,7 @@ def square(nm):
             x = round(by + (1.6 if x > by else -1.6), 2) if abs(x - by) < 1.6 else x         # (never in line with a door)
             q["things"].append(["base:" + what, x, z, 0 if side == "n" else 180])
         elif what == "bus stop":
-            q["models"].append(("BusStop", "kit_bus_stop_post", x, z))
+            q["models"].append(("BusStop", painted("kit_bus_stop_post"), x, z))
     if fault == "door":
         q["trees"].append(((q["shops"][4]["x0"] + q["shops"][4]["x1"]) / 2, -42.4 * out))
     if fault == "alley":

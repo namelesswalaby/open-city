@@ -3,8 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_town_limit_sign_painted.glb" id="kit_town_limit_sign_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_implement_dealer.glb" id="oxgate_implement_dealer"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_implement_dealer_painted.glb" id="oxgate_implement_dealer_painted"]
 
 [node name="oxgate_edge_n2" type="Node3D"]
 script = ExtResource("block")
@@ -29,17 +28,11 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Dealer" parent="Buildings" instance=ExtResource("oxgate_implement_dealer")]
+[node name="Dealer" parent="Buildings" instance=ExtResource("oxgate_implement_dealer_painted")]
 transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, -4.0, 0, 2.0)
 metadata/pad = "dealer"
 metadata/height = 8.4
 metadata/walk_in = true
-
-[node name="NightGlass" type="Node3D" parent="Buildings/Dealer"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.45
-by_world = true
 
 [node name="TownLimit" parent="Buildings" instance=ExtResource("kit_town_limit_sign_painted")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 27.0, 0, -38.0)

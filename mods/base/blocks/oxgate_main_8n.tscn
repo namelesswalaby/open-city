@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_marks_8.glb" id="oxgate_main_marks_8"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_track_n.glb" id="oxgate_main_track_n"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_signal_tower.glb" id="oxgate_signal_tower"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_signal_tower_painted.glb" id="oxgate_signal_tower_painted"]
 
 [node name="oxgate_main_8n" type="Node3D"]
 script = ExtResource("block")
@@ -42,7 +42,7 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Tower" parent="Buildings" instance=ExtResource("oxgate_signal_tower")]
+[node name="Tower" parent="Buildings" instance=ExtResource("oxgate_signal_tower_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.0, 0, 20.0)
 metadata/pad = false
 

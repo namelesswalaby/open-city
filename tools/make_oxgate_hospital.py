@@ -561,6 +561,9 @@ SIGN_POWER = round(_painted_sign_power() / (PANE_MOST * max(_rgb(SIGN_LAMP))), 2
 NIGHT_LIT = {"oxgate_mall": [("NightSign", "sign_panel", SIGN_DAY, SIGN_POWER if BREAK != "bright" else 1.4)]}
 
 
+PAINTED_LIGHTS = {"oxgate_mall": 7}                         # the painting's: a board on each anchor's front, over its doors and over the entrances, the store windows, the glass by the doors
+
+
 def materials(g):
     """The materials a model is built with, from its own file (the glTF's JSON chunk): what night_glass.gd finds by name."""
     import struct
@@ -576,8 +579,15 @@ def night_lit():
     """Every NIGHT_LIT light is in the scene of each building of its model, on a part the model has, and the model's glass
     is lit at its SHARE: the lights the mall's night needs. --break=dark writes them out: must FAIL."""
     bad, seen = [], 0
+    lists = json.load(open(PAINTED, encoding="utf-8"))["models"]
     for nm, _, text in STAGED:
         for path, g, _, _ in oxgate_painted.buildings(text):
+            kit = oxgate_painted.kit_of(g)
+            if g != kit and kit in NIGHT_LIT:               # a painting: its boards and doors are in its own list, all of them lit
+                seen += 1
+                lit = {} if BREAK == "dark" else lists.get(g, {}).get("lit", {})
+                if lit.get("share") != 1.0 or len(lit.get("windows", [])) < PAINTED_LIGHTS[kit]:
+                    bad.append("%s %s: %d of its %d painted lights, lit at %s" % (nm, path, len(lit.get("windows", [])), PAINTED_LIGHTS[kit], lit.get("share")))
             for node, role, _, _ in NIGHT_LIT.get(g, []):
                 seen += 1
                 part = re.search(r'\[node name="%s" type="Node3D" parent="%s"\]\n[^\[]*?role = "%s"' % (node, re.escape(path), role), text)

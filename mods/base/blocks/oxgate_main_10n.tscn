@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_painted.glb" id="kit_shopfront_wide_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_painted_glass.glb" id="kit_shopfront_wide_b_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_painted_glass.glb" id="kit_shopfront_wide_painted_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_head_office.glb" id="oxgate_beepis_head_office"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_head_office_painted.glb" id="oxgate_beepis_head_office_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_boards.glb" id="oxgate_main_boards"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_marks_10.glb" id="oxgate_main_marks_10"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_signs_10n.glb" id="oxgate_main_signs_10n"]
@@ -167,7 +167,7 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -39.0)
 metadata/pad = false
 
-[node name="Big1" parent="Buildings" instance=ExtResource("oxgate_beepis_head_office")]
+[node name="Big1" parent="Buildings" instance=ExtResource("oxgate_beepis_head_office_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0, 21.1)
 metadata/pad = "shops"
 metadata/height = 24.6
@@ -175,15 +175,6 @@ metadata/walk_in = true
 metadata/front = 17.9
 metadata/wide = 42.0
 metadata/about = "Beepis"
-
-[node name="Lit" type="Node3D" parent="Buildings/Big1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.45
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Marks" parent="Buildings" instance=ExtResource("oxgate_main_marks_10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 50.0)
