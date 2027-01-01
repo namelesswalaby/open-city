@@ -87,10 +87,11 @@ func _physics_process(delta: float) -> void:
 
 ## A moment when the first has been speaking for a second and the second listening for one, and both have as long to go; or -1.
 func moment(speaker, listener, watcher = null) -> float:
-	var bouts: Array = Mods.data("figures")["base:person"].moves.poses.talk.bouts
+	var talk: Dictionary = Mods.data("figures")["base:person"].moves.poses.talk
+	var bouts: Array = talk.bouts
 	for i in (1000 if watcher == null else 4000):
 		var at := 1000.0 + i * 0.05
-		if range(-10, 11).all(func(k): return speaker.speaks(bouts, at + k * 0.1) and not listener.speaks(bouts, at + k * 0.1)) and (watcher == null or (watcher.glance_at(at) > 2.0 and watcher.glance_at(at) < 3.0)):
+		if speaker.gesture(talk, at) == "" and range(-10, 11).all(func(k): return speaker.speaks(bouts, at + k * 0.1) and not listener.speaks(bouts, at + k * 0.1)) and (watcher == null or (watcher.glance_move(at) == "check_watch" and watcher.glance_at(at) > 2.0 and watcher.glance_at(at) < 3.0)):
 			return at
 	return -1.0
 
