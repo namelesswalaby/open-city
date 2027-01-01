@@ -152,6 +152,8 @@ func _check(cars: Array) -> String:
 			return "wrong heading at bay %d" % index
 		if not car.sleeping or car.freeze or car.driver_id != 0:
 			return "bay %d is not asleep and available" % index
+		if car.get_meta("data").get("fade_in", 0.0) != city.stream.get("things_fade", 0.0) or car.fade != 0.0:
+			return "bay %d did not fade in with the square's things" % index
 		var half: Vector3 = car.body_size * 0.5
 		var shape := PackedVector2Array()
 		for sign_pair in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:

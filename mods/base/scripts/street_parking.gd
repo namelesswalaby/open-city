@@ -93,7 +93,7 @@ func _physics_process(_delta: float) -> void:
 	var pose: Transform3D = data.xform
 	pose.origin.y = main.city.surface(pose.origin.x, pose.origin.z)
 	data.xform = pose
-	var car: Node = main.spawn_entity(data)
+	var car: Node = main.spawn_entity(main.city._faded(data))
 	if car:
 		car.sleeping = true
 
