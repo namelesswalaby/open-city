@@ -2,7 +2,7 @@
 
 Run tools/make_region.py first, then this maker. It uses the western glass works' square writer
 with its own table, as the freight row does. All places are in world metres.
---break=cell, lot, post, lane, paving or twice must fail without writing.
+--break=cell, lot, post, lane, paving, twice, gap or dark must fail without writing.
 """
 import importlib.util
 import json
@@ -53,17 +53,30 @@ PAINT = [
     ("Pavement", -7843, 8550, -7839, 8743, M.WALK),
     ("HedgeVerge", -7839, 8550, -7831, 8638, W.GRAVEL),
     ("LoadingApron", -7839, 8637, -7699, 8641.9, W.CONCRETE),
-    ("WestMouth", -7843, 8641.9, -7839, 8648.1, M.ASPHALT),
+    ("WestMouth", -7843, 8641.9, -7839, 8648.1, M.WALK),
     ("BottlingLane", -7839, 8641.9, -7653.1, 8648.1, M.ASPHALT),
     ("WorksLane", -7653.1, 8550, -7646.9, 8648.1, M.ASPHALT),
     ("Bend", -7661, 8638, -7653.1, 8641.9, M.ASPHALT),
-    ("Cullet", -7690, 8553, -7657, 8638, W.GRAVEL),
+    ("Cullet", -7690, 8550, -7657, 8638, W.GRAVEL),
+    ("CulletRoad", -7646.9, 8550, -7637, 8648.1, W.GRAVEL),
+    ("CulletBed", -7637, 8550, -7614, 8642, W.GRAVEL),
     ("CulletEntry", -7684, 8638, -7676, 8641.9, W.GRAVEL),
     ("ShiftWalk", -7826.5, 8648.1, -7823.5, 8714, M.WALK),
     ("OfficeWalk", -7839, 8729.5, -7811, 8732.5, M.WALK),
     ("OfficeStep", -7822.3, 8726, -7819.3, 8729.5, M.WALK),
     ("GateDrive", -7811, 8648.1, -7804, 8738, M.ASPHALT),
+    ("GateEnd", -7813, 8738, -7802, 8741, W.CONCRETE),
+    ("GateApron", -7833, 8714, -7811, 8729.5, W.CONCRETE),
+    ("OfficeYard", -7839, 8726, -7833, 8729.5, W.GRAVEL),
+    ("GateWalk", -7839, 8739, -7824, 8743, M.WALK),
+    ("GateGarden", -7837, 8654, -7829, 8694, M.GRASS),
     ("StaffLot", -7790, 8655, -7662, 8737, M.ASPHALT),
+    ("StaffIsland", -7790, 8718, -7754, 8728, M.GRASS),
+    ("EastIsland", -7690, 8718, -7662, 8728, M.GRASS),
+    ("EastVerge", -7675, 8660, -7662, 8677, M.GRASS),
+    ("WestIsland", -7789, 8669, -7755, 8676, M.GRASS),
+    ("MiddleIsland", -7749, 8669, -7720, 8676, M.GRASS),
+    ("EastScreen", -7713, 8669, -7680, 8676, M.GRASS),
     ("StaffEntry", -7804, 8680, -7790, 8690, M.ASPHALT),
     ("StaffWalk", -7790, 8729.5, -7672, 8732.5, M.WALK),
     ("ClockWalk", -7804, 8729.5, -7790, 8732.5, M.WALK),
@@ -71,6 +84,7 @@ PAINT = [
     ("BikeCourt", -7823.5, 8695, -7814, 8714, W.GRAVEL),
     ("GateStop", -7810.8, 8717.4, -7804.2, 8717.65, M.LINE),
     ("WestStop", -7836, 8642.1, -7835.8, 8647.9, M.LINE),
+    ("EndStop", -7811, 8736, -7804, 8736.3, M.LINE),
 ]
 for x in (-7797, -7733):
     PAINT.append(("Door%d" % -x, x - 2.1, 8637.2, x + 2.1, 8637.4, M.LINE))
@@ -83,17 +97,38 @@ PROPS += [(RACK, -7820, 8705, "s"), (RACK, -7820, 8708, "s")]
 PROPS += [(FENCE, -7833, z, "e") for z in range(8553, 8634, 5)]
 PROPS += [(FENCE, x, 8655, "s") for x in range(-7787, -7666, 5)]
 PROPS += [(FENCE, -7690, z, "e") for z in range(8556, 8632, 5)]
+PROPS += [(FENCE, x, 8738, "s") for x in (-7810, -7805)]
+PROPS += [(FENCE, -7637, z, "e") for z in range(8553, 8644, 5)]
 PARKED = [
     ("sedan", -7780.45, 8663, "s", 1), ("pickup", -7766.95, 8663, "n", 4),
     ("van", -7758.85, 8701, "s", 2), ("sedan", -7744.45, 8706.5, "n", 5),
     ("sedan", -7730.95, 8701, "s", 3), ("pickup", -7704.45, 8663, "n", 0),
+    ("sedan", -7775.05, 8701, "s", 5), ("pickup", -7761.55, 8706.5, "n", 0),
+    ("sedan", -7772.35, 8663, "n", 3), ("sedan", -7736.35, 8663, "s", 1),
+    ("van", -7699.05, 8706.5, "n", 4), ("sedan", -7688.25, 8701, "s", 2),
 ]
 TREES = [
     (-7836, 8569, 6), (-7836, 8602, 6), (-7836, 8627, 6),
-    (-7834, 8662, 9), (-7832, 8682, 7), (-7836, 8708, 8),
-    (-7835, 8737, 6), (-7797, 8664, 7), (-7797, 8713, 7),
+    (-7834, 8662, 9), (-7832, 8698, 7), (-7836, 8708, 8),
+    (-7797, 8664, 7), (-7797, 8713, 7),
     (-7670, 8724, 8), (-7680, 8721, 6), (-7667, 8670, 7),
+    (-7784, 8723, 8), (-7772, 8722, 7), (-7780, 8673, 6),
+    (-7741, 8672, 7), (-7725, 8673, 6), (-7706, 8673, 7), (-7686, 8672, 7),
+    (-7627, 8563, 8), (-7612, 8585, 10), (-7606, 8569, 8), (-7626, 8614, 8),
+    (-7602, 8627, 9), (-7607, 8603, 11), (-7613, 8639, 7), (-7594, 8559, 9),
 ]
+LAMPS = [
+    (-7829, 8649), (-7798, 8639), (-7768, 8640), (-7736, 8639),
+    (-7705, 8640), (-7672, 8639), (-7656, 8623), (-7656, 8591), (-7656, 8558),
+    (-7818, 8670), (-7818, 8697), (-7813, 8728), (-7801, 8735),
+    (-7788, 8674), (-7758, 8674), (-7722, 8674), (-7691, 8674), (-7665, 8678),
+    (-7786, 8694), (-7753, 8694), (-7718, 8694), (-7680, 8694),
+    (-7785, 8726), (-7755, 8726), (-7720, 8726), (-7685, 8726),
+]
+# Keep the lamps behind the walk, facing Second Street. The north end joins
+# the hot end's pavement and the south end turns the corner at the flats.
+STREET = [(-7838.2, z, "w") for z in (8576, 8613, 8633, 8667, 8700, 8741)]
+W.street_lamps = lambda piece: STREET
 P = {
     "title": "The glass works, Oxgate", "key": "glassworks", "ground": M.GRASS,
     "cols": (-78, -77, -76), "rows": (86, 87),
@@ -103,7 +138,7 @@ P = {
         ("BottlingHall", "bottling", -7765, 8590, "s", "the fillers and the case crew, taking bottles off the line"),
         ("TimeOffice", "gate", -7815, 8720, "s", "the timekeeper has the cards ready for the seven o'clock shift"),
     ],
-    "paint": PAINT, "props": PROPS, "cars": PARKED, "lamps": [], "trees": TREES,
+    "paint": PAINT, "props": PROPS, "cars": PARKED, "lamps": LAMPS, "trees": TREES,
     "brush": [], "drives": DRIVES,
     "foot": {
         (-78, 86): [(-41, -49), (-41, 41), (49, 41)],
@@ -171,7 +206,8 @@ def check():
         if path.is_file() and any(g in path.read_text(encoding="utf-8") for g in (GATE, HALL)):
             repeated.append(name)
     ok("each building stands once", not repeated and BREAK != "twice")
-    paving = [q[1:5] for q in PAINT if q[5] == M.ASPHALT and not (BREAK == "paving" and q[0] == "BottlingLane")]
+    paving = [q[1:5] for q in PAINT if (q[5] == M.ASPHALT or q[0] == "WestMouth")
+              and not (BREAK == "paving" and q[0] == "BottlingLane")]
     paving += [(-7857, 8550, -7843, 8750), (-7653.1, 8538, -7646.9, 8550)]
     ok("both drives paved throughout", all(any(a <= x <= c and b <= z <= d for a, b, c, d in paving)
                                             for line in CARS.values() for x, z in rounded(line)))
@@ -183,6 +219,7 @@ def check():
     buildings = [(b[0], rect) for b in P["buildings"] for rect in W.feet(b)]
     objects = [(g, W.box(g, x, z, f)) for g, x, z, f in PROPS if g != BAYS]
     objects += [("tree", (x - .4, z - .4, x + .4, z + .4)) for x, z, _ in P["trees"]]
+    objects += [("lamp", (x - .25, z - .25, x + .25, z + .25)) for x, z in LAMPS + [p[:2] for p in STREET]]
     objects += [(w, (x - 1.1, z - 2.6, x + 1.1, z + 2.6)) for w, x, z, _, _ in PARKED]
     all_objects = buildings + objects
     hits = [(n, m) for k, (n, (a, b, c, d)) in enumerate(all_objects)
@@ -191,7 +228,14 @@ def check():
     ok("clear ground for each object " + str(hits), not hits)
     ok("railway clear", all(W.from_line(box, F.RAIL) >= 20 for _, box in buildings)
        and all(W.from_line(box, F.RAIL) >= 8 for _, box in objects))
-    ok("six parked cars at most", all(len(W.square(name)["cars"]) <= 6 for name in SQUARES))
+    ok("six parked cars per staff square", all(len(W.square(name)["cars"]) == (6 if at[1] == 87 else 0)
+                                              for name, (at, _) in SQUARES.items()))
+    frontage = [p for p in STREET if BREAK != "dark"]
+    ok("street lamps on both squares", all(sum(100 * j - 50 <= z < 100 * j + 50 for _, z, _ in frontage) >= 2
+                                          for j in (86, 87)))
+    walk = [p[1:5] for p in PAINT if p[5] == M.WALK and not (BREAK == "gap" and p[0] == "Pavement")]
+    ok("continuous pavement to the corner", all(any(a <= -7841 <= c and b <= z <= d for a, b, c, d in walk)
+                                               for z in range(8550, 8744)))
     ok("at most 40 paint rectangles per square", all(len(W.square(name)["paint"]) <= 40 for name in SQUARES))
     for name, line in PEOPLE.items():
         obstacles = [(n, box) for n, box in all_objects if n != "TimeOffice" or name != "time office"]

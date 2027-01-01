@@ -1,7 +1,7 @@
 extends "res://tools/oxgate_freight_row.gd"
 ## The glass works on Second Street. The freight row's floor, capsule, clearance and night
 ## checks cover the time office and both closed service doors. Drive the works lane in a sedan.
-## Faults: --break=post at the time office, --break=lane across the lane, --break=gone on the map.
+## Faults: --break=post, --break=lane, --break=gone, --break=dark or --break=gap.
 
 const WAYS := "res://tools/oxgate_glass_works_routes.json"
 const SEDAN := "sedan"
@@ -12,6 +12,80 @@ func _say(ok: bool, what: String) -> void:
 	print("OXGATE_GLASS_WORKS_GAME %s: %s" % ["ok" if ok else "FAIL", what])
 	if not ok:
 		failed += 1
+
+
+## Read the ground shader's rectangles in drawing order. The crossing stripes are paint
+## on the walk. A drive across it must also have a continuous paved crossing.
+func _paved(look: Dictionary, x: float, z: float) -> bool:
+	var colour: Color = look["lot"]
+	for i in int(look["rect_count"]):
+		var rect: Vector4 = look["rects"][i]
+		if absf(x - rect.x) < rect.z and absf(z - rect.y) < rect.w:
+			colour = look["rect_cols"][i]
+	return colour.is_equal_approx(Color("#8d8d88")) or colour.is_equal_approx(Color("#dbdbd4"))
+
+
+func _lit_lamps(cell: Dictionary) -> Array[OmniLight3D]:
+	var lamps: Array[OmniLight3D] = []
+	var root: Node = cell.get("root")
+	if root != null:
+		for light in root.find_children("*", "OmniLight3D", true, false):
+			if light.is_in_group("street_lights") and light.is_visible_in_tree() and light.light_energy > 0 and light.omni_range > 0:
+				lamps.append(light)
+	return lamps
+
+
+func _lot_light(city: Node, k: Vector2i, places: Array) -> void:
+	var lamps := _lit_lamps(city.cells[k])
+	for p: Vector2 in places:
+		var at := _land(p.x, p.y)
+		var on := lamps.any(func(light): return light.global_position.distance_to(at) < light.omni_range)
+		_say(on, "F8 lamp reaches %s at 23:00" % p)
+
+
+func _night_street(city: Node) -> void:
+	Rules.set_value("base:time_of_day", 23.0)
+	main.apply_light(23.0)
+	var player: Node3D = main.local_player()
+	player.set_physics_process(false)
+	for row in [86, 87]:
+		var at := _land(-7850, row * 100)
+		player.global_position = at + Vector3.UP * 2.0
+		city.refresh(true)
+		var waited := 0
+		while waited < 120 and not city.ground_ready(at):
+			await get_tree().create_timer(0.5).timeout
+			waited += 1
+		await get_tree().create_timer(1.0).timeout
+		for col in [-79, -78]:
+			var k := Vector2i(col, row)
+			var cell: Dictionary = city.cells[k]
+			var look: Dictionary = city._ground_look(k, cell["block"])
+			var x := 41.0 if col == -79 else -41.0
+			var gaps := 0
+			for i in range(-100, 100 if row == 86 else 86):
+				var z := i * 0.5 + 0.25
+				if not _paved(look, x, z) or (broke == "gap" and col == -78 and row == 86 and i == 0):
+					gaps += 1
+			_say(gaps == 0, "F6 Second Street %s, %d half-metre gaps" % [k, gaps])
+			var lit := 0
+			for light in _lit_lamps(cell):
+				if absf(light.global_position.x - (col * 100 + x)) > 5:
+					continue
+				if broke == "dark" and col == -78:
+					light.light_energy = 0.0
+				else:
+					lit += 1
+			_say(city.lamps_lit and lit >= 2, "F7 Second Street %s, %d lamps lit at 23:00" % [k, lit])
+		if row == 86:
+			_lot_light(city, Vector2i(-78, 86), [Vector2(-7797, 8645), Vector2(-7768, 8645)])
+			_lot_light(city, Vector2i(-77, 86), [Vector2(-7733, 8645), Vector2(-7650, 8591)])
+		else:
+			_lot_light(city, Vector2i(-78, 87), [Vector2(-7820.8, 8725), Vector2(-7807, 8720), Vector2(-7786, 8685)])
+			_lot_light(city, Vector2i(-77, 87), [Vector2(-7718, 8685), Vector2(-7680, 8685)])
+	player.global_position = _land(-7841, 8700) + Vector3.UP * 0.3
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(true)
 
 
 func run() -> void:
@@ -36,6 +110,8 @@ func run() -> void:
 		if failed == 0:
 			for r in ["base:police", "base:pedestrians", "base:traffic"]:
 				Rules.set_value(r, 0)
+			await _night_street(city)
+		if failed == 0:
 			if broke == "post":
 				_block(Transform3D(Basis.IDENTITY, _land(-7820.8, 8731) + Vector3.UP), Vector3(0.4, 2, 0.4))
 			if broke == "lane":
