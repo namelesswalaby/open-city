@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold | clock | rest]      each a made fault: must print FAIL
+##     [-- --break=interp | limit | feet | hold | clock | rest | glance]      each a made fault: must print FAIL
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -110,6 +110,7 @@ func run() -> void:
 	far_off()
 	poses(config)
 	bouts(config)
+	glances(config)
 	sleeves(config)
 	resting(config)
 	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
@@ -244,6 +245,61 @@ func bouts(config: Dictionary) -> void:
 	var part := float(in_it) / total
 	check(part > 0.4 and part < 0.8, "talking, their hands are busy %.0f in 100 of the time" % (part * 100.0))
 	f.get_parent().free()
+
+
+## Somebody who waits looks at their watch now and then: at the same time on a guest's machine, once, and then back to what they did.
+func glances(config: Dictionary) -> void:
+	var row: Dictionary = config.glance
+	var who := {true: -1, false: -1}
+	for n in range(1, 400):                 # one who folds their arms and has a watch, and one who has none
+		var m := Moves.new()
+		m.setup(config, "res://mods/base", n)
+		var has := fposmod(m._own * 7.3, 1.0) < float(row.share)
+		if who[has] < 0 and m._own < float(config.stand.share):
+			who[has] = n
+	var f := person(who[true], Vector3(0, 0, -15))
+	var twin := person(who[true], Vector3(3, 0, -15))
+	var other := person(who[false], Vector3(6, 0, -15))
+	var moves = f.human.moves
+	if moves._full[0] or moves._full[1]:
+		check(false, "the one picked to look at a watch carries something")
+	# Six seconds before the look.
+	Moves.told = 500.0
+	while moves.glance_at(Moves.told + 6.0) < 0.0 or moves.glance_at(Moves.told + 5.8) >= 0.0:
+		Moves.told += 0.1
+	live(twin, 1.3)                         # (the guest saw them first a while before)
+	var seen := 0
+	var starts := 0
+	var others := 0
+	var apart := 0.0
+	var high := -9.0
+	var leap := 0.0
+	var was := hand(f, "_l")
+	for i in int((6.0 + moves._ease() * 2.0 + float(moves.find(row.move).length) + 2.0) / TICK):
+		Moves.told += TICK
+		for one in [f, twin, other]:
+			live(one, TICK)
+		if i == 120:
+			check(moves.name == "fold_arms" and moves.weight == 1.0, "before the look at the watch they do not fold their arms")
+		var on: bool = moves.name == row.move and moves.weight > 0.5
+		starts += 1 if on and seen == 0 else 0
+		if on:
+			seen += 1
+			high = maxf(high, hand(f, "_l").y)
+			apart = maxf(apart, from_chest(f).distance_to(from_chest(twin)))
+		others += 1 if other.human.moves.name == row.move else 0
+		leap = maxf(leap, hand(f, "_l").distance_to(was))
+		was = hand(f, "_l")
+	var long := seen * TICK
+	check(long > 3.0 and long < 5.0, "the look at the watch takes %.1f s" % long)
+	check(high > f.human.pos("chest").y, "looking at the watch, the wrist comes no higher than %.2f m" % high)
+	check(apart < 0.02, "a guest sees the look at the watch elsewhere in it (a hand %.3f m off)" % apart)
+	check(leap < 0.14, "looking at the watch, a hand jumps %.2f m in a frame" % leap)
+	check(others == 0, "somebody with no watch looks at it")
+	check(moves.name == "fold_arms" and moves.weight == 1.0, "after the look at the watch they do not fold their arms again")
+	for one in [f, twin, other]:
+		one.get_parent().free()
+	Moves.told = NAN
 
 
 ## Nobody folds arms as thick as the suit's sleeves: they go through each other.
