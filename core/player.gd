@@ -288,6 +288,7 @@ var _bail_conf: Dictionary = {} # the bail's numbers, from the board, the blow o
 var _bail_tip := 0.0            # 0 to 1: how far a bailed body has tipped over (every machine, from the stance)
 var _bail_limp := false
 var _impact := 0.0
+var _rise_time := 0.0
 var _landing := 0.0
 var _fall_y := 0.0
 var _fall_speed := 0.0
@@ -659,6 +660,8 @@ func _physics_process(delta: float) -> void:
 					var landing: Dictionary = stance_conf["fall"].get("landing", {})
 					_impact = clampf(_fall_speed / float(landing.get("full_speed", INF)), 0.0, 1.0)
 				_landing = 0.0
+				var recovery: Dictionary = stance_conf["fall"].get("landing", {})
+				_rise_time = lerpf(float(recovery.get("rise", 0.3)), float(recovery.get("hard_rise", 0.3)), _impact)
 				_limp.start({}, _impact)
 			else:
 				_limp.stop(0.35)
@@ -789,7 +792,8 @@ func _physics_process(delta: float) -> void:
 	var tip_to := 1.0 if stance == "bail" and not dead else 0.0
 	if _bail_tip != tip_to and not dead:
 		var landing: Dictionary = Movement.conf()["fall"].get("landing", {})
-		_bail_tip = move_toward(_bail_tip, tip_to, delta / float(landing.get("tip", 0.3)))
+		var duration := float(landing.get("tip", 0.3)) if tip_to > 0.0 else _rise_time
+		_bail_tip = move_toward(_bail_tip, tip_to, delta / maxf(duration, delta))
 		_landing += delta
 		var fold := _impact * smoothstep(0.0, float(landing.get("give", 0.18)), _landing)
 		var tip := _bail_tip * _bail_tip

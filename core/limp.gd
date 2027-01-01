@@ -62,6 +62,7 @@ var _contact: Dictionary = {}
 var _travel := Vector3.ZERO
 var _shown := {}
 var _settled := false
+var _getting_up := 0.0
 var _rest_at := Vector3.ZERO
 var _rest_up := Vector3.UP
 
@@ -100,6 +101,7 @@ func start(pose: Dictionary = {}, impact := 0.0) -> void:
 	_begin_brace()
 	_contact = figure.def.get("brace", {})
 	_shown.clear()
+	_getting_up = 0.0
 	_settled = false
 	_travel = Vector3.ZERO
 	if core is RigidBody3D:
@@ -328,8 +330,9 @@ func _physics_process(delta: float) -> void:
 
 
 func check_contact(_delta: float) -> void:
-	if _contact.is_empty() or not active or figure == null or not figure.is_visible_in_tree() or not figure._coming.is_empty():
+	if _contact.is_empty() or (not active and _getting_up <= 0.0) or figure == null or not figure.is_visible_in_tree() or not figure._coming.is_empty():
 		return
+	_getting_up = maxf(0.0, _getting_up - _delta)
 	var rig: Node3D = figure.human
 	if rig == null or rig.pose_only or not figure.lost.is_empty():
 		return
@@ -437,6 +440,8 @@ func stop(blend: float = 0.35) -> void:
 	if not active:
 		return
 	active = false
+	if blend > 0.0 and not _shown.is_empty():
+		_getting_up = float(_contact["recovery"])
 	_settled = false
 	_from.clear()
 	for part_name in _order:
