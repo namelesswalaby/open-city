@@ -709,6 +709,8 @@ The other files in `tools/`:
 - `tools/race_check.gd` and `tools/race_check.tscn` drive a Kestrel from the horn through every gate. Use the passing switches above plus `--rule=base:pedestrians=0` for Plat Run. Add `--pit` for two laps at Old Pit. With a renderer and an existing `.test/race574` folder, `--race-photos` also checks all four car shots and saves frames there.
 
 
+- `tools/walabys_tacos.gd` and `tools/walabys_tacos.tscn` check all three orders, one seat per bench spot, payment, bites and release with `-- --solo --map=base:region`. Use `--taco-pair` on host and guest to compare trays and words, or `--taco-views` with a window and `.test/taco_views.json` for pictures. Faults `--taco-double-seat`, `--meals-free` and `--meals-keep-eaten` must fail.
+
 ## Checks that tickets on the board will bring
 
 Named here first, so that a ticket's branch need not touch this page (its files are fenced: `tools/board.py`). Whoever lands the ticket moves its names into a row of the table above.
