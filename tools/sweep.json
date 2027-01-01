@@ -183,6 +183,16 @@
       "_about": "Item 660: every ramp against Indiana's ramp terminals (docs/ramps.md). Red until the generator is rebuilt; --selftest shows it passes a ramp built to the rules."
     },
     {
+      "name": "road_stop",
+      "godot": ["tools/east_end.tscn"],
+      "args": ["--solo", "--map=base:region", "--no-capture", "--weather=clear", "--rule=base:traffic=0", "--road-stop"],
+      "pass": "^ROAD_STOP: PASS",
+      "fail": "ERROR|Parse Error|EASTEND FAIL|ROAD_STOP: FAIL",
+      "secs": 600,
+      "lane": "PC",
+      "break": ["--road-stop-break"]
+    },
+    {
       "name": "eastend",
       "godot": ["tools/east_end.tscn"],
       "args": ["--solo", "--map=base:region", "--no-capture", "--weather=clear", "--rule=base:traffic=0"],
