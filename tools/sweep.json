@@ -242,6 +242,7 @@
     {"name": "cardrops", "args": ["--host", "--cardrops"], "pass": "^CARDROPS: PASS", "fail": "ERROR|Parse Error", "secs": 420, "break": ["--crash-any-contact"]},
     {"name": "crashclasses", "args": ["--host", "--crashclasses"], "guest": ["--crashclasses=guest"], "pass": "^CRASHCLASSES: PASS", "fail": "ERROR|Parse Error", "secs": 420, "weight": 2, "break": ["--crash-late-old", "--vehicle-no-ccd", "--crashclasses-break=post", "--crashclasses-break=far"]},
     {"name": "windows", "args": ["--host", "--windows"], "pass": "^WINDOWS: PASS", "break": ["--rule=base:windows_break=0"]},
+    {"name": "shopglass", "args": ["--host", "--shopglass=guest", "--map=base:region"], "guest": ["--shopglass", "--map=base:region"], "pass": "^SHOPGLASS: PASS", "fail": "Parse Error|SCRIPT ERROR", "exit0": true, "secs": 300, "weight": 2, "break": ["--rule=base:windows_break=0"]},
     {"name": "fences", "args": ["--host", "--fences"], "pass": "^FENCES: PASS", "break": ["--rule=base:damage=0"]},
     {"name": "monument", "args": ["--host", "--monument", "--map=base:region"], "pass": "^MONUMENT: PASS", "secs": 180, "break": ["--monument-bare"]},
     {"name": "heavy", "args": ["--host", "--heavy"], "pass": "^HEAVY: PASS", "break": ["--rule=base:damage=0"]},
