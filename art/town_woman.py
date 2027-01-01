@@ -339,7 +339,9 @@ def sleeve(b, ids):
     q = pts[-1]
     m = q.mean(0)
     # a cuff turns in under itself; a bare arm runs on into the hand
-    lip = b.add(m + (q - m) * .70 + FO * .016 if BARE else m + (q - m) * .80 - FO * .02, [{"fore_l": 1.0}] * 10, "cuff")
+    if BARE:
+        return grid[-1]
+    lip = b.add(m + (q - m) * .80 - FO * .02, [{"fore_l": 1.0}] * 10, "cuff")
     b.sheet([grid[-1], lip], [u[0], u[0]], [[.965] * 11, [1.0] * 11], "sleeve", closed=True)
 
 
@@ -420,24 +422,27 @@ def boot(b):
             b.tri([g[i], g[(i + 1) % 8], m], [(u[0][i], k), (u[0][i + 1], k), ((u[0][i] + u[0][i + 1]) / 2, k)], "boot")
 
 
-def hand(b):
-    """The left hand, hanging: palm in, fingers a little curled, each its own."""
+def hand(b, wrist=None):
+    """The left hand, hanging: palm in, fingers curled as they are at rest, each its own. wrist: the last ring of a bare arm, which it grows out of."""
     first_t, first_p = len(b.tris), len(b.p)
     B = R.turn["hand_l"]
     O = W + FO * .004
     put = lambda q: O + B @ (V(q[0], q[1] * (LONG if q[1] < 0 else 1), q[2]) * HAND)                                 # x out from the thigh, y up the arm, z towards the front
-    palm = PALM
-    grid = []
+    palm, grid, turn = PALM, [], np.radians(np.arange(8) * 45)
+    if wrist:
+        q = (np.array([b.p[i] for i in wrist]) - O) @ B
+        palm, grid, turn = PALM[1:], [list(wrist)], np.unwrap(np.arctan2(q[:, 0] / PALM[0][1], q[:, 2] / PALM[0][2]))
+    around_ = len(turn)
     for y, tx, tz, ox, oz in palm:
-        q = [put((ox + tx * math.sin(a) * (1 if abs(math.sin(a)) > .8 else 1.15), y - .010 * (oz * 0 + math.cos(a) < -.5), oz + tz * math.cos(a))) for a in np.radians(np.arange(8) * 45)]
+        q = [put((ox + tx * math.sin(a) * (1 if abs(math.sin(a)) > .8 else 1.15), y - .010 * (oz * 0 + math.cos(a) < -.5), oz + tz * math.cos(a))) for a in turn]
         f = float(ease(-y, -.02, .03))
-        grid.append(b.add(q, [tidy({"hand_l": .4 + .6 * f, "fore_l": .6 - .6 * f})] * 8, "hand"))
+        grid.append(b.add(q, [tidy({"hand_l": .4 + .6 * f, "fore_l": .6 - .6 * f})] * around_, "hand"))
     v = np.array([0, .14, .30, .46, .54])                              # (the wrist starts well up inside the cuff: no gap there in the far model)
-    u = np.array([np.arange(9) / 8] * 5)
-    b.sheet(grid, u, np.repeat(v[:, None], 9, 1), "hand", closed=True)
+    u = np.array([np.arange(around_ + 1) / around_] * 5)
+    b.sheet(grid, u, np.repeat(v[:, None], around_ + 1, 1), "hand", closed=True)
     m = b.add([np.mean([b.p[i] for i in grid[-1]], 0)], [{"hand_l": 1.0}], "hand")[0]
-    for i in range(8):
-        b.tri([grid[-1][i], grid[-1][(i + 1) % 8], m], [(i / 8, .54), ((i + 1) / 8, .54), ((i + .5) / 8, .56)], "hand")
+    for i in range(around_):
+        b.tri([grid[-1][i], grid[-1][(i + 1) % around_], m], [(i / around_, .54), ((i + 1) / around_, .54), ((i + .5) / around_, .56)], "hand")
 
     def finger(base, way, bends, lengths, radii, col, uv0, uv1):
         """A finger: from base, along way, bending towards the palm at each joint."""
@@ -462,7 +467,7 @@ def hand(b):
             b.tri([t[i] for i in tr], [(uu[i], uv1[1]) for i in tr], "hand")
     for i, (z, ln, r, lean) in enumerate(FINGERS):
         k = i * 4.0
-        finger((-.002, -.090 - (.004 if i in (1, 2) else 0), z), (0, -1, lean), (-14 - k, -20 - k, -16), (ln * .44, ln * .32, ln * .24), (r * TIP[0], r, r * TIP[2], r * TIP[3]),
+        finger((-.002, -.090 - (.004 if i in (1, 2) else 0), z), (0, -1, lean), (-24 - k, -36 - k, -28), (ln * .44, ln * .32, ln * .24), (r * TIP[0], r, r * TIP[2], r * TIP[3]),
                (0, 0, 1), (i / 5, .58), (i / 5 + .19, 1.0))
     finger(THUMB[0], (-.34, -.80, .46), (-4, -8, -10), THUMB[1], THUMB[2], (.62, 0, .55), (.80, .58), (.99, 1.0))
     return first_p, first_t
@@ -628,7 +633,9 @@ def build():
     ids = top(b)
     b.orient(t0)
     p1, t1 = len(b.p), len(b.tris)
-    sleeve(b, ids)
+    wrist = sleeve(b, ids)
+    if BARE:
+        hand(b, wrist)
     b.orient(t1)
     # the right sleeve: the left one's mirror, sewn to the right hole
     twin = b.mirror(p1, t1)
@@ -637,9 +644,10 @@ def build():
         if any(i in loop for i in b.tris[j]) and b.p[max(b.tris[j])][0] < 0:
             b.tris[j] = tuple(loop.get(i, i) for i in b.tris[j])
     jeans(b)
-    p2, t2 = hand(b)
-    b.orient(t2)
-    b.mirror(p2, t2)
+    if not BARE:
+        p2, t2 = hand(b)
+        b.orient(t2)
+        b.mirror(p2, t2)
     face(b)
     hair(b)
     return b
@@ -696,7 +704,7 @@ HAIR_C, HAIR_LIGHT = "#33201a", "#80563a"
 CLOTH, CLOTH_DARK, THREAD = "#a87642", "#74502c", "#d0a878"
 TEE, DENIM, DENIM_LIGHT, DENIM_DARK, GOLD = "#e6dfcc", "#3f5a86", "#7f9bbf", "#273a5c", "#b98b4c"
 LEATHER, SOLE, WELT, TOE = "#4b2e1f", "#1c1512", "#8a6a4a", "#7a5236"
-SHADE = .60                                                           # the most a sleeve or a hem is darkened
+SHADE = .36                                                           # the most a sleeve or a hem is darkened
 BARE = False                                                          # whether the arms are bare below a short sleeve
 NAIL = "#e3b7a2"
 NAPE = 0.0                                                            # behind the ears the scalp is hair-coloured down to here
@@ -1088,8 +1096,12 @@ def paint(b, ss=2):
     if BARE:                                                             # no cuff for the wrist to go up into
         wrist = np.isin(K, [names.index(i) for i in ("sleeve", "hand")]) & ((sides(P) - S) @ UP > .30)
         ao[wrist] = np.minimum(ao[wrist], .22)
+        arm = (K == names.index("sleeve")) & ((sides(P) - S) @ UP > BARE)
+        fold[arm] *= .25                                                 # skin does not crease as a sleeve does
     cloth = np.isin(K, [names.index(i) for i in ("top", "sleeve", "leg", "seat", "boot")])
     skin = np.isin(K, [names.index(i) for i in ("face", "hand")])
+    if BARE:
+        skin |= arm                                                      # one skin from the sleeve to the fingers
     k = (1 - np.where(skin, .38, .55) * ao) * (.80 + .20 * (.5 + .5 * N[:, 1])) * 1.06
     k = k * (1 + np.clip(fold * 13, -.38, .22))
     k = np.clip(k, .02, 1.6)[:, None]

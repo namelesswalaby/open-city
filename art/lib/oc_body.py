@@ -256,11 +256,16 @@ class Body:
         self.P = np.array(self.p)
         self.T = np.array(self.tris)
         self.U = np.array(self.uv)
-        self.N = self.normals()
+        self.N = self.normals(self.turned())
         return self
 
-    def normals(self):
-        """One smooth normal a point, by the corner's angle."""
+    def turned(self):
+        """Which points are the edge of a cloth turned in under itself: a hem or a cuff."""
+        return np.array([s.rstrip("'") in ("hem", "cuff") for s in self.shell])
+
+    def normals(self, under=None):
+        """One smooth normal a point, by the corner's angle. What is turned under (`under`, a flag a point) has no say in the normals of
+        the cloth that shows, or every hem is lit as if it faced the ground."""
         P, T = self.P, self.T
         n = np.zeros_like(P)
         face = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
@@ -268,6 +273,8 @@ class Body:
         for k in range(3):
             a, b, c = P[T[:, k]], P[T[:, (k + 1) % 3]], P[T[:, (k + 2) % 3]]
             ang = np.arccos(np.clip((unit(b - a) * unit(c - a)).sum(1), -1, 1))
+            if under is not None:
+                ang = ang * np.where(under[T].any(1) & ~under[T[:, k]], 1e-6, 1)
             np.add.at(n, T[:, k], face * ang[:, None])
         return unit(n)
 
