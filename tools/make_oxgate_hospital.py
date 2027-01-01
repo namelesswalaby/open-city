@@ -454,12 +454,13 @@ def lamps_inside(text, i, j, builds):
 
 
 # Lamps inside, lit day and night (RoomLight: core/city.gd _light_rooms): name, metres from the building's middle, height, energy, reach.
-# The mall's hall and stores were dark behind lit shop windows (Windows, 2027-01-01). No reach goes past an outside wall but at the doors.
+# The mall's hall and stores were dark behind lit shop windows (Windows, 2027-01-01). Walls don't stop this light: no store lamp's reach ends more than SPILL outside its store.
 ROOM_LAMPS = {"oxgate_mall": [("WingWestOut", -58, 6.0, 0, 3.0, 19.0), ("WingWestIn", -34, 6.0, 0, 3.0, 19.0), ("WingEastIn", 34, 6.0, 0, 3.0, 19.0), ("WingEastOut", 58, 6.0, 0, 3.0, 19.0),
                               ("CourtWest", -10, 6.5, 0, 3.0, 19.0), ("CourtEast", 10, 6.5, 0, 3.0, 19.0), ("EntryNorth", 0, 6.0, -36, 2.5, 16.0), ("EntrySouth", 0, 6.0, 36, 2.5, 16.0)]
               # the two big stores, each 50 by 110 m under a 5 m ceiling: two weak lamps left the floor and shelves dark, and strong ones burnt a white patch on the ceiling over them: STORE_FADE (Windows, 2027-01-01)
-              + [("Store%s%s%s" % (side, row, col), x, 3.4, z, 0.65, 26.0) for side, xs in (("West", (-107, -83)), ("East", (83, 107))) for col, x in zip("AB", xs) for row, z in (("North", -36), ("Middle", 0), ("South", 36))]}
+              + [("Store%s%s%s" % (side, row, col), x, 3.4, z, 0.8, 20.0) for side, xs in (("West", (-106, -84)), ("East", (84, 106))) for col, x in zip("AB", xs) for row, z in (("North", -41), ("MidNorth", -14), ("MidSouth", 14), ("South", 41))]}
 STORE_CEILING = 5.0
+SPILL = 6.5                                                   # m: as near as a tree comes (CROWN), and faint long before
 STORE_FADE = 0.2                                              # how fast a store lamp's light falls off (1 is the engine's own): slow, so the ceiling 1.6 m over it gets little more than the floor
 STORE_REACH = 24.0                                            # m: no spot on a big store's floor is farther than this from a lamp, on the ground
 
@@ -665,6 +666,10 @@ def night_lit():
         over = (float(y) / (STORE_CEILING - float(y))) ** float(fade or 1.0)
         if over > 1.5:
             bad.append("%s burns its ceiling, %.1f times the floor" % (name, over))
+    # (--break=spill: the reach of 26 m they had at first, 13 m from the walls)
+    wide = [n[0] for n in lamps if (26.0 if BREAK == "spill" else n[5]) - min(abs(n[1]) - 70.0, 120.0 - abs(n[1]), 55.0 - abs(n[3])) > SPILL] if BREAK != "stores" else []
+    if wide:
+        bad.append("light through the walls from %s" % ", ".join(wide))
     strip = _painted_sign_power()
     for g, lights in NIGHT_LIT.items():
         for node, role, _, power in lights:

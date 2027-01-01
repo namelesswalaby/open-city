@@ -54,11 +54,18 @@ light_color = Color(1, 0.93, 0.8, 1)
 light_energy = 2.5
 omni_range = 16.0
 
-[node name="RoomLightStoreWestSouthB" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.0, 3.4, -19.0)
+[node name="RoomLightStoreWestMidSouthB" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.0, 3.4, -41.0)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.65
-omni_range = 26.0
+light_energy = 0.8
+omni_range = 20.0
+omni_attenuation = 0.2
+
+[node name="RoomLightStoreWestSouthB" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.0, 3.4, -14.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.8
+omni_range = 20.0
 omni_attenuation = 0.2
 
 [node name="Bays" type="Node3D" parent="."]

@@ -262,7 +262,7 @@ def inside(t, p):
     t.face("east", c, d, FL, EAVE, a, p["inshop"])
     t.face("west", c, -2.0, FL, EAVE, b, p["inshop"])
     t.face("north", 3.89, b, CEIL + 0.17, EAVE, d, p["inshop"])                  # over the showroom's lid, seen from the shop floor
-    t.face("west", -2.11, d, CEIL + 0.17, EAVE, b, p["inshop"])
+    t.face("west", -2.0, d, CEIL + 0.17, EAVE, b, p["inshop"])
     t.flat_up(a, b, c, d, EAVE - 0.05, p["roof"], light=0.7, down=True)
     for x in (-9.0, -1.5):
         t.flat_up(x - 0.6, x + 0.6, -6.0, 6.0, EAVE - 0.2, p["ceil"], down=True, whole=True)
@@ -275,7 +275,7 @@ def inside(t, p):
 
     # the showroom and parts counter in the south-east corner
     hole_side = (4.0, 1.4, FL, FL + 2.3)
-    for way, x, y1 in (("west", 3.89, CEIL + 0.1), ("east", 4.11, CEIL)):
+    for way, x, y1 in (("west", 3.89, CEIL + 0.17), ("east", 4.11, CEIL)):
         t.wall(way, x, -2.11, d, FL, y1, p["show"], [hole_side])
     for z, way in ((3.3, "south"), (4.7, "north")):
         t.face(way, 3.89, 4.11, FL, FL + 2.3, z, p["dark"], whole=True)

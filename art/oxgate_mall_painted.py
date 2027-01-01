@@ -417,7 +417,9 @@ def anchor_inside(t, p, a):
     # the vestibule stands in the room as a box up to the ceiling: its doors' wall and its two sides, from in here
     vx = out - sgn * 2.8
     lo, hi = min(out - sgn * 0.44, vx - sgn * 0.11), max(out - sgn * 0.44, vx - sgn * 0.11)
-    t.wall(inward, vx - sgn * 0.11, -5.11, 5.11, F, 5.16, p["bronze"], [(0.0, 4.2, F, F + 3.2)], Y0=0)
+    t.wall(inward, vx - sgn * 0.11, -5.0, 5.0, F, 5.16, p["vestibule"], [(0.0, 4.2, F, F + 3.2)], Y0=0)      # (the store's own 10 m picture, its doorway on the real one)
+    for z in (-5.11, 5.0):
+        t.face(inward, z, z + 0.11, F, 5.16, vx - sgn * 0.11, p["plaster"])
     t.face("north", lo, hi, F, 5.16, -5.11, p["plaster"])
     t.face("south", lo, hi, F, 5.16, 5.11, p["plaster"])
     jambs(t, p["steel"], "z", -5.0, 5.0, F + 4.6, min(inner, inner + sgn * 0.44), max(inner, inner + sgn * 0.44))
