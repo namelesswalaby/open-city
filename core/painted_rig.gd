@@ -38,8 +38,9 @@ const PALM := 0.065             # metres from the wrist to the middle of the pal
 static var open_hands := false  # made fault (--painted-people-break=hands): what they hold lies in an open hand, as it did before they closed
 const ELBOW := Vector3(0.45, -1, -0.1)   # which way the left elbow points under a long gun (the right one the other way)
 const ACROSS := 0.70            # radians the fingers under a gun's front point forward of straight across it
-const TUCK := 0.10              # metres a long gun is drawn back with that turn, its butt to the shoulder that went back
-const BLADE := 0.75             # radians the chest turns behind a long gun, the left shoulder forward: without it the front hand comes short
+const TUCK := 0.13              # metres a long gun is drawn back with that turn, its butt to the shoulder that went back
+const UNDER := 0.60             # radians the front hand is rolled from flat under it toward its near side
+const BLADE := 0.82             # radians the chest turns behind a long gun, the left shoulder forward: without it the front hand comes short
 const REACH := 0.555            # metres from the shoulder the front hand goes out to
 var asked := ["", ""]           # the hold a move has asked of the left hand and the right (closed())
 var gripped := ["", ""]         # the hold what is in their hands asks for: it goes before a move's
@@ -390,8 +391,8 @@ func near_mesh() -> Mesh:
 	var kept := "hands_%s_%s" % [left, right]
 	if not design.near.has_meta(kept):
 		var arrays: Array = design.near_arrays.duplicate()
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX].duplicate()       # (a copied list still shares what is in it)
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL].duplicate()
 		for side in [["left", left, 1.0], ["right", right, -1.0]]:       # (written for the left hand: the right is the same turned over)
 			if side[1] == "":
 				continue
@@ -430,10 +431,14 @@ func copy_action(f) -> void:
 	var spec: Dictionary = f.held.get_meta("hands", {})
 	if not spec.get("grip") is Array:
 		return
-	if gripped[0] != "" and f.parts.has("forearm_l"):
-		var reached := smoothstep(0.0, 1.0, f.pose_reached("upper_arm_l"))
+	f.held.position = f.hand()
+	var front_hold := str(spec.get("front_hold", "fore")) if spec.get("front") is Array and f.parts.has("forearm_l") else ""
+	if gripped[0] != front_hold:           # (up again after a fall, or an arm the fewer)
+		gripped[0] = front_hold
+		_dress_hands()
+	if gripped[0] != "":
+		var reached := smoothstep(0.0, 1.0, aimed(f, "upper_arm_l"))
 		var turned := Basis(Vector3.UP, -BLADE * reached)
-		f.held.position = f.hand()
 		f.held.global_position -= f.held.global_basis.z.normalized() * TUCK * reached
 		var chest: Basis = turned * frames[Geometry.AT.chest].basis
 		spine(pos("hips"), frames[Geometry.AT.hips].basis, frames[Geometry.AT.waist].basis.slerp(chest, 0.5), chest, frames[Geometry.AT.head].basis, 0)
@@ -446,20 +451,40 @@ func copy_action(f) -> void:
 	var level := thing.basis.orthonormalized()
 	var grip := Vector3(spec.grip[0], spec.grip[1], spec.grip[2])
 	# The gun upright in the right hand: the fingers go round the grip from behind it, which leans as the file says.
-	to_thing(1, thing * grip, level * Basis(Vector3.RIGHT, -PI * 0.5 + deg_to_rad(float(spec.get("lean", 0.0)))), palm, pos("fore_r") - pos("upper_r") if gripped[0] == "" else ELBOW * Vector3(-1, 1, 1), f.pose_reached("upper_arm_r"))
+	to_thing(1, thing * grip, level * Basis(Vector3.RIGHT, -PI * 0.5 + deg_to_rad(float(spec.get("lean", 0.0)))), palm, pos("fore_r") - pos("upper_r") if gripped[0] == "" else ELBOW * Vector3(-1, 1, 1), aimed(f, "upper_arm_r"))
 	palm = hold_at(0)
-	if palm == Vector3.INF or not f.parts.has("forearm_l"):
+	if palm == Vector3.INF:
 		return
-	# And its front lying in the left: palm up under it, the fingers up its far side. As far forward as the file says, or as the arm reaches.
+	# And its front lying in the left: the palm under it and a little to its near side, the fingers round its far side, the thumb along it. As far forward as the file says, or as the arm reaches.
 	var front := Vector3(spec.front[0], spec.front[1], spec.front[2])
-	var hand := level * Basis(Vector3.UP, ACROSS) * Basis(Vector3.DOWN, Vector3.RIGHT, Vector3.BACK)
+	var hand := level * Basis(Vector3.BACK, UNDER) * Basis(Vector3.UP, ACROSS) * Basis(Vector3.DOWN, Vector3.RIGHT, Vector3.BACK)
 	var along := float(spec.get("along", 0.0))
+	palm.x -= float(spec.get("front_half", 0.03)) / scale.x
 	var shoulder := pos("upper_l")
-	for step in 5:
-		var at: Vector3 = thing * (front + Vector3(0, 0, -along * step / 4.0))
-		if step == 4 or (at - hand * palm).distance_to(shoulder) < REACH:
-			to_thing(0, at, hand, palm, ELBOW, f.pose_reached("upper_arm_l"))
-			return
+	var near := 0.0                        # how much of `along` the hand slides back: none, or as little as the arm needs
+	if (thing * front - hand * palm).distance_to(shoulder) > REACH:
+		var far := 1.0
+		for step in 6:
+			var half := (near + far) * 0.5
+			if (thing * (front + Vector3(0, 0, -along * half)) - hand * palm).distance_to(shoulder) > REACH:
+				near = half
+			else:
+				far = half
+		near = far
+	to_thing(0, thing * (front + Vector3(0, 0, -along * near)), hand, palm, ELBOW, aimed(f, "upper_arm_l"))
+
+
+## How far an arm is into the pose the gun is held in: 0 while the body is in some other.
+func aimed(f, part: String) -> float:
+	return f.pose_reached(part) if f.pose == str(f.held.get_meta("pose", f.pose)) and f.pose_turns().has(part) else 0.0
+
+
+## Lying loose, the front hand lets go: only the right one has the gun.
+func ragdoll(f) -> void:
+	if gripped[0] != "":
+		gripped[0] = ""
+		_dress_hands()
+	super(f)
 
 
 ## A hand brought to what it holds: the middle of its hold (`palm`) at `at`, turned as `hand`, by as much as the pose is reached.
