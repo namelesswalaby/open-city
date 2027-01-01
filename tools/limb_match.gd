@@ -20,6 +20,7 @@ extends Node
 ##                                             (the line above) after "LIMBMATCH late: waiting" prints
 ## An android wears its own model, so its piece is that model's part; so does a person whose figure asks for no skin. Then six limbs off two people of one
 ## design at once: what that takes, the first time and the second.
+## --limbmatch-share=2, on the host: the second eight painted people alone, and so on (the sweep runs every share).
 ## --limbmatch-dump=FOLDER writes every triangle, raw ends too, of the body and the piece after each cut there (host only).
 ## The last line is LIMBMATCH: PASS or LIMBMATCH: FAIL (n).
 
@@ -30,6 +31,7 @@ const COLOUR := 0.02
 const PLACE := 0.03
 const STUMP := 0.13
 
+const SHARE := 8                     # painted people in one run: each takes about 23 s with a guest
 var main: Node
 var combat: Node
 var failed := 0
@@ -77,7 +79,14 @@ func run(m: Node) -> void:
 		return
 	var stage := [["street 1", "base:pedestrian", 1001], ["street 2", "base:pedestrian", 1007], ["street 3", "base:pedestrian", 1012], ["street 4", "base:pedestrian", 1020],
 		["resident", "base:branches_resident", 1003], ["officer", "base:officer", 1004], ["android", "base:android_officer", 1005]]
-	stage.append_array(_painted())
+	var share := _share()
+	if share > 1:                      # (the first share takes the others too)
+		stage = []
+	var everybody := _painted()
+	stage.append_array(everybody.slice((share - 1) * SHARE, share * SHARE))
+	_say(not stage.is_empty(), "share %d: painted people %d to %d of %d" % [share, (share - 1) * SHARE + 1, mini(share * SHARE, everybody.size()), everybody.size()])
+	if share == 1:
+		_every_share_runs(everybody.size())
 	var i := 0
 	for loose in [false, true]:
 		for s in stage:
@@ -89,9 +98,14 @@ func run(m: Node) -> void:
 			if one.figure.human != null and not loose:
 				print("LIMBMATCH %s wears design %d, build %s" % [s[0], one.figure.human.style, one.figure.size])
 			await _take_apart(s[0], one, 0, guest, loose)
+		if share > 1:
+			continue
 		await _take_apart("player", main.local_player(), 1, guest, loose)
 		if guest != 0:
 			await _take_apart("guest's player", main.players.get_node(str(guest)), guest, guest, loose)
+	if share > 1:
+		_finish(guest)
+		return
 	# Somebody whose figure asks for no such skin (a mod's own person) comes apart as they always did.
 	# (Taken out of the figure's data here alone, so this one is judged on the host only.)
 	var def: Dictionary = Mods.data("figures")["base:person"]
@@ -104,6 +118,21 @@ func run(m: Node) -> void:
 		await _take_apart("no new skin", plain, 0, 0, loose)
 	await _six(at)
 	_finish(guest)
+
+
+## Which share of the painted people this run takes apart: --limbmatch-share=2 is the second eight. With no switch, the first.
+func _share() -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--limbmatch-share="):
+			return maxi(1, int(arg.get_slice("=", 1)))
+	return 1
+
+
+## The sweep holds a run for every share, or the newest people would be taken apart by nobody.
+func _every_share_runs(people: int) -> void:
+	var listed := FileAccess.get_file_as_string("res://tools/sweep.json")
+	for n in range(2, ceili(float(people) / SHARE) + 1):
+		_say(listed.contains("\"--limbmatch-share=%d\"" % n), "tools/sweep.json runs share %d" % n)
 
 
 ## One of each painted person (human_rig.painted): the first pick whose street design they have taken.
