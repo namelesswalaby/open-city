@@ -3,8 +3,9 @@ extends Node
 ##     godot --headless --path . tools/driveways.tscn -- --solo --map=base:region --bake=off
 ##   D1 the Mega Mart has ways in, each on a side with a street, turned with its square;
 ##   D2 the ground is told to draw each of them through the pavement and the kerb;
-##   D3 no lamp post or street thing stands in one, and a car's box fits through both of its halves, street to lot;
-##   D4 a sedan put in the street and driven straight at each one ends in the lot, and never loses its way or its speed;
+##   D3 no lamp post or street thing stands in one, and a car's box fits through both of its halves and its middle, street to lot;
+##   D4 a sedan put in the street and driven straight at each one ends in the lot, and never loses its way or its speed,
+##      and one in the lot drives out by the side with the white line, over the kerb and into the street;
 ##   D5 the rule by itself, on all four sides and turned: where a driveway takes the middle of each side, the post that
 ##      stood there is gone and nothing of a full street mix stands in it, and without the driveways both do.
 ## What the ground looks like is for pictures. --driveway-break=none: the square without its driveways;
@@ -110,7 +111,7 @@ func _mart(k: Vector2i, broke: String) -> void:
 	for d: Dictionary in ways_in:
 		var out := _out(d)
 		var aside := Vector2(-out.y, out.x)
-		for lane: float in [-2.0, 2.0]:
+		for lane: float in [-2.0, 0.0, 2.0]:
 			var m := 48.0
 			while m >= 35.0:
 				var p := out * m + aside * (Vector2(d["pos"][0], d["pos"][2]).dot(aside) + lane)
@@ -127,21 +128,27 @@ func _mart(k: Vector2i, broke: String) -> void:
 	var drove: Array = []
 	var all_in := ways_in.size() >= 1
 	for d: Dictionary in ways_in:
-		var got: Array = await _drive_in(o, d)
-		all_in = all_in and got[0]
-		drove.append(got[1])
-	_say(all_in, "D4 a sedan driven at each from the street: %s" % "; ".join(drove))
+		for leaving in [false, true]:
+			var got: Array = await _drive(o, d, leaving)
+			all_in = all_in and got[0]
+			drove.append(got[1])
+	_say(all_in, "D4 a sedan driven in by each, and out: %s" % "; ".join(drove))
 
 
-## A sedan from the street straight at driveway d: [did it get 10 m in from the kerb, what it did].
-func _drive_in(o: Vector3, d: Dictionary) -> Array:
+## A sedan from the street straight in by driveway d, down its middle, or from the lot out by its right-hand side:
+## [did it get there, what it did]. Metres are measured from the kerb, along the way it drives.
+func _drive(o: Vector3, d: Dictionary, leaving: bool) -> Array:
 	var out := _out(d)
 	var at := Vector2(d["pos"][0], d["pos"][2])
-	var from := at + out * 4.0               # (its back wheels still on this square's half of the street: the next square is not built)
-	var xf := Transform3D(Basis.looking_at(Vector3(out.x, 0, out.y)),      # (a vehicle's front is +Z)
-		 Vector3(o.x + from.x, city.height(o.x + from.x, o.z + from.y) + 0.6, o.z + from.y))
+	var go := out if leaving else -out
+	if leaving:
+		at += Vector2(-out.y, out.x) * float(d["width"]) * 0.25      # (the right hand of somebody facing the street)
+	var goal := 3.0 if leaving else 10.0       # (the next square is not built: a car stays on this one's half of the street)
+	var from := at - go * (9.0 if leaving else 4.0)
+	var xf := Transform3D(Basis.looking_at(Vector3(-go.x, 0, -go.y)),      # (a vehicle's front is +Z)
+		Vector3(o.x + from.x, city.height(o.x + from.x, o.z + from.y) + 0.6, o.z + from.y))
 	var hold := Vector3(o.x + at.x - out.x * 6.0 - out.y * 12.0, 0.0, o.z + at.y - out.y * 6.0 + out.x * 12.0)
-	_me.global_position = hold + Vector3.UP * (city.height(hold.x, hold.z) + 1.2)      # (the player stands by, clear of the way in)
+	_me.global_position = hold + Vector3.UP * (city.height(hold.x, hold.z) + 1.2)      # (the player stands by, clear of the way)
 	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": xf})
 	car.autopilot = true
 	car.can_sleep = false                    # (one that stands still a moment is put to sleep, and its pedal does nothing)
@@ -149,27 +156,27 @@ func _drive_in(o: Vector3, d: Dictionary) -> Array:
 		await get_tree().physics_frame
 	car.sleeping = false
 	var secs := 0.0
-	var depth := -4.0
+	var along := -99.0
 	var aside := 0.0
 	var moving := false
 	var slowest := 99.0
-	while secs < 8.0 and depth < 10.0:
+	while secs < 8.0 and along < goal:
 		car.in_throttle = 0.5
 		car.in_steer = 0.0
 		car.in_brake = 0.0
 		await get_tree().physics_frame
 		secs += get_physics_process_delta_time()
 		var p := Vector2(car.global_position.x - o.x, car.global_position.z - o.z) - at
-		depth = -p.dot(out)
-		aside = absf(p.dot(Vector2(-out.y, out.x)))
+		along = p.dot(go)
+		aside = maxf(aside, absf(p.dot(Vector2(-out.y, out.x))))
 		var v: float = car.linear_velocity.length()
 		moving = moving or v > 2.0
 		if moving:
 			slowest = minf(slowest, v)
-	var ok := depth >= 10.0 and aside < 1.5 and slowest > 1.5
+	var ok := along >= goal and aside < 0.5 and slowest > 1.5
 	car.queue_free()
 	await get_tree().physics_frame
-	return [ok, "%.1f m past the kerb in %.1f s, %.1f m off its line, never under %.1f m/s" % [depth, secs, aside, slowest]]
+	return [ok, "%s %.1f m past the kerb in %.1f s, %.1f m off its line" % ["out" if leaving else "in", along, secs, aside]]
 
 
 func _rule() -> void:
