@@ -22,6 +22,10 @@ extends Node
 ##   N4  far: the guest draws none of the far people whose moves it is not sent (item 471: they would stand
 ##       where they were last sent, frozen, to a guest looking at a far player; --netinterest-break=draw,
 ##       the guest's, must FAIL)
+##   N5  loose: two people by the host are moved CARRIED metres while the guest is away, one lying down before
+##       that ("carried") and one knocked down after it ("knocked"). When the guest comes back and their bodies
+##       jump to where they are, no limb hangs more than LIMB from its body in any step, and no limb flies
+##       faster than WHIP; all LIMBS of them are there as it jumps (made fault, the guest's: --limp-break=left, the limbs stay where they were, and =sweep, the body is swept there, must FAIL)
 ## The guest prints NETINTEREST far: kB/s received, far and near. Ends with NETINTEREST: PASS or FAIL.
 
 const FAR := 600.0
@@ -33,6 +37,10 @@ const MOST_FEW := 8
 const AFTER := 1.0
 const READ := 60.0
 const OFF := 1.0
+const CARRIED := 25.0
+const LIMBS := 9               # the head, arms and legs of a person, each a body of its own when loose
+const LIMB := 1.3              # metres from the middle of a body to the joint of a limb, lying any way (a hand or a foot is under 1.2)
+const WHIP := 12.0             # metres a second (a fall from standing is under 5)
 const GLIDE_MOST := 5          # physics frames: a twelfth of a second (a gap under core/net_body.gd SNAP closes in about 3)
 
 var main: Node
@@ -42,6 +50,9 @@ var _watch_pos := {}                 # guest: person name -> net_pos at the wind
 var _follow := false                 # guest: counting glides, from just before it is put back
 var _streak := {}                    # guest: person -> physics frames in a row drawn more than OFF from where the host says
 var _longest := {}                   # guest: person -> the longest such run
+var _loose := {}                     # guest: name -> which of N5's two
+var _hung := {}                      # guest: which -> [steps seen loose, the furthest a limb hung, its fastest, steps over LIMB or WHIP, metres its body jumped, limbs loose the step before that, and after it, and last seen]
+var _was_at := {}
 var _kbs_from := 0                   # guest: msec the byte count began
 
 
@@ -103,8 +114,9 @@ func g_tell_far() -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func g_follow() -> void:
+func g_follow(loose: Dictionary) -> void:
 	_follow = true
+	_loose = loose
 
 
 func _physics_process(_delta: float) -> void:
@@ -117,6 +129,28 @@ func _physics_process(_delta: float) -> void:
 		var k := str(n.name)
 		_streak[k] = int(_streak.get(k, 0)) + 1 if (n as Node3D).position.distance_to(nb.seen_pos) > OFF else 0
 		_longest[k] = maxi(int(_longest.get(k, 0)), int(_streak[k]))
+		if not _loose.has(k):
+			continue
+		var at: Vector3 = (n as Node3D).global_position
+		var h: Array = _hung.get_or_add(_loose[k], [0, 0.0, 0.0, 0, 0.0, 0, 0, 0])
+		var limbs: int = n._limp.bodies.size() if n._limp != null else 0
+		var jump: float = at.distance_to(_was_at.get(k, at))
+		if jump > h[4]:
+			h[4] = jump
+			h[5] = h[7]
+			h[6] = limbs
+		h[7] = limbs
+		_was_at[k] = at
+		if n._limp != null and not n._limp.bodies.is_empty():
+			var far := 0.0
+			var fast := 0.0
+			for limb: RigidBody3D in n._limp.bodies.values():
+				far = maxf(far, limb.global_position.distance_to(at))
+				fast = maxf(fast, limb.linear_velocity.length())
+			h[0] += 1
+			h[1] = maxf(h[1], far)
+			h[2] = maxf(h[2], fast)
+			h[3] += 1 if far > LIMB or fast > WHIP else 0
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -134,7 +168,7 @@ func g_tell_near(subject: String) -> void:
 		if int(_longest[k]) > glide:
 			glide = int(_longest[k])
 			who = k
-	h_report.rpc_id(1, {"at": at, "kbs": kbs, "glide": glide, "glider": who})
+	h_report.rpc_id(1, {"at": at, "kbs": kbs, "glide": glide, "glider": who, "hung": _hung})
 
 
 # --- the host --------------------------------------------------------------------------------------
@@ -162,6 +196,14 @@ func _ask(call: Callable) -> Dictionary:
 	return _report
 
 
+## Somebody down for the rest of the check.
+func _down(n: Node) -> void:
+	n.knocked = 300.0
+	n._upright(false)
+	n.sleeping = false
+	n.angular_velocity = Vector3(0.3, 0.1, 3.0)
+
+
 func _host() -> void:
 	var t := 0.0
 	while multiplayer.get_peers().is_empty() or main.players.get_node_or_null(str(multiplayer.get_peers()[0])) == null:
@@ -175,6 +217,13 @@ func _host() -> void:
 	var me: Node3D = main.local_player()
 	await _wait(10.0)                       # the crowd comes out around the host
 	var home: Vector3 = me.global_position
+	var loose := {}
+	for which in ["carried", "knocked"]:
+		var spot: Vector3 = main.ground(Vector3(home.x + 5.0, 0.0, home.z + (4.0 if which == "carried" else -4.0)))
+		loose[which] = main._server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), spot + Vector3.UP * 0.95), "path": [spot], "pick": 1001, "transient": true})
+	await _wait(1.0)
+	_down(loose["carried"])
+	await _wait(2.0)
 	var far_at := _put_guest(home + Vector3(FAR, 0.0, 0.0))
 	print("NETINTEREST: the guest put %.0f m away, at (%.0f, %.0f)" % [far_at.distance_to(home), far_at.x, far_at.z])
 	await _wait(3.0)
@@ -200,7 +249,7 @@ func _host() -> void:
 	var walked := 3.0
 	for x in far_moved:
 		var n: Node3D = main.get_node_or_null("Entities/" + x)
-		if n != null and n.global_position.distance_to(start[x]) > walked:
+		if n != null and str(n.get("aboard")) == "" and n.global_position.distance_to(start[x]) > walked:     # (not a rider: stood still, they are carried on by the bus on the guest alone)
 			walked = n.global_position.distance_to(start[x])
 			subject = n
 	if subject != null:
@@ -229,7 +278,13 @@ func _host() -> void:
 		frozen.size(), far_moved.size() - seen.size(), (": " + ", ".join(frozen.slice(0, 5))) if not frozen.is_empty() else ""])
 	failed += 0 if n4 else 1
 
-	g_follow.rpc_id(_guest_id)
+	for which in loose:
+		var n: Node3D = loose[which]
+		var to: Vector3 = main.ground(Vector3(n.global_position.x - CARRIED, 0.0, n.global_position.z))
+		n.global_position = to + Vector3.UP * (0.5 if which == "carried" else 0.95)
+	_down(loose["knocked"])
+	await _wait(2.0)
+	g_follow.rpc_id(_guest_id, {str(loose["carried"].name): "carried", str(loose["knocked"].name): "knocked"})
 	_put_guest(home + Vector3(3.0, 0.0, 3.0))
 	await _wait(AFTER)
 	_report = {}
@@ -254,5 +309,14 @@ func _host() -> void:
 	print("NETINTEREST N3: %s (%d people within %.0f m of the guest %.1f s after it came back; %d off by more than %.1f m, the worst %.2f m; the longest glide %d frames (at most %d), %s%s)" % [
 		"PASS" if n3 else "FAIL", near.get("at", {}).size(), READ, AFTER, off.size(), OFF, worst, glide, GLIDE_MOST, near.get("glider", ""), (": " + ", ".join(off.slice(0, 5))) if not off.is_empty() else ""])
 	failed += 0 if n3 else 1
+	var n5 := true
+	var lines := []
+	for which in ["carried", "knocked"]:
+		var h: Array = near.get("hung", {}).get(which, [0, 0.0, 0.0, 0, 0.0, 0, 0, 0])
+		n5 = n5 and int(h[0]) >= 30 and float(h[4]) > CARRIED * 0.5 and int(h[3]) == 0 \
+				and int(h[6]) == LIMBS and int(h[7]) == LIMBS and (which == "knocked" or int(h[5]) == LIMBS)     # (one knocked down far off: the guest hears of the fall and the place at once)
+		lines.append("%s: %d steps loose, the body jumped %.1f m with %d limbs loose the step before and %d after, a limb at most %.2f m from it and %.1f m/s, %d steps over" % [which, h[0], h[4], h[5], h[6], h[1], h[2], h[3]])
+	print("NETINTEREST N5: %s (%s; at most %.1f m and %.0f m/s)" % ["PASS" if n5 else "FAIL", "; ".join(lines), LIMB, WHIP])
+	failed += 0 if n5 else 1
 	print("NETINTEREST: PASS" if failed == 0 else "NETINTEREST: FAIL (%d)" % failed)
 	main.get_tree().quit(0)

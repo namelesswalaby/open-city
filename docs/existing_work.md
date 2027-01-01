@@ -36,6 +36,7 @@ One index of the design, writing, research, art and decisions this project alrea
 | What | Where | State |
 |---|---|---|
 | **One cast list for the whole region: check every new name here** | `reply_30_cast_keeper.md` | Draft, the best list there is |
+| How townspeople move: folded arms, talking, a phone at the ear, a walk. Recorded moves, and how to make more from a picture and a generated video | `core/moves.gd`, `mods/base/animations/README.md`, `docs/moves_from_video.md` | In the game since 0.1.1101 |
 | Oxgate: 40 passers-by, households, schools, second college, farms | `reply_11.md` | Draft, unused |
 | Downtown: 24 residents, churches, 40 shop fronts | `reply_4.md` | Draft |
 | University, fairgrounds (6); strip, mall, hospital (7); cemetery, arena (10) | `reply_6.md`, `reply_7.md`, `reply_10.md` | Draft |

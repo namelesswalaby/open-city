@@ -78,6 +78,12 @@ func _cards() -> Array:
 		["the pause menu (options in a game)", func():
 			o.set_title(false)
 			o.show(), func(): return o, func(): o.hide()],
+		["the options' Game tab", func():
+			o.set_title(false)
+			o.show()
+			o.tabs.current_tab = 1, func(): return o, func():
+			o.tabs.current_tab = 0
+			o.hide()],
 		["the options' Keys tab", func():
 			o.set_title(false)
 			o.show()

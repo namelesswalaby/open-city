@@ -2,9 +2,9 @@
 
 Open City is published by **namelesswalaby** under the MIT licence ([LICENSE](../LICENSE)).
 Everything below was made for this game, and nearly all of it by a script in this repository
-that anyone can run again, with one exception: the recorded sounds listed under [Sound](#sound),
-which come from Pixabay and are not under the MIT licence. Nothing else comes from an asset pack,
-a sound library or another game, and the game never reads another game's files.
+that anyone can run again, with two exceptions: the recorded sounds listed under [Sound](#sound),
+which come from Pixabay and are not under the MIT licence, and four of people's [moves](#moves), which
+come from two CC0 packs. Nothing else comes from an asset pack, a sound library or another game, and the game never reads another game's files.
 
 The game was directed by walaby and built with Claude (Anthropic's AI model) on two machines;
 [DEVLOG.md](../DEVLOG.md) records who wrote each part and when.
@@ -22,6 +22,14 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
   (`python3 art/build.py <name>`), from measurements written in those scripts. The pictures of
   each in `art/data/` are drawn by the same build. MIT.
 - Blender is the tool, not a part of the game: nothing of Blender's is shipped.
+
+## Moves
+
+- How people walk, talk, hold a call and fold their arms (`mods/base/animations/`) is taken from
+  [Quaternius](https://quaternius.com/)'s Universal Animation Library and Universal Animation Library 2, the free
+  Standard editions, both CC0 1.0. `tools/move_from_glb.py` turned them into the game's own files; the packs
+  themselves are not in this repository. Which file is from which move: `mods/base/animations/README.md`.
+  Everything else people do is worked out in the code. MIT.
 
 ## Pictures
 

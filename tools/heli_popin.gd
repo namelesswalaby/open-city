@@ -43,6 +43,7 @@ const SPEEDS := [50.0]
 const SETTLE := 3.0          # seconds at speed before the run is judged
 const SECS := 15.0           # seconds judged on each run
 const LOOK := 0.1            # seconds between looks
+const BODY := ["chassis", "FarCar"]      # the piece that is most of a car: with its parts, and as one mesh from far off
 const MIN_PX := 4.0          # a change smaller than this on a 1080-line screen is not counted
 const MOST := 100.0          # the verdict: at most this many pops a minute in view, all kinds together (item 315: about 385 before the squares and trains faded, about 55 after)
 const FOV := 70.0
@@ -110,6 +111,8 @@ func run(m: Node) -> void:
 	cam.far = 2500.0
 	add_child(cam)
 	cam.make_current()
+	if DisplayServer.get_name() == "headless":      # (the window nobody sees is square, and the traffic goes by each player's view: cars at the sides of this tool's 16:9 look were taken away as unseen)
+		get_window().size = Vector2i(1920, 1080)
 	if not await _board(_route(str(only[0]))[0]):
 		_end()
 		return
@@ -137,7 +140,7 @@ func run(m: Node) -> void:
 	kinds.sort_custom(func(a, b): return int(_total[a]) > int(_total[b]))
 	var all := 0
 	for k in kinds:
-		if k != "car twin" or OS.get_cmdline_user_args().has("--helipopin-twins"):
+		if k not in ["car twin", "car behind something"] or OS.get_cmdline_user_args().has("--helipopin-twins"):
 			all += int(_total[k])      # (item 424: a twin is a swap for the far car at its place, not a pop; --helipopin-twins counts them)
 	print("HELIPOPIN table, pops a minute in view over %.1f minutes flown: %s" % [_total_mins, ", ".join(kinds.map(func(k): return "%s %.1f" % [k, float(_total[k]) / maxf(0.01, _total_mins)]))])
 	if not _other.is_empty():
@@ -222,7 +225,7 @@ func _run(name: String, up: float, speed: float, secs: float) -> String:
 	var tag := "%s %.0f m %.0f m/s" % [name, up, speed]
 	var mins := secs / 60.0
 	_total_mins += mins
-	var pops := _once(_notes.filter(func(n): return n["seen"] and not n["faded"] and n["px"] >= MIN_PX and n["d"] < n["haze"]))
+	var pops := _once(_cars(_notes.filter(func(n): return n["seen"] and not n["faded"] and n["px"] >= MIN_PX and n["d"] < n["haze"])))
 	var shown := _squares.filter(func(n): return n["seen"])
 	print("HELIPOPIN %s: %d changes noted, %d in view, %d pops (in view, not faded, %.0f px or more, nearer than the haze's end, %.0f to %.0f m); an aircraft to the loader: %s" % [
 		tag, _notes.size(), _notes.filter(func(n): return n["seen"]).size(), pops.size(), MIN_PX, _haze_lo(), _haze_hi(), str(flying)])
@@ -390,10 +393,43 @@ func _note(what: String, g: GeometryInstance3D, p: Array, faded: bool) -> void:
 	var haze := float(main.haze.env.fog_depth_end)
 	_hz_lo = minf(_hz_lo, haze)
 	_hz_hi = maxf(_hz_hi, haze)
-	_notes.append({"what": what, "kind": p[2], "d": d, "seen": seen, "px": px, "faded": faded, "haze": haze, "holder": _holder(g), "t": _clock, "name": _short(g)})
+	_notes.append({"what": what, "kind": p[2], "d": d, "seen": seen, "px": px, "faded": faded, "haze": haze, "holder": _holder(g), "t": _clock, "name": _short(g), "part": str(g.name),
+		"hidden": what != "" and p[2] == "car" and seen and not faded and px >= MIN_PX and str(g.name) in BODY and _hidden(c)})
 	if p[2] == "other" and seen and not faded and px >= MIN_PX and d < haze:
 		var nm := _short(g)
 		_other[nm] = int(_other.get(nm, 0)) + 1
+
+
+## Whether something solid stands between the camera and a car there (its roof line, as the traffic's own view test asks).
+func _hidden(c: Vector3) -> bool:
+	var eye := cam.global_position
+	var to := c + Vector3.UP * 1.0
+	var q := PhysicsRayQueryParameters3D.create(eye + (to - eye).normalized() * 20.0, to)
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and hit.collider is StaticBody3D and hit.position.distance_to(to) > 4.0
+
+
+## Cars told apart: one car's pieces that change in one look are one thing. Its parts going for its far mesh, or back, are
+## a swap of the same car (core/far_car.gd), not a pop; a whole car is "car", or "car behind something" when nobody could
+## see it there (that is where the traffic puts cars on and takes them off); only a piece of one is "car part".
+func _cars(list: Array) -> Array:
+	var looks: Dictionary = {}
+	for n in list:
+		if n["kind"] == "car":
+			var key := "%s|%s" % [n["holder"], n["t"]]
+			var l: Dictionary = looks.get_or_add(key, {"in": false, "out": false, "hidden": false})
+			if n["part"] in BODY:
+				l[n["what"]] = true
+				l["hidden"] = l["hidden"] or n["hidden"]
+	var out: Array = []
+	for n in list:
+		if n["kind"] == "car":
+			var l: Dictionary = looks["%s|%s" % [n["holder"], n["t"]]]
+			if l["in"] and l["out"]:
+				continue
+			n["kind"] = ("car behind something" if l["hidden"] else "car") if l["in"] or l["out"] else "car part"
+		out.append(n)
+	return out
 
 
 ## What a drawn piece is, by where it hangs.

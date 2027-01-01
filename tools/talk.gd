@@ -16,6 +16,8 @@ extends Node
 ##   declines    somebody frightened declines, with an "afraid" line, and is not stopped
 ##   saw         a crime by the player near somebody is what they saw lately, and their line
 ##               can speak of it
+##   saying      "Wyn's your uncle" is among what people say (talk/sayings.json): with only the lines that
+##               hold it left, somebody asked says it, and each is open to the jobs it names and to no other
 ##   closes      the talk key again closes the box; walking off closes it too
 ##   aside       somebody behind the player is not the one faced
 ##   guest       a guest beside one of them gets its line from the host, the same line the host
@@ -27,8 +29,8 @@ extends Node
 ## Ends with TALK: PASS or FAIL.
 
 const People := preload("res://core/people.gd")
-const EXPECTED_ALONE := 9
-const EXPECTED := 10
+const EXPECTED_ALONE := 10
+const EXPECTED := 11
 
 var main: Node
 var talk: Node
@@ -56,7 +58,7 @@ func run(m: Node) -> void:
 	if not multiplayer.is_server():
 		await _guest_half()
 		return
-	for rule in ["base:traffic", "base:police"]:
+	for rule in ["base:traffic", "base:buses", "base:police"]:      # (a bus once ran the player over between two questions)
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 13.0)
 	print("TALK fault: %s" % talk.fault if talk.fault != "" else "TALK on the host")
@@ -142,13 +144,31 @@ func run(m: Node) -> void:
 	Hooks.emit("crime_committed", {"by": int(me.peer_id), "crime": {"name": "Assault"}, "heat": 1})
 	var saw_ok: bool = talk._lately(int(witness.get("person"))).has("crime")
 	var spoke := ""
-	for i in 6:
+	for i in 12:                  # (they speak of other things too: of 6 answers about one run in 25 had none of it)
 		var a: Dictionary = await _ask()
 		await _close()
-		if str(a.get("line", "")).begins_with("saw_crime") or str(a.get("line", "")).begins_with("police_4"):
+		if talk.lines.any(func(l): return str(l.get("saw", "")) == "crime" and str(l.get("id", "")) == str(a.get("line", "~"))):
 			spoke = str(a.get("text", ""))
 			break
-	_say(saw_ok and spoke != "", "a crime by the player near somebody is what they saw lately, and they speak of it: %s" % (spoke if spoke != "" else "not in 6 asks (seen: %s)" % saw_ok))
+	_say(saw_ok and spoke != "", "a crime by the player near somebody is what they saw lately, and they speak of it: %s" % (spoke if spoke != "" else "not in 12 asks (seen: %s)" % saw_ok))
+
+	# saying
+	var every: Array = talk.lines
+	var sayings: Array = every.filter(func(l): return str(l.get("text", "")).contains("Wyn's your uncle"))
+	var open_to := 0
+	var jobs := {"say_wyn_quarryman": ["Quarryman"], "say_wyn_where_from": ["Quarryman", "Hill farmer"], "say_wyn_mechanic": ["Mechanic"], "say_wyn_baker": ["Baker"],
+		"say_wyn_clerk": ["Clerk", "Council officer"], "say_wyn_welder": ["Welder", "Machinist"], "say_wyn_crossing": []}
+	var kept := jobs.keys().filter(func(id): return every.any(func(l): return str(l.get("id", "")) == id and l.get("job", []) == jobs[id]))
+	for l: Dictionary in sayings:
+		var fits := func(job: String) -> bool: return talk._weight(l, "person", "plain", job, "", 12.0, "clear", {}) > 0
+		if (l.get("job", ["Nurse"]) as Array).all(fits) and fits.call("Nurse") != l.has("job"):
+			open_to += 1
+	talk.lines = sayings
+	await _face(people[0][0], 1.6)
+	var heard: Dictionary = await _ask()
+	await _close()
+	talk.lines = every
+	_say(kept.size() == jobs.size() and sayings.size() >= 5 and open_to == sayings.size() and str(heard.get("text", "")).contains("Wyn's your uncle"), "\"Wyn's your uncle\" is in %d lines, %d of them open to just the jobs they name, and all with their own jobs: %s; somebody asked says it: %s" % [sayings.size(), open_to, kept.size() == jobs.size(), heard.get("text", "")])
 
 	# closes
 	await _face(first, 1.6)

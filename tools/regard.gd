@@ -7,6 +7,7 @@ extends Node
 ## the turn is signed, on both sides; the shoulders follow; the look is let go; a player's figure never looks.
 ##     -- --host --regard            ends with REGARD: PASS or FAIL
 ##     -- --host --regard --regard-break=off   the look unread, to see it fail
+##     -- --host --regard --regard-break=glance   caught in the middle of an idle glance, to see it fail
 const PersonMotion := preload("res://core/person_motion.gd")
 
 const STUB := "extends Node3D\nvar pose := ''\nvar under := ''\nvar held: Node3D\nvar lost: Array = []\nvar pulped := false\nvar speed := 0.0\nvar _phase := 0.0\nfunc hand() -> Vector3:\n\treturn Vector3.ZERO\n"
@@ -53,6 +54,11 @@ func _run(nerve: float, at: Vector3, eye: Vector3, secs: float, person: bool = t
 	var peak := 0.0
 	var shoulders := 0.0
 	var let_go := -1.0
+	# People also glance about by themselves, by the city's clock: 2.4 s in every 11 to 15. Each run is set between two
+	# glances, or it finds whichever it happens to fall in (--regard-break=glance sets it in the middle of one).
+	var trains: Node = get_tree().current_scene.get("trains")
+	var now: float = trains.now() if trains != null and trains.clock_known() else Time.get_ticks_msec() * 0.001
+	m.offset = (1.0 if "--regard-break=glance" in OS.get_cmdline_user_args() else 3.5) - now
 	while t < secs:
 		me.global_position = HERE + at
 		m.clear(false)

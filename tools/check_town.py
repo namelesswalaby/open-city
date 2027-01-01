@@ -35,10 +35,10 @@ STEP = 1.0          # metres between the places a strip is tried at
 
 def half_width(way, looks):
     look = looks.get(way.get("kind", ""), {})
-    out = float(look.get("shoulder", VERGE)) if look else VERGE
+    out = float(way.get("shoulder", look.get("shoulder", VERGE)))
     if isinstance(look.get("kerb"), dict):
         out += float(look["kerb"].get("width", 0.3)) + float(look["kerb"].get("pavement", 0.0))
-    return (max(1, int(way.get("lanes", 2))) * LANE + max(0.0, float(way.get("median", 0.0)))) / 2.0 + out
+    return (max(1, int(way.get("lanes", 2))) * float(way.get("lane_width", LANE)) + max(0.0, float(way.get("median", 0.0)))) / 2.0 + out
 
 
 def to_box(p, box):

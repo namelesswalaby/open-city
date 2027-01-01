@@ -14,11 +14,15 @@ extends Node
 ##            both copies, and the guest is told it is behind them
 ##   menu     a helicopter asked for as the menu does with nothing aimed at, 4 m ahead: made once, the
 ##            blades clear of the guest on both copies, nobody told
+##   low      a sedan asked for 4 m ahead, a long wall 0.62 m high 2.3 m ahead: made once, on the guest's side of the wall on both
+##            copies, and the guest is told where
+##   seat     the same with the guest at the wheel of a sedan, the wall 3.1 m ahead of the seat
 ##   hill     a sedan along the hill and another across it, asked for by the guest: made, upright on
 ##            both copies 2 s after, nobody told
 ## Ends with GUESTSPOT: PASS or FAIL (n).
 ## Made faults, on the host: --spawn-break=anyway (refused, told, then made all the same) must FAIL
 ## "pen"; --spawn-break=near (no other place close by is looked for) must FAIL "feet" and "menu"; --spawn-break=level (only level ground at the height aimed at will do) must FAIL "hill";
+## --spawn-break=ray (the way there looked at with one ray 1.2 m up) must FAIL "low" and "seat"; --spawn-break=seat (from the seat, not from the ground) must FAIL "seat";
 ## --guestspot-break=lift on the guest alone (every car shown 3 m too high) must FAIL "open" and, on the hill, the same-place line.
 
 var main: Node
@@ -108,6 +112,41 @@ func run(m: Node) -> void:
 		_say(clear and _upright(h3["cars"]) and _upright(g3["cars"]) and gp.global_position.distance_to(at) < 0.3, "%s: %.1f m clear of the guest on both, upright, the guest not moved (%s, %s)" % [one[0], one[3], str(h3["cars"]), str(g3["cars"])])
 		_say(g3["told"] == ([] if one[4] == "" else [one[4]]), "%s: the guest is told %s" % [one[0], str(g3["told"])])
 
+	# low, seat: a wall lower than the chest, and nothing beyond it
+	var yard := o + LOW
+	for seated in [false, true]:
+		var what := "seat" if seated else "low"
+		var wall := yard.z - 2.3                       # (its near face)
+		await _clear_near(yard)
+		var stand := yard + Vector3(0, 0.3, 0)
+		var own: Node3D = null
+		if seated:
+			own = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), yard + Vector3(0, 0.4, 0.8)), "transient": true})
+			stand = yard + Vector3(2.0, 0.3, 1.0)
+		await _stand(guest, gp, stand)
+		if seated:
+			_drive.rpc_id(guest, String(own.name))
+			await _wait(1.5)
+			var up: float = gp.global_position.y - yard.y     # (from a seat this high the wall is passed over, if the way is not measured from the ground)
+			_say(own.driver_id == guest and up > 0.45, "seat: the guest is at the wheel (%s), %.2f m over the ground and %.2f m from the wall" % [own.driver_id == guest, up, gp.global_position.z - wall])
+		at = gp.global_position
+		var made4 := _made(guest)
+		await _ask(guest, "base:sedan", Vector3(at.x, yard.y + 1.5, at.z - (5.0 if seated else 4.0)), 0.0)
+		await _wait(1.5)
+		var g4 := await _look(guest, yard)
+		var h4 := _near(yard)
+		var past := 0
+		for c in h4["cars"] + g4["cars"]:
+			if float(c[3]) - 2.1 < wall:      # (half a sedan)
+				past += 1
+		_say(_made(guest) == made4 + 1 and h4["cars"].size() == (2 if seated else 1) and g4["cars"].size() == h4["cars"].size(), "%s: made once, and both copies show it (%d made, %d and %d near)" % [what, _made(guest) - made4, h4["cars"].size(), g4["cars"].size()])
+		_say(past == 0, "%s: nothing past the wall on either copy (%d past; the wall at %.1f; %s, %s)" % [what, past, wall, str(h4["cars"]), str(g4["cars"])])
+		_say(g4["told"].size() == 1 and str(g4["told"][0]).begins_with("No room ahead: the Sedan is "), "%s: the guest is told %s" % [what, str(g4["told"])])
+		if seated:
+			_drive.rpc_id(guest, "")
+			await _wait(1.0)
+	await _clear_near(yard)
+
 	# hill: a sedan along and a sedan across
 	var top := o + Vector3(400, 0, 0)
 	for yaw: float in [0.0, PI * 0.5]:
@@ -137,13 +176,16 @@ func _finish(guest: int) -> void:
 
 
 const PEN := Vector3(-25, 0, 25)
+const LOW := Vector3(-200, 0, 0)
 
-## The slab, its pen and the hill, in both copies the same.
+## The slab, its pen, the yard with the low wall and the hill, in both copies the same.
 func _build(o: Vector3) -> void:
 	_box(o + Vector3(0, -0.5, 0), Vector3(80, 1, 80), Basis())
 	for side in 4:
 		var turn := Basis(Vector3.UP, side * PI * 0.5)
 		_box(o + PEN + turn * Vector3(0, 2, -2.7), Vector3(5.8, 4, 0.4), turn)
+	_box(o + LOW + Vector3(0, -0.5, 0), Vector3(60, 1, 60), Basis())
+	_box(o + LOW + Vector3(0, 0.31, -2.4), Vector3(50, 0.62, 0.2), Basis())
 	var tilt := Basis(Vector3.RIGHT, deg_to_rad(15.0))
 	var top := o + Vector3(400, 0, 0)
 	_box(top - tilt.y * 0.5, Vector3(80, 1, 80), tilt)
@@ -263,6 +305,20 @@ func _answer(out: Dictionary) -> void:
 func _do_ask(id: String, at: Vector3, yaw: float) -> void:
 	told.clear()
 	main.request_spawn.rpc(id, Transform3D(Basis(Vector3.UP, yaw), at))
+
+
+## The guest takes the wheel of that car; no name: they get out.
+@rpc("authority", "reliable")
+func _drive(which: String) -> void:
+	var me: Node3D = main.local_player()
+	if which == "":
+		if me.vehicle != null:
+			me._use()
+		return
+	var v: Node3D = main.entities.get_node_or_null(which)
+	if v != null:
+		me.pending_vehicle = v
+		v.rpc_id(1, "request_enter")
 
 
 @rpc("any_peer", "reliable")
