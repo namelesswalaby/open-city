@@ -122,6 +122,7 @@ import make_sw_site1  # noqa: E402  (the outer south-west's converted-housing qu
 import make_sw_site2  # noqa: E402  (the unfinished theme park, a yard to drive in: docs/towns/sw_spec.md)
 import make_sw_launches  # noqa: E402  (the two South Wend boat launches: docs/towns/sw_spec.md)
 import make_sw_rural  # noqa: E402  (Old Wyrlstone's open ground and the two south-west crossroads: docs/towns/sw_spec.md)
+import country_curves  # noqa: E402  (the country roads' square corners turned into curves, last of all)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -4013,6 +4014,7 @@ def write():
     if RING_1968:
         check_walabys_site(m["cells"])
         make_west_ox.apply(m)       # (last, on the finished map: it takes three of the map's own bridges out of the west)
+    notes["curves"] = country_curves.apply(m)       # (after everything that is laid by a country road's name or its corners)
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
     for key, v in m.items():
@@ -4041,6 +4043,7 @@ def write():
     if notes["lost"]:
         print("left out, nothing leads to them: " + ", ".join(notes["lost"]))
     print("levee corners raised: %d" % notes["levees"])
+    print("the country roads' square corners:\n  " + "\n  ".join(notes["curves"]))
     dl = notes["ditch_line"]
     print("the Ditch Line: %d m, %d places, under from %d to %d m along it, least cover %.2f m, floor at least %.2f m over the water" % (
         dl["length"], dl["places"], dl["under"][0], dl["under"][1], dl["least_cover"], dl["least_over_water"]))
