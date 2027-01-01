@@ -4,7 +4,8 @@ extends Node
 ##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off]
 ## Six people stand on a sidewalk (two talking, one on the phone, three waiting) and four walk by: `pictures` pictures, half a
 ## second apart, in DIR (.test/street_moves). Then `crowd` people within 15 m of the camera, half of them walking, are timed for
-## 300 frames with the moves and 300 without, twice over, in one run. Ends STREET_MOVES: PASS, or FAIL saying why.
+## 300 frames with the moves and 300 without, four times over in one run after a warm-up that is thrown away: each round is printed,
+## then the middle one of each. Ends STREET_MOVES: PASS, or FAIL saying why.
 const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const Weather := preload("res://core/weather.gd")
@@ -86,7 +87,7 @@ func run() -> void:
 		await get_tree().physics_frame
 	cam.current = true
 	# The camera looks along +Z, so -X is on its right. Pose, place along the street, place back from it, the way they face.
-	var cast := [["talk", -3.1, 0.0, 250.0], ["talk", -2.2, 0.1, 100.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0]]
+	var cast := [["talk", -3.1, 0.0, 105.0], ["talk", -2.2, 0.1, 235.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0]]
 	var people := []
 	for i in cast.size():
 		var c: Array = cast[i]
@@ -128,11 +129,12 @@ func crowd(origin: Vector3) -> void:
 			walkers.append([p, 0.6])
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	for i in 120:
-		await get_tree().process_frame
+	for i in int(arg("frames", "300")):
+		await get_tree().process_frame                 # (thrown away: the first pictures of a crowd are slow either way)
 	var was := Moves.off
-	for round_of in 2:
-		for off in [false, true]:
+	var middles := {false: [], true: []}
+	for round_of in 4:
+		for off in ([false, true] if round_of % 2 == 0 else [true, false]):
 			Moves.off = off
 			for i in 60:
 				await get_tree().process_frame
@@ -142,5 +144,11 @@ func crowd(origin: Vector3) -> void:
 				await get_tree().process_frame
 				times.append((Time.get_ticks_usec() - t) / 1000.0)
 			times.sort()
-			print("STREET_MOVES: crowd of %d, moves %s: median %.2f ms, 99 in 100 under %.2f ms" % [count, "off" if off else "on", times[times.size() / 2], times[times.size() * 99 / 100]])
+			middles[off].append(times[times.size() / 2])
+			print("STREET_MOVES: crowd of %d, round %d, moves %s: median %.2f ms, 99 in 100 under %.2f ms" % [count, round_of + 1, "off" if off else "on", times[times.size() / 2], times[times.size() * 99 / 100]])
 	Moves.off = was
+	for off in middles:
+		middles[off].sort()
+	var on_ms: float = (middles[false][1] + middles[false][2]) / 2.0
+	var off_ms: float = (middles[true][1] + middles[true][2]) / 2.0
+	print("STREET_MOVES: crowd of %d, all rounds: %.2f ms with the moves, %.2f without: they cost %.2f ms a frame" % [count, on_ms, off_ms, on_ms - off_ms])
