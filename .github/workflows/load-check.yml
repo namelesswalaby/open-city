@@ -4,6 +4,8 @@
 # The LOAD line it expects is the one in CLAUDE.md ("The load check"); change both together.
 # Two machines work side by side: "load-start" (the old town, and the real map's files and models) and "real-map" (every
 # square of the real map built). "load-check", the one a merge waits for, is green only when both are.
+# A pull request may also ask for its own checks, in a line "Checks: a, b, c!" in its description: "own-plan"
+# reads it and "own" runs them beside the two, on up to five machines (tools/ci_checks.py). One red there is a red load-check.
 name: Load check
 
 on:
@@ -214,14 +216,99 @@ jobs:
             ${{ runner.temp }}/logs
           retention-days: 7
 
+  own-plan:
+    name: own-plan
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      machines: ${{ steps.read.outputs.machines }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Read as it stands now, not as it was when the run was made, so an edit and a re-run are enough.
+      - name: Which checks the description asks for
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          gh api "$PULL" --jq '.body // ""' > "$RUNNER_TEMP/description.txt"
+          gh api --paginate "$PULL/files?per_page=100" --jq '.[] | .filename, .previous_filename // empty' > "$RUNNER_TEMP/files.txt"
+          for f in .github/workflows/load-check.yml tools/ci_checks.py tools/sweep.py tools/sweep.json; do
+            if grep -qxF "$f" "$RUNNER_TEMP/files.txt"; then
+              echo "::warning::This pull request changes $f, so it may change how its own checks are judged. Read that change by eye."
+              echo "**WARNING: this pull request changes \`$f\`, so it may change how its own checks are judged. Read that change by eye.**" >> "$GITHUB_STEP_SUMMARY"
+              echo >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          machines=$(python3 tools/ci_checks.py plan "$RUNNER_TEMP/description.txt")
+          echo "$machines"
+          echo "machines=$machines" >> "$GITHUB_OUTPUT"
+
+  own:
+    name: own (${{ matrix.checks }})
+    needs: own-plan
+    if: needs.own-plan.outputs.machines != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        checks: ${{ fromJSON(needs.own-plan.outputs.machines) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Godot 4.7.2 (the engine's own release)
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          mv "$RUNNER_TEMP/g/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          "$RUNNER_TEMP/godot" --version
+
+      - name: Import the models and sounds
+        run: |
+          timeout 2400 "$RUNNER_TEMP/godot" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/import.log"; exit 1; }
+
+      - name: The checks, one after another
+        env:
+          CHECKS: ${{ matrix.checks }}
+          GODOT: ${{ runner.temp }}/godot
+        run: python3 tools/ci_checks.py run $CHECKS --out="$RUNNER_TEMP/own"
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: own-logs-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/own
+          retention-days: 7
+
   both:
     name: load-check
-    needs: [load, real-map]
+    needs: [load, real-map, own-plan, own]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Both must have passed
+      - name: All must have passed
+        env:      # handed in as values, never pasted into the script: a list of names holds quotes and blanks
+          LOAD: ${{ needs.load.result }}
+          REAL_MAP: ${{ needs.real-map.result }}
+          PLAN: ${{ needs.own-plan.result }}
+          MACHINES: ${{ needs.own-plan.outputs.machines }}
+          OWN: ${{ needs.own.result }}
         run: |
-          echo "load-start: ${{ needs.load.result }}; real-map: ${{ needs.real-map.result }}"
-          [ "${{ needs.load.result }}" = success ] && [ "${{ needs.real-map.result }}" = success ]
+          echo "load-start: $LOAD; real-map: $REAL_MAP"
+          echo "own checks: plan $PLAN, machines $MACHINES, $OWN"
+          # One test to a line: the shell stops at a line that fails, but not when the failure stands before an "&&".
+          [ "$LOAD" = success ]
+          [ "$REAL_MAP" = success ]
+          # Only a pull request has own checks. None asked for is good; asked for and not run is not.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            [ "$PLAN" = success ]
+            [ "$MACHINES" = '[]' ] || [ "$OWN" = success ]
+          fi
