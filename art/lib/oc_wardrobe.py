@@ -336,7 +336,7 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
     slight = 1 - 1.8 * max(0, .99 - deep * (1 if male else 1.06) - top.get("loose", 0))      # on a shallow chest these rings start nearer the neck, or they stand out as a ledge
     K.NECK = tuple((rx, zf * slight, zb, sink) for rx, zf, zb, sink in K.NECK)
     if (top.get("kind") == "shirt" and top.get("tie")) or top.get("kind") in ("track", "college", "utility", "fishing"):
-        K.DIP = 0
+        K.DIP = 0 if male else .014                                     # (a woman's neck widens sooner: with none, it comes through the collar)
     K.LAID, K.HANG, K.ARMPIT = top.get("laid", .007), .13, .003
     K.SEAT, K.TUCK = (hem + .040, hem + .015, hem - .003, hem - .019, min(hem - .035, .850)), (hem + .005, hem + .040)
     b_ = body.get("seat", 1.0)
@@ -665,7 +665,7 @@ def paint_layers(c, P, isle, iu, iv, top, kind, dark, thread):
         across = iu * .32 if sleeve else np.arctan2(x, z + .008) * .14
         if not sleeve:                                              # over the shoulders the check hangs straight, or it runs together at the neck
             over = ease(y, 1.36, 1.43)
-            across = across * (1 - over) + np.where(front, x, .44 - x) * over
+            across = across * (1 - over) + np.where(front, x, np.sign(x) * .44 - x) * over
         down = iv * .60 if sleeve else y
         for coord in (across, down):
             c.lay(band(np.mod(coord, .040), 0, .016, .001), broad, .54)
@@ -687,7 +687,7 @@ def paint_layers(c, P, isle, iu, iv, top, kind, dark, thread):
     neck = (.067 if K.HAND >= 1 else .058) - ring
     neck = np.where(y > 1.40, neck, -1)
     if kind in ("track", "utility", "fishing", "college"):
-        neck = np.minimum(neck, y - 1.530)                          # shut at the throat
+        neck = np.minimum(neck, y - 1.600)                          # shut at the throat
     if kind in ("flannel", "canvas"):
         foot, slope, width = top["open"]
         opening = np.clip((y - foot) * slope, 0, width) - ax
@@ -972,7 +972,7 @@ def white_beard(c, P, colour):
     x, y, z = (P - kit.J).T
     edge = .074 + .65 * np.maximum(np.abs(x) - .028, 0)
     beard = np.clip((edge - y) / .006, 0, 1) * np.clip((z - .004) / .022, 0, 1)
-    beard *= np.clip((y + .058) / .012, 0, 1)
+    beard *= np.clip((y + .080) / .012, 0, 1)
     beard *= 1 - oval(x, y, 0, .052, .026, .011, .25)
     c.lay(beard, colour)
     hairs = ob.noise(np.stack([x, y * .22, z], 1), .0022, 17)        # strands that hang, no two alike

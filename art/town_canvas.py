@@ -9,7 +9,7 @@ import oc_wardrobe
 NAME, WHO, READS = "town_canvas", "One man in a canvas jacket", "man"
 kit = oc_wardrobe.dress(
     NAME, WHO, READS, skin="#805237",
-    body=dict(wide=1.045, deep=1.085, belly=.021, hip=1.075, arm=1.18, leg=1.115,
+    body=dict(wide=1.030, deep=1.085, belly=.021, hip=1.075, arm=1.18, leg=1.115,
               back=.005, neck=1.12, slope=.135),
     face=dict(wide=1.051, jaw=.105, cheeks=1.035, flesh=1.02, nose=1.15, mouth=1.22,
               chin=1.12, eyes="brown", open=.0053, lines=.39, stubble=.33, blush=.74),
