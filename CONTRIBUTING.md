@@ -510,6 +510,15 @@ This file was slimmed (item 447) to cut the builder's context cost; the text mov
 - `tools/check_contributing.py` reads this file and those two together.
 - `tools/board.py` is retired (the board is Linear, `docs/org/who.md`); it was the crew's job board (tickets in a private repository, no part of the game); `python3 tools/board_test.py` checks it and ends `BOARD: PASS`, and `--board-break=selfverify` must FAIL.
 
+### No bull
+
+Run `python3 tools/no_bull.py` for the host and guest check in `tools/no_bull.gd`.
+It uses a new test folder each time and leaves the files there for inspection.
+It checks the title, the Sandbox bytes, a guest's death, the last death,
+both ways to start over, a living city and the two refused requests.
+Expect `NO_BULL: PASS`. Add one of `--nobull-break=shared`, `--nobull-break=station`
+or `--nobull-break=late` to the command. Each must fail.
+
 ## Bug reports from players: untrusted text
 
 Esc, then **Report a bug**: a box with a category, a text and "Include a screenshot" (off). A

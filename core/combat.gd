@@ -535,12 +535,39 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 				e.clear_driver()
 			if e.has_method("drop_rider"):        # and of a passenger seat
 				e.drop_rider(peer)
-		Hooks.emit("player_killed", {"id": peer, "by": by, "weapon": str(info.get("weapon", ""))})
+		var death := {"id": peer, "by": by, "weapon": str(info.get("weapon", ""))}
+		if Modes.current_id == "base:no_bull":
+			death["cause"] = _death_cause(info)
+		Hooks.emit("player_killed", death)
+		if Modes.current_id == "base:no_bull":
+			_share()
+			return
 		if by != 0 and by != peer:
 			Modes.announce("Player %d was killed by player %d" % [peer, by])
 		else:
 			Modes.announce("Player %d died" % peer)
 	_share()
+
+
+func _death_cause(info: Dictionary) -> String:
+	if info.has("fall"):
+		return "fell"
+	if info.has("drowning"):
+		return "drowned"
+	if info.has("bleeding"):
+		return "bled to death"
+	if info.has("train"):
+		return "hit by a train"
+	if info.has("vehicle"):
+		var vehicle: Node = info["vehicle"]
+		var name_text := str(Mods.defs.get(vehicle.def_id, {}).get("name", "a vehicle"))
+		return "hit by " + name_text
+	if info.has("crash"):
+		return "died in a crash"
+	var weapon := str(info.get("weapon", ""))
+	if weapons.has(weapon):
+		return "killed with " + str(weapons[weapon].get("name", weapon))
+	return "cause unknown"
 
 
 ## Host: what a hit does to a person's body (a player's or a pedestrian's figure), by what the
@@ -662,7 +689,14 @@ func _tell_hurt() -> void:
 ## Whether a dead player lies where they fell until they ask to come back (the rule
 ## base:respawn_on_click), rather than coming back by themselves after the respawn time.
 func waits_for_click() -> bool:
-	return bool(Rules.get_value("base:respawn_on_click", true))
+	return Modes.current_id == "base:no_bull" or bool(Rules.get_value("base:respawn_on_click", true))
+
+
+@rpc("authority", "call_local", "reliable")
+func _bare_hands() -> void:
+	var me: Node = main.local_player()
+	if me != null:
+		me._select(0)
 
 
 ## A dead player asks to come back (a click, or jump, on their machine). Heard only once the
@@ -834,6 +868,10 @@ func _physics_process(delta: float) -> void:
 		_regenerate(0.5)
 		_body_step(0.5)
 	for peer in _dead.keys():
+		if Modes.current_id == "base:no_bull" and Modes.current != null and not Modes.current.card.is_empty():
+			if peer == 1 and Modes.state.has("ended") and _asked.erase(peer):
+				Modes.current.take_next_train()
+			continue
 		if _now() < float(_dead[peer]) or (waits_for_click() and not _asked.has(peer)):
 			continue
 		_dead.erase(peer)
@@ -844,6 +882,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			health[peer] = max_health()
 			_whole_again(peer)
+			if Modes.current_id == "base:no_bull":
+				_bare_hands.rpc_id(peer)
 			var back_at: Vector3 = main.come_back_at(peer, "died")     # (a hook, a home, or the map's spawn)
 			print("COMEBACK player %d after dying, at %s (%s)" % [peer, str(back_at.snapped(Vector3.ONE * 0.1)), main.last_come_back.get("by", "?")])
 			if not p.is_local:
@@ -2275,7 +2315,16 @@ func _back_prompt(me: Node, at: int) -> void:
 	elif _dead_since < 0:
 		_dead_since = at
 	var text := ""
-	if me.dead and waits_for_click() and at - _dead_since >= int(float(Rules.get_value("base:respawn_time", 3.0)) * 1000.0):
+	if Modes.current_id == "base:no_bull" and Modes.state.has("ended"):
+		if not _back_label.has_theme_stylebox_override("normal"):
+			_back_label.add_theme_stylebox_override("normal", Ui.box(22, 16, Color(0.05, 0.06, 0.08, 0.94)))
+		text = str(Modes.state["ended"]["text"])
+		if multiplayer.is_server():
+			if not me.dead or at - _dead_since >= int(float(Rules.get_value("base:respawn_time", 3.0)) * 1000.0):
+				text += "\nClick to take the next train"
+		else:
+			text += "\nJoin again for the next city."
+	elif me.dead and waits_for_click() and at - _dead_since >= int(float(Rules.get_value("base:respawn_time", 3.0)) * 1000.0):
 		text = ("Press %s (jump) to come back" % Controls.plain("{a}")) if Controls.pad else "Click to come back"      # (the pad's own name for the button: a stranger does not know which is jump)
 	elif not me.dead and is_downed(me.peer_id):
 		text = Controls.say_keys("Downed   ·   Press <jump> to get up after the stun, or have a friend stand nearby")

@@ -134,9 +134,39 @@ var autotest_met := false      # the host's scripted test has its guest, or none
 var autotest_done := false     # ...and has done its last step (see _dump_later)
 var _dumped := false
 var start_mode := "base:sandbox"
+const NO_BULL := "base:no_bull"
+const NEXT_SOLO := "no_bull_solo"
+const NEXT_HOST := "no_bull_host"
+var _ending_note := ""
+var _next_city := ""
+static var _title_modes: Dictionary = {}
+
+
+# The one menu gathers its rows again on every opening. Keep its choice
+# and the classic picker on the same list, even after a mod adds a mode.
+class GameMenu extends "res://core/trainer.gd":
+	func _expand(r: Dictionary) -> Array:
+		var entries := super._expand(r)
+		if not r.get("mode", false):
+			return entries
+		var ids: Array = main.game_modes()
+		if ids.is_empty() or main.title_only_mode():
+			return []
+		var row: Dictionary = entries[0]
+		row.choices = ids.map(func(id): return Modes.display_name(id))
+		row.get = func(): return maxi(0, ids.find(Modes.current_id))
+		row.set = func(i): Modes.start(ids[int(i)])
+		return entries
 
 
 func _ready() -> void:
+	Modes.available.merge(_title_modes, true)
+	_title_modes.clear()
+	if Net.title_note == NEXT_SOLO or Net.title_note.begins_with(NEXT_HOST + ":"):
+		_next_city = Net.title_note.get_slice(":", 0)
+		if _next_city == NEXT_HOST:
+			_port_arg = int(Net.title_note.get_slice(":", 1))
+		Net.title_note = ""
 	_setup_input()
 	map_id = MAP_ID if plays_only() else TEST_MAP_ID
 	map = Mods.maps.get(map_id, {})
@@ -312,7 +342,7 @@ func _ready() -> void:
 	play_info.setup(self)
 	debug_menu = load("res://core/debug_menu.gd").new()   # F7, behind the cheat base:debug_menu: the testers' overlays (core/debug_menu.gd, core/debug/; item 293)
 	debug_menu.setup(self)
-	trainer = load("res://core/trainer.gd").new()          # Q, R, F7: the one menu (core/trainer.gd; item 357), unless Classic menus is on
+	trainer = GameMenu.new()          # Q, R, F7: the one menu (core/trainer.gd; item 357), unless Classic menus is on
 	trainer.name = "OneMenu"
 	add_child(trainer)
 	trainer.setup(self)
@@ -2384,6 +2414,21 @@ func _ready() -> void:
 			add_child(hands)
 			hands.run(self)
 
+		elif arg.begins_with("--nobull-check="):
+			var bull_check: Node = load("res://tools/no_bull.gd").new()
+			bull_check.name = "NoBullCheck"
+			add_child(bull_check)
+			bull_check.run.call_deferred(self, arg.get_slice("=", 1))
+
+	if _next_city != "":
+		var solo := _next_city == NEXT_SOLO
+		_next_city = ""
+		start_mode = NO_BULL
+		if solo:
+			_host_solo()
+		else:
+			_host()
+
 
 # --- starting a session ---
 
@@ -2413,18 +2458,45 @@ func _port() -> int:
 	return int(port_box.value) if port_box != null else Net.PORT
 
 
+func start_no_bull(solo: bool) -> void:
+	if not Modes.available.has(NO_BULL):
+		_fail("No bull is missing.")
+		return
+	start_mode = NO_BULL
+	if solo:
+		_host_solo()
+	else:
+		_host()
+
+
+func _open_world() -> bool:
+	world_save.begin(map_id, start_mode)
+	if world_save.data.is_empty():
+		_fail(world_save.said)
+		start_mode = "base:sandbox"
+		return false
+	if start_mode == NO_BULL and not world_save.data.has("clock"):
+		Rules.set_value("base:time_of_day", 17.0)
+	begin_clock()
+	keep_back()
+	_add_player(1)
+	Modes.start(start_mode)
+	if start_mode == NO_BULL and Modes.current != null:
+		Modes.current.main = self
+	_enter_game()
+	city.refresh()
+	return true
+
+
 func _host() -> void:
 	var err := Net.host(_port())
 	if err != OK:
+		if start_mode == NO_BULL:
+			start_mode = "base:sandbox"
 		_fail("Could not host on port %d (is another copy already hosting on it?)" % _port())
 		return
-	world_save.begin(map_id)      # the world file read or begun, the host's own mark taken
-	begin_clock()                 # the day's number and the weather's seed (W2), shared once
-	keep_back()                   # the hour, the trains and the broken shop locks the file kept (P32)
-	_add_player(1)
-	Modes.start(start_mode)
-	_enter_game()
-	city.refresh()      # the host brings the nearby blocks to life
+	if not _open_world():
+		return
 	print("HOSTING on port %d, %.1f s after the start" % [_port(), Time.get_ticks_msec() / 1000.0])      # (tools/test.ps1 starts its guest on this line)
 
 
@@ -2432,13 +2504,7 @@ func _host() -> void:
 ## nothing on the machine can stop it (Net.host_offline).
 func _host_solo() -> void:
 	Net.host_offline()
-	world_save.begin(map_id)      # (a single-player game is the host of its own world)
-	begin_clock()
-	keep_back()
-	_add_player(1)
-	Modes.start(start_mode)
-	_enter_game()
-	city.refresh()
+	_open_world()
 
 
 func _join(ip: String) -> void:
@@ -2535,12 +2601,17 @@ func _fail(message: String) -> void:
 
 
 func _enter_game() -> void:
-	mode_picker.disabled = not multiplayer.is_server()
+	mode_picker.disabled = not multiplayer.is_server() or title_only_mode()
+	mode_picker.visible = not title_only_mode()
 	for control in _rule_controls.values():
 		if control is Slider:
 			control.editable = multiplayer.is_server()
 		else:
 			control.disabled = not multiplayer.is_server()
+	if Modes.current_id == NO_BULL:
+		for id in ["base:teleport", "base:debug_menu"]:
+			if _rule_controls.has(id):
+				_rule_controls[id].disabled = true
 	in_game = true
 	if hints != null:
 		hints.begin()
@@ -2742,6 +2813,9 @@ func in_use_by_other(e: Node, who: int) -> bool:
 func request_spawn(id: String, xform: Transform3D) -> void:
 	if not multiplayer.is_server():
 		return
+	if Modes.current_id == NO_BULL:
+		tell.rpc_id(Net.sender(), "You can’t spawn things in No bull.")
+		return
 	var def: Dictionary = Mods.defs.get(id, {})
 	if def.is_empty() or def.get("hidden", false):
 		return
@@ -2792,7 +2866,12 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 ## A player asks the host to put them somewhere (the big map's middle mouse button).
 @rpc("any_peer", "call_local", "reliable")
 func request_teleport(x: float, z: float) -> void:
-	if not multiplayer.is_server() or not bool(Rules.get_value("base:teleport", false)):
+	if not multiplayer.is_server():
+		return
+	if Modes.current_id == NO_BULL:
+		tell.rpc_id(Net.sender(), "You can’t teleport in No bull.")
+		return
+	if not bool(Rules.get_value("base:teleport", false)):
 		return
 	var who := Net.sender()
 	var p: Node = players.get_node_or_null(str(who))
@@ -3143,6 +3222,12 @@ func _setup_input() -> void:
 ## Which device this machine's player is using (the hints and menus follow it).
 func _input(event: InputEvent) -> void:
 	Controls.note(event)
+	if in_game and Modes.current_id == NO_BULL and Modes.state.has("ended") and multiplayer.is_server() \
+			and not combat.is_dead(1) and not Net.ui_open and event is InputEventMouseButton \
+			and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		Modes.current.take_next_train()
+		get_viewport().set_input_as_handled()
+		return
 	if Controls.listening:          # the Keys tab is waiting for a key or button (core/remap.gd)
 		return
 	if not in_game and options_panel != null and options_panel.visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
@@ -4351,6 +4436,9 @@ static func plays_only(given = null) -> bool:
 ## The host has gone. A test or tool ends there (the two-copy test counts on it); someone
 ## playing goes back to the title screen and is told why.
 func _host_gone() -> void:
+	if _ending_note != "":
+		leave_to_title(_ending_note)
+		return
 	for arg in OS.get_cmdline_user_args():
 		if not (arg.begins_with("--join=") or arg.begins_with("--name=") or arg.begins_with("--title")):
 			quit_quietly()
@@ -4359,6 +4447,17 @@ func _host_gone() -> void:
 		quit_quietly()
 		return
 	leave_to_title("The host left the game.")
+
+
+## The host sends the note when the city ends, while the link is still up.
+@rpc("authority", "call_remote", "reliable")
+func city_ended_note(day: int) -> void:
+	_ending_note = "The city ended on day %d. Join again for the next one." % day
+
+
+func next_city() -> void:
+	if multiplayer.is_server() and Modes.current_id == NO_BULL and Modes.state.has("ended"):
+		leave_to_title(NEXT_SOLO if Net.solo else NEXT_HOST)
 
 
 ## Leave the game for the title screen: the link is closed (a host's guests are told,
@@ -4378,6 +4477,8 @@ func leave_to_title(note: String = "") -> void:
 		return
 	if car_sound:
 		car_sound.hush()
+	if note == NEXT_HOST:
+		note += ":%d" % _port()
 	Net.reset()
 	Rules.reset()
 	Modes.reset()
@@ -6501,6 +6602,16 @@ func _rule_text(value, def: Dictionary = {}) -> String:
 	return ("%.2f" % float(value)).trim_suffix("0").trim_suffix("0").trim_suffix(".")
 
 
+func title_only_mode() -> bool:
+	return bool(Modes.available.get(Modes.current_id, {}).get("title_only", false))
+
+
+func game_modes() -> Array:
+	var ids := Modes.available.keys().filter(func(id): return not Modes.available[id].get("title_only", false))
+	ids.sort()
+	return ids
+
+
 func _build_rules_panel() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -6523,8 +6634,7 @@ func _build_rules_panel() -> void:
 	list.add_child(note)
 	mode_picker = OptionButton.new()
 	mode_picker.focus_mode = Control.FOCUS_ALL         # (a pad reaches the rules from the options menu: every control takes the focus, pool P49)
-	var mode_ids: Array = Modes.available.keys()
-	mode_ids.sort()
+	var mode_ids := game_modes()
 	for mode_id in mode_ids:
 		mode_picker.add_item("Mode: " + Modes.display_name(mode_id))
 		mode_picker.set_item_metadata(mode_picker.item_count - 1, mode_id)
@@ -6781,6 +6891,16 @@ func vital(title: String, wide: float, tall: float, colour: Color) -> Ui.Bar:
 
 
 func _refresh_mode() -> void:
+	# The menu and its checks use the registry of modes available in play.
+	# Keep title choices for the next scene, and the active mode for late joins.
+	if not title_only_mode() and Modes.current_id != "":
+		for id in Modes.available.keys():
+			if Modes.available[id].get("title_only", false):
+				_title_modes[id] = Modes.available[id]
+				Modes.available.erase(id)
+	if mode_picker and title_only_mode():
+		mode_picker.hide()
+		mode_picker.disabled = true
 	if mode_label:
 		mode_label.text = Modes.display_name()
 		status_line("mode_hud", str(Modes.state.get("hud", "")), Ui.TEXT, Ui.SMALL)

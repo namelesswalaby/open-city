@@ -50,7 +50,7 @@ extends Node
 ## 5. FORM goes up only when a part keeps its name but changes its meaning, so that an older build
 ##    would misread the file: an older build puts a later form aside, never reads it.
 const FIELDS := {
-	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money", "flybys", "broken_things"],
+	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money", "flybys", "broken_things", "ended"],
 	"record": ["seen", "home", "more", "door", "chest", "berths", "arrival"],
 }
 const RENAMED := {"top": {}, "record": {}}
@@ -98,7 +98,14 @@ func setup(m: Node) -> void:
 
 
 ## The host's world begins: the file read (or made), and the host's own mark taken as player 1.
-func begin(map: String) -> void:
+var own_world := false
+var _base_folder := ""
+var _mode := ""
+var _blocked := false
+var _end_written := false
+
+
+func begin(map: String, mode: String = "") -> void:
 	if not multiplayer.is_server():
 		return
 	if OS.get_environment("OC_FILES_FAULT") == "world":      # (the made fault, tools/files.py: the file used as read, as --world-break=unchecked)
@@ -109,10 +116,28 @@ func begin(map: String) -> void:
 			keep = true
 	if folder == "":
 		folder = WORLDS + _safe_name(map) + "/"
+	# A Sandbox name can itself end in _no_bull. Its single safe name
+	# can never reach a world file inside this separate directory.
+	_mode = mode
+	_blocked = false
+	_end_written = false
+	own_world = bool(Modes.available.get(mode, {}).get("own_world", false))
+	_base_folder = folder
+	# Only the check's fresh, random folder may run the shared-folder fault.
+	var test_name := folder.trim_suffix("/").get_file()
+	var shared_fault := OS.get_cmdline_user_args().has("--nobull-check=isolation") \
+		and OS.get_cmdline_user_args().has("--nobull-break=shared") \
+		and test_name.begins_with("_nobull_") and test_name.length() == 40 \
+		and test_name.trim_prefix("_nobull_").is_valid_hex_number()
+	if own_world and not shared_fault:
+		folder = WORLDS + "no_bull/" + test_name + "_no_bull/"
 	if not keep:
 		keep = main != null and main.plays_only()
 	_begun = true
 	data = _read(map)
+	if _blocked:
+		_begun = false
+		return
 	if str(data.get("map", "")) != map:
 		data["map"] = map
 	wait_for_identity = false
@@ -128,7 +153,9 @@ func restart(map: String) -> void:
 	_doubted.clear()
 	_dirty = false
 	_begun = false
-	begin(map)
+	if own_world:
+		folder = _base_folder
+	begin(map, _mode)
 	for peer in multiplayer.get_peers():
 		greet(peer)
 
@@ -265,7 +292,7 @@ func _send_mark(mark: PackedByteArray) -> void:
 
 
 func _process(_delta: float) -> void:
-	if keep and _begun and multiplayer.is_server():
+	if keep and _begun and multiplayer.is_server() and not _end_written:
 		var now := Time.get_ticks_msec() / 1000.0
 		if (_dirty and now - _last_write >= EVERY) or now - _last_write >= TICK:
 			save()
@@ -278,7 +305,7 @@ func _process(_delta: float) -> void:
 func finish_for_title() -> bool:
 	if not keep or not _begun or not multiplayer.is_server():
 		return true
-	if not save():
+	if not _end_written and not save():
 		changed()
 		return false
 	keep = false
@@ -286,12 +313,29 @@ func finish_for_title() -> bool:
 
 
 func _exit_tree() -> void:
-	if keep and _begun:                   # (always: the hour and the trains have moved on since the last write)
+	if keep and _begun and not _end_written:                   # (always: the hour and the trains have moved on since the last write)
 		save()
+
+
+## End the city before showing the card. A failed write stays dirty for retry.
+func end_city(card: Dictionary) -> bool:
+	if not own_world or not keep or not multiplayer.is_server() or _blocked:
+		return false
+	if _end_written:
+		return true
+	data["ended"] = card.duplicate()
+	if save():
+		return true
+	changed()
+	return false
 
 
 ## Write the file now: to a second name, then renamed over the first.
 func save() -> bool:
+	if _end_written:
+		return true
+	if _blocked:
+		return false
 	_dirty = false
 	_last_write = Time.get_ticks_msec() / 1000.0
 	if not keep or not multiplayer.is_server() or folder == "":
@@ -315,6 +359,7 @@ func save() -> bool:
 	if DirAccess.rename_absolute(tmp, path) != OK:
 		return false
 	written += 1
+	_end_written = own_world and data.has("ended")
 	return true
 
 
@@ -322,6 +367,10 @@ func save() -> bool:
 
 func _read(map: String) -> Dictionary:
 	var path := folder + "world.json"
+	if keep and own_world and DirAccess.dir_exists_absolute(path):
+		_blocked = true
+		said = "A folder is in the way of the No bull save."
+		return {}
 	if keep and not unchecked and DirAccess.dir_exists_absolute(path):
 		said = "There is a folder where the world file goes (%s): this world is kept in memory only, and lost on quitting." % path.get_file()
 		print("FILES dropped: world.json: " + said)
@@ -332,6 +381,16 @@ func _read(map: String) -> Dictionary:
 		var text := FileAccess.get_file_as_string(path)
 		var json := JSON.new()                # (not JSON.parse_string: a broken file is said once, on the screen, not as an engine error)
 		var parsed = json.data if json.parse(text) == OK else null
+		if own_world and parsed is Dictionary and parsed.has("ended"):
+			var archive := folder + "world.ended.json"
+			if FileAccess.file_exists(archive) or DirAccess.dir_exists_absolute(archive):
+				archive = folder + "world.ended.%s.json" % Crypto.new().generate_random_bytes(16).hex_encode()
+			if FileAccess.file_exists(archive) or DirAccess.dir_exists_absolute(archive) \
+					or DirAccess.rename_absolute(path, archive) != OK:
+				_blocked = true
+				said = "Could not put the ended city aside. Check the save folder and try again."
+				return {}
+			return _new_world(map)
 		if unchecked and parsed is Dictionary:
 			return parsed
 		var why := check(parsed)
@@ -345,6 +404,10 @@ func _read(map: String) -> Dictionary:
 				if main != null and main.has_method("toast"):
 					main.toast(said)
 			return parsed
+		if own_world:
+			_blocked = true
+			said = "Could not read this No bull city. Check the save folder and try again."
+			return {}
 		var aside := folder + "world.bad.%s.json" % Time.get_datetime_string_from_system(false, false).replace(":", "").replace("-", "")
 		DirAccess.rename_absolute(path, aside)
 		said = "The world file could not be read (%s): it was put aside as %s and a new world begun." % [why, aside.get_file()]

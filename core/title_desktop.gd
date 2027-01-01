@@ -475,6 +475,10 @@ func _applications() -> void:
 	title.add_theme_color_override("font_color", Color("ffdd90"))
 	title.add_theme_stylebox_override("normal", MT.sunken(Color("142538"), Vector2i(4, 12)))
 	_button(game, "Single player", main._host_solo, "SoloButton")
+	var warning := str(Modes.available.get("base:no_bull", {}).get("description", ""))
+	var bull := _button(game, "No bull", main.start_no_bull.bind(true), "NoBullButton")
+	bull.tooltip_text = warning
+	bull.disabled = warning.is_empty()
 	_button(game, "Multiplayer", open_app.bind("servers"))
 	_button(game, "Mod Manager", open_app.bind("mods"))
 	_button(game, "Options", _open_options, "OptionsButton")
@@ -492,7 +496,21 @@ func _applications() -> void:
 	main.port_box.value = Net.PORT
 	main.port_box.size_flags_horizontal = SIZE_EXPAND_FILL
 	port.add_child(main.port_box)
-	_button(server, "Host a game", main._host, "HostButton")
+	var host_row := HBoxContainer.new()
+	server.add_child(host_row)
+	var tick := CheckBox.new()
+	tick.name = "NoBullHost"
+	tick.text = "No bull"
+	tick.tooltip_text = warning
+	tick.disabled = warning.is_empty()
+	var start_host := func():
+		if tick.button_pressed:
+			main.start_no_bull(false)
+		else:
+			main._host()
+	var host := _button(host_row, "Host a game", start_host, "HostButton")
+	host.size_flags_horizontal = SIZE_EXPAND_FILL
+	host_row.add_child(tick)
 	main.address = LineEdit.new()
 	main.address.text = "127.0.0.1"
 	main.address.placeholder_text = "Host's address"

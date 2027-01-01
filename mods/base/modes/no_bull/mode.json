@@ -1,0 +1,10 @@
+{
+  "name": "No bull",
+  "description": "No bull. One city. When the last of you dies, it starts over. There is no undo.",
+  "own_world": true,
+  "title_only": true,
+  "rules": {
+    "base:teleport": 0,
+    "base:debug_menu": 0
+  }
+}
