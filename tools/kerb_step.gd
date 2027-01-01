@@ -21,6 +21,7 @@ extends Node
 ## Ends KERBSTEP: PASS or FAIL.
 
 const WalkNet := preload("res://core/walk_net.gd")
+const Npc := preload("res://core/npc.gd")
 const CROSSINGS := 8
 const RISE_LEAST := 0.08
 const SLACK := 1.6
@@ -40,6 +41,8 @@ var twitches := 0
 func run(m: Node) -> void:
 	main = m
 	city = main.city
+	if "--kerbstep-light" in OS.get_cmdline_user_args():
+		NEAR = Vector3(-250, 0, -950)
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--kerbstep-at="):         # (the crossings near another place: --kerbstep-at=261,-635)
 			NEAR = Vector3(float(arg.get_slice("=", 1).get_slice(",", 0)), 0, float(arg.get_slice("=", 1).get_slice(",", 1)))
@@ -60,6 +63,9 @@ func run(m: Node) -> void:
 	await _wait(2.0)                      # (and the streets' bodies built)
 	var net = WalkNet.new()
 	net.build(city, city.pavement_loops())
+	if "--kerbstep-light" in OS.get_cmdline_user_args():
+		await light_crossing(net)
+		return
 	var picks: Array = []                 # [distance from the place, a, b, the kerb's height]
 	for a in net.points.size():
 		for b: int in net.adj[a]:
@@ -106,6 +112,93 @@ func run(m: Node) -> void:
 		failed += 1
 	print("KERBSTEP: %s" % ("PASS" if failed == 0 else "FAIL (%d of %d)" % [failed, maxi(done, 1)]))
 	get_tree().quit()
+
+
+## The slowest of the same 401 people, on a real crossing. The city's clock runs on its own.
+func light_crossing(net) -> void:
+	var def: Dictionary = Mods.data("npcs")["base:pedestrian"].duplicate()
+	def["id"] = "base:pedestrian"
+	var slow := INF
+	var pick := -1
+	for n in 401:
+		var person := Npc.new()
+		person.setup(def, {"pick": n, "body_later": true})
+		if person.walk_speed < slow:
+			slow = person.walk_speed
+			pick = n
+		person.free()
+	var best := INF
+	var a := Vector3.ZERO
+	var b := Vector3.ZERO
+	var arm := Vector2i.ZERO
+	var junction := Vector2i.ZERO
+	for i in net.points.size():
+		for j: int in net.adj[i]:
+			if net.loop_of[i] == net.loop_of[j]:
+				continue
+			var start: Vector3 = net.points[i]
+			var end: Vector3 = net.points[j]
+			var length := Vector2(end.x - start.x, end.z - start.z).length()
+			if absf(length - 18.0) > 0.05:
+				continue
+			var mid := (start + end) * 0.5
+			var road: Dictionary = city.on_road(mid)
+			if road.is_empty() or minf(road.t, 1.0 - road.t) * road.length > city.STOP_LINE_AT:
+				continue
+			var k := 0 if road.t < 0.5 else 1
+			if not city.signals.has(road.ends[k]) or mid.distance_to(NEAR) >= best:
+				continue
+			best = mid.distance_to(NEAR)
+			a = _floor(start)
+			b = _floor(end)
+			arm = road.ends[1 - k]
+			junction = road.ends[k]
+	if best == INF:
+		print("HURRY: FAIL no 18 m crossing under a light")
+		get_tree().quit(1)
+		return
+	var who: Node3D = main.spawn_entity({"id": "base:pedestrian", "pick": pick, "xform": Transform3D(Basis(), a + Vector3.UP * 0.9),
+		"path": [a, b, b + (b - a).cross(Vector3.UP).normalized() * 4.0], "transient": true, "armed": false, "fighter": false, "sits": 0.0})
+	who._mood_look = 1.0e9
+	who.minds_rain = false
+	who.one_way = true
+	who.crossings = PackedInt32Array([0])
+	var phase: int = city.signal_phase(arm, junction)
+	var turns := 3 if city.signal_ways.has(junction) else 2
+	var allowed := (phase + 1) % turns * 3
+	var elapsed := 0.0
+	var began := false
+	var peak := 0.0
+	var cleared := -1.0
+	var resumed := false
+	var in_road := false
+	var along := (b - a) * Vector3(1, 0, 1)
+	var dir := along.normalized()
+	var waited := 0.0
+	while waited < 110.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		waited += dt
+		var tick: int = city.signal_step % (turns * 3)
+		if not began and tick == allowed and city._signal_time < 0.05:
+			began = true
+		if not began:
+			continue
+		elapsed += dt
+		var progress := (who.global_position - a).dot(dir)
+		var speed: float = (who.linear_velocity * Vector3(1, 0, 1)).length()
+		peak = maxf(peak, speed)
+		if progress >= along.length() - 0.7 and cleared < 0.0:
+			cleared = elapsed
+		if cleared >= 0.0 and who.path_i == 2 and absf(speed - slow) < 0.05:
+			resumed = true
+		if tick == phase * 3:
+			in_road = progress > 0.7 and progress < along.length() - 0.7
+			break
+	var ok: bool = began and waited < 110.0 and cleared > 0.0 and cleared <= city.signal_times()[0] and peak <= 1.9 and resumed and not in_road
+	print("HURRY: %s pick %d pace %.3f crossing %.1f m at %s peak %.3f cleared %.2f s resumed %s in road at green %s" % [
+		"PASS" if ok else "FAIL", pick, slow, along.length(), junction, peak, cleared, resumed, in_road])
+	get_tree().quit(0 if ok else 1)
 
 
 func _cross(a: Vector3, b: Vector3, kerb: float) -> void:
