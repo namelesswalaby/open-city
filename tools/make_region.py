@@ -436,8 +436,8 @@ HOUSEBOAT = {"id": "wend_houseboat", "vehicle": "base:houseboat", "river": "main
 # The Circle's parking bays (the PC's item 285), written on the circle way as "bays" for the Mac's
 # item 286 (cars parked in them): [x, z, heading in degrees (0 south, 90 east: the way's direction),
 # "park" or "shop"]. They match the marks core/ways.gd paints ("bays" in mods/base/ways/ways_look.json,
-# a mark every BAY_LONG m from each stretch's start, a stretch running from one joining way to the
-# next), and stop BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
+# a mark every BAY_LONG m from each point of the run, which starts them afresh), and stop
+# BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
 BAY_LONG = 6.0
 BAY_CLEAR = 4.0
 
