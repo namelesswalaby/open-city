@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_iron_fence_5_painted.glb" id="kit_iron_fence_5_painted"]
+
+[node name="oxgate_glassworks_77_86" type="Node3D"]
+script = ExtResource("block")
+title = "The glass works, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [], "paths": {"pavement": [[-49, 0, 41], [-2, 0, 41]]}}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_glass_works.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-51, 45], [49, 45]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="LoadingApron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 0, 39.45)
+script = ExtResource("paint")
+size = Vector2(51, 4.9)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="BottlingLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, 45.0)
+script = ExtResource("paint")
+size = Vector2(96.9, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WorksLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.45, 0, -0.95)
+script = ExtResource("paint")
+size = Vector2(3.1, 98.1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Bend" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.95, 0, 39.95)
+script = ExtResource("paint")
+size = Vector2(7.9, 3.9)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Cullet" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 0, -6.0)
+script = ExtResource("paint")
+size = Vector2(33, 88)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="CulletEntry" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, 39.95)
+script = ExtResource("paint")
+size = Vector2(8, 3.9)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="Door7733" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.0, 0, 37.3)
+script = ExtResource("paint")
+size = Vector2(4.2, 0.2)
+color = Color(0.86, 0.86, 0.83, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -44)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -39)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -34)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -29)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -24)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -19)
+metadata/pad = false
+
+[node name="Prop7" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -14)
+metadata/pad = false
+
+[node name="Prop8" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -9)
+metadata/pad = false
+
+[node name="Prop9" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -4)
+metadata/pad = false
+
+[node name="Prop10" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 1)
+metadata/pad = false
+
+[node name="Prop11" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 6)
+metadata/pad = false
+
+[node name="Prop12" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 11)
+metadata/pad = false
+
+[node name="Prop13" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 16)
+metadata/pad = false
+
+[node name="Prop14" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 21)
+metadata/pad = false
+
+[node name="Prop15" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 26)
+metadata/pad = false
+
+[node name="Prop16" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 31)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 39)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 39)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 39)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 23)
+script = ExtResource("lamp")
+
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, -9)
+script = ExtResource("lamp")
+
+[node name="Lamp6" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, -42)
+script = ExtResource("lamp")

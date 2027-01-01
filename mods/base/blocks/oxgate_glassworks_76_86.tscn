@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_iron_fence_5_painted.glb" id="kit_iron_fence_5_painted"]
+
+[node name="oxgate_glassworks_76_86" type="Node3D"]
+script = ExtResource("block")
+title = "The glass works, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-27.1, -37.1, -26.9, -36.9], "gap": 0.5, "seed": 3180, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-12.1, -15.1, -11.9, -14.9], "gap": 0.5, "seed": 3181, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-6.1, -31.1, -5.9, -30.9], "gap": 0.5, "seed": 3182, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-26.1, 13.9, -25.9, 14.1], "gap": 0.5, "seed": 3183, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-2.1, 26.9, -1.9, 27.1], "gap": 0.5, "seed": 3184, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-7.1, 2.9, -6.9, 3.1], "gap": 0.5, "seed": 3185, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-13.1, 38.9, -12.9, 39.1], "gap": 0.5, "seed": 3186, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [5.9, -41.1, 6.1, -40.9], "gap": 0.5, "seed": 3187, "clear": [], "anywhere": true}]}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_glass_works.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-50, 45], [-50, -49]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="WorksLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.45, 0, -0.95)
+script = ExtResource("paint")
+size = Vector2(3.1, 98.1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CulletRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.95, 0, -0.95)
+script = ExtResource("paint")
+size = Vector2(9.9, 98.1)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="CulletBed" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, -4.0)
+script = ExtResource("paint")
+size = Vector2(23, 92)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -47)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -42)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -37)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -32)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -27)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -22)
+metadata/pad = false
+
+[node name="Prop7" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -17)
+metadata/pad = false
+
+[node name="Prop8" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -12)
+metadata/pad = false
+
+[node name="Prop9" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -7)
+metadata/pad = false
+
+[node name="Prop10" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -2)
+metadata/pad = false
+
+[node name="Prop11" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 3)
+metadata/pad = false
+
+[node name="Prop12" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 8)
+metadata/pad = false
+
+[node name="Prop13" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 13)
+metadata/pad = false
+
+[node name="Prop14" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 18)
+metadata/pad = false
+
+[node name="Prop15" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 23)
+metadata/pad = false
+
+[node name="Prop16" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 28)
+metadata/pad = false
+
+[node name="Prop17" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 33)
+metadata/pad = false
+
+[node name="Prop18" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 38)
+metadata/pad = false
+
+[node name="Prop19" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, 43)
+metadata/pad = false
