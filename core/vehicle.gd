@@ -3560,7 +3560,7 @@ func request_leave_seat() -> void:
 @rpc("any_peer", "call_local", "reliable")
 func request_move_over() -> void:
 	var who := Net.sender()
-	if not multiplayer.is_server() or driver_id != 0 or autopilot or seat_of(who) < 0 or not _may_board(who):
+	if not multiplayer.is_server() or driver_id != 0 or autopilot or wrecked or flooded or seat_of(who) < 0 or not _may_board(who):
 		return
 	if home_place != "" and not _home_wheel(who):
 		return

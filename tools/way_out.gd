@@ -1,6 +1,6 @@
 extends Node
 ## Check: getting out of a vehicle that is boxed in (core/player.gd exit_spot, _no_way_out).
-##     host:  -- --host --airseat=room [--port=N]                (--wayout-solo: no guest is waited for; --wayout-only=ring: W13 alone)
+##     host:  -- --host --airseat=room [--port=N]                (--wayout-solo: no guest is waited for; --wayout-only=ring: W13 alone; =over: W10, W16 and W17)
 ##     guest: -- --join=127.0.0.1 --airseat=roomride [--port=N]
 ## A bus in a gap put its driver 3.2 m ahead of its own middle, inside the bus, and the bus's solid killed
 ## them (3 times of 3, Iteration 1150's bus lines looked into). On a floor high over the map, with walls 0.3 m
@@ -17,8 +17,10 @@ extends Node
 ##   W10, W11 every place blocked, the guest and the host as a passenger with nobody at the wheel: told so, and moved
 ##      over to the wheel; with one end open they drive it clear, and then they can get out
 ##   W16 the guest the same, and the host refuses them the wheel: still in the seat they had, never put out
+##   W17 the same, and the host's yes comes 1.6 s late: they have the wheel, and never left the car
 ##   W12, W14 the same in a wreck, which nobody can drive clear, and in one in a low garage in solid ground: out all the
 ##      same, never into a wall or a ceiling
+##   W18 the same as W12 in a flooded car
 ##   W15 the guest a passenger in a flooded car hard against a wall under a bridge's deck, nobody at the wheel: out, and
 ##      somewhere they can walk off from
 ##   W13 put out by the host's word with room only further off, and a wall before some of it: never past the wall
@@ -30,7 +32,8 @@ extends Node
 ## look for room and the ends are 3.2 m, as before): W2, W3, W6 and W7 must FAIL; --wayout-break=mute (a
 ## refusal says nothing): W4 and W8 must FAIL; =stay (a passenger with nobody at the wheel is only refused, as in
 ## Iteration 1172): W10 and W11; on the guest,
-## =twoasks (the seat is given up before the wheel is got): W16; =past (further off, a wall is not looked for, as there): W13.
+## =twoasks (the seat is given up before the wheel is got): W16; =onfoot (on foot while they wait): W16 and W17;
+## =late (a yes after the first second is not heard): W17; =past (further off, a wall is not looked for, as there): W13.
 ## Ends with WAYOUT: PASS or FAIL.
 
 const O := Vector3(0, 300, -600)
@@ -38,7 +41,9 @@ const LONG := "_test:long"
 const Buoyancy := preload("res://core/buoyancy.gd")
 const FAULTS := {
 	"inside": {"query.exclude = [get_rid()]\n": "query.exclude = [get_rid(), v.get_rid()]\n", "Vector2(box.end.z + clear, -box.position.z + clear)": "Vector2(3.2, 3.2)"},
-	"mute": {"_main.tell(\"No room to get out. You move over to the wheel.\" if over else \"No room to get out\")": "pass"},
+	"mute": {"_main.tell(\"No room to get out\")": "pass"},
+	"onfoot": {"		elif riding >= 0 and vehicle.seat_of(peer_id) != riding and _over <= 0.0:\n": "		elif riding >= 0 and _over > 0.0:\n			pass\n		elif riding >= 0 and vehicle.seat_of(peer_id) != riding:\n"},
+	"late": {"if vehicle.driver_id == peer_id:          # moved": "if vehicle.driver_id == peer_id and _over > 4.0:          # moved"},
 	"stay": {"var over: bool = riding >= 0 and": "var over: bool = false and"},
 	"twoasks": {"vehicle.rpc_id(1, \"request_move_over\")": "vehicle.rpc_id(1, \"request_leave_seat\"); vehicle.rpc_id(1, \"request_enter\")"},
 	"past": {"if i < offs.size():               # not": "if k < near:               # not"},
@@ -85,6 +90,12 @@ func run(m: Node, which: String) -> void:
 			guest = multiplayer.get_peers()[0]
 			await _until(func(): return main.players.get_node_or_null(str(guest)) != null, 20.0)
 			await _wait(4.0)
+	if OS.get_cmdline_user_args().has("--wayout-only=over"):
+		await _over("W10", "base:sedan", guest)
+		await _refused("W16", false)
+		await _refused("W17", true)
+		await _finish()
+		return
 	await _case("W1", "base:bus", 1, false, 0)
 	for id in ["base:bus", "base:tank", "base:county_cruiser", LONG, "base:sedan"]:
 		await _case("W2", id, 1, false, 2)
@@ -99,16 +110,22 @@ func run(m: Node, which: String) -> void:
 		await _case("W7", "base:bus", guest, true, 2)
 		await _case("W8", "base:bus", guest, false, 9)
 		await _over("W10", "base:sedan", guest)
-		await _refused()
+		await _refused("W16", false)
+		await _refused("W17", true)
 		await _under()
 	await _over("W11", "base:sedan", 1)
 	await _wreck("W12", false)
 	await _wreck("W14", true)
+	await _wreck("W18", false, true)
 	await _ring()
 	await _case("W9", "base:helicopter", 1, false, 0)
 	await _case("W9", "base:plane", 1, false, 0)
 	await _case("W9", "base:motorboat", 1, false, -1)
 	await _spots()
+	await _finish()
+
+
+func _finish() -> void:
 	print("WAYOUT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	if guest != 0:
 		_leave.rpc_id(guest)
@@ -311,9 +328,9 @@ func _over(tag: String, id: String, who: int) -> void:
 	await _wait(0.3)
 	var out: bool = v.driver_id == 0 and v.seat_of(who) < 0 and not bool(_says.get("seat", true)) and _says.get("in", -1) == 0
 	var well: float = main.combat.health_of(who)
-	_say(seated and over and bool(first.get("seat", false)) and first.get("told", []) == ["No room to get out. You move over to the wheel."] and drove > 12.0 and out and well >= had and _hits == 0,
-		"%s %s, every place blocked, the %s a passenger and nobody at the wheel (%s): told %s, at the wheel %s; an end opened, drove %.1f m; out %s; health %.0f of %.0f, run over %d times" % [
-			tag, id.get_slice(":", 1), "host" if who == 1 else "guest", seated, first.get("told"), over, drove, out, well, had, _hits])
+	_say(seated and over and bool(first.get("seat", false)) and first.get("told", []) == ["No room to get out", "You move over to the wheel."] and float(first.get("off", INF)) < 2.0 and drove > 12.0 and out and well >= had and _hits == 0,
+		"%s %s, every place blocked, the %s a passenger and nobody at the wheel (%s): told %s, never more than %.1f m from its middle, at the wheel %s; an end opened, drove %.1f m; out %s; health %.0f of %.0f, run over %d times" % [
+			tag, id.get_slice(":", 1), "host" if who == 1 else "guest", seated, first.get("told"), first.get("off", INF), over, drove, out, well, had, _hits])
 	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
 	if who != 1:
 		_ashore.rpc_id(who)
@@ -325,7 +342,8 @@ func _over(tag: String, id: String, who: int) -> void:
 
 
 ## The guest a passenger, every place blocked, nobody at the wheel, and the host keeps the wheel for somebody else: the seat stays theirs.
-func _refused() -> void:
+## `late`: refused the same, and 1.6 s on the host has them at the wheel after all, as a yes that took that long: they keep it.
+func _refused(tag: String, late: bool) -> void:
 	main.combat.heal(guest)
 	_build.rpc(AABB(), 0)
 	await _wait(0.3)
@@ -343,10 +361,22 @@ func _refused() -> void:
 	v.reserved_for = 1
 	_says.clear()
 	_press_yours.rpc_id(guest, String(v.name))
-	await _until(func(): return _says.has("in"), 8.0)
-	_say(seat >= 0 and v.seat_of(guest) == seat and v.driver_id == 0 and bool(_says.get("seat", false)),
-		"W16 the guest a passenger (seat %d), every place blocked, the host refuses them the wheel: two seconds on in seat %d, in the car on their own machine %s, at the wheel %d" % [
-			seat, v.seat_of(guest), _says.get("seat"), v.driver_id])
+	if late:
+		await _wait(1.6)
+		v.drop_rider(guest)
+		v.driver_id = guest
+		await _wait(1.0)
+		await _until(func(): return _says.has("in"), 8.0)
+		_say(seat >= 0 and v.driver_id == guest and bool(_says.get("seat", false)) and float(_says.get("off", INF)) < 2.0 and (_says.get("told", []) as Array).has("You move over to the wheel."),
+			"%s the guest a passenger (seat %d), every place blocked, the host's yes 1.6 s late: at the wheel %s, in the car on their own machine %s, never more than %.1f m from its middle, told %s" % [
+				tag, seat, v.driver_id == guest, _says.get("seat"), _says.get("off", INF), _says.get("told")])
+	else:
+		await _until(func(): return _says.has("in"), 8.0)
+		_say(seat >= 0 and v.seat_of(guest) == seat and v.driver_id == 0 and bool(_says.get("seat", false)) and float(_says.get("off", INF)) < 2.0 and _says.get("told", []) == ["No room to get out"],
+			"%s the guest a passenger (seat %d), every place blocked, the host refuses them the wheel: two seconds on in seat %d, in the car on their own machine %s, never more than %.1f m from its middle, at the wheel %d, told %s" % [
+				tag, seat, v.seat_of(guest), _says.get("seat"), _says.get("off", INF), v.driver_id, _says.get("told")])
+	_build.rpc(AABB(), 0)                 # (the walls gone first, or they are still in the car as it is taken away)
+	await _wait(0.3)
 	_ashore.rpc_id(guest)
 	await _wait(0.6)
 	if is_instance_valid(v):
@@ -362,7 +392,7 @@ func _gas(throttle: float) -> void:
 
 ## The host at the wheel of a wreck with no way out: nobody can drive it clear, so out they go, and never into a solid.
 ## W12 walls and a ceiling all round, open floor past them; W14 a low garage in solid ground: nothing free within 16 m but over it.
-func _wreck(tag: String, sealed: bool) -> void:
+func _wreck(tag: String, sealed: bool, wet := false) -> void:
 	me.auto_drive = null
 	main.combat.heal(1)
 	_build.rpc(AABB(), 0)
@@ -388,13 +418,16 @@ func _wreck(tag: String, sealed: bool) -> void:
 	else:
 		_build.rpc(hull, 9)
 	await _wait(0.3)
-	v.wrecked = true
+	if wet:
+		v.flooded = true
+	else:
+		v.wrecked = true
 	var had: float = main.combat.health_of(1)
 	_says.clear()
 	_press(v)
 	await _until(func(): return _says.has("in"), 8.0)
-	_say(seated and me.vehicle == null and _says.get("in", -1) == 0 and main.combat.health_of(1) >= had, "%s a wrecked sedan, %s, the host at the wheel (%s): out %s, at %s in its space, inside a solid in %d of 120 steps, health %.0f of %.0f" % [
-		tag, "a low garage in solid ground, nothing free within 16 m" if sealed else "every place blocked", seated, me.vehicle == null, _says.get("spot"), _says.get("in", -1), main.combat.health_of(1), had])
+	_say(seated and me.vehicle == null and _says.get("in", -1) == 0 and main.combat.health_of(1) >= had, "%s a %s sedan, %s, the host at the wheel (%s): out %s, at %s in its space, inside a solid in %d of 120 steps, health %.0f of %.0f" % [
+		tag, "flooded" if wet else "wrecked", "a low garage in solid ground, nothing free within 16 m" if sealed else "every place blocked", seated, me.vehicle == null, _says.get("spot"), _says.get("in", -1), main.combat.health_of(1), had])
 	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
 	await _wait(0.3)
 	if is_instance_valid(v):
@@ -492,6 +525,7 @@ func _press(v: Node3D) -> void:
 	me._use()
 	var spot: Vector3 = v.global_transform.affine_inverse() * me.global_position
 	var inside := 0
+	var off := 0.0                     # the furthest their body was from the vehicle's middle while they sat in it
 	var what := ""
 	var body := CapsuleShape3D.new()
 	body.radius = 0.28
@@ -501,6 +535,8 @@ func _press(v: Node3D) -> void:
 	q.exclude = [me.get_rid()]
 	for i in 120:
 		await get_tree().physics_frame
+		if me.vehicle != null and is_instance_valid(v):
+			off = maxf(off, me.global_position.distance_to(v.global_position))
 		if me.vehicle != null or me.stance == "swim":
 			continue
 		q.transform = Transform3D(Basis(), me.global_position + Vector3.UP * 0.9)
@@ -509,7 +545,7 @@ func _press(v: Node3D) -> void:
 			inside += 1
 			if what == "":
 				what = "first at step %d, in %s, %s in the vehicle's space" % [i, hit[0]["collider"].name, (v.global_transform.affine_inverse() * me.global_position).snapped(Vector3.ONE * 0.01) if is_instance_valid(v) else Vector3.INF]
-	var word := {"in": inside, "what": what, "spot": spot.snapped(Vector3.ONE * 0.01), "seat": me.vehicle != null, "told": told.duplicate()}
+	var word := {"in": inside, "off": off, "what": what, "spot": spot.snapped(Vector3.ONE * 0.01), "seat": me.vehicle != null, "told": told.duplicate()}
 	if multiplayer.is_server():
 		_says = word
 	else:

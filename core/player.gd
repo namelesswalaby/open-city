@@ -168,7 +168,7 @@ var col: CollisionShape3D
 var vehicle: Vehicle              # the vehicle this player is in, driving it or riding in it
 var pending_vehicle: Vehicle
 var _stale_hold := 0              # seats let go for that reason, for the check
-var _over := 0.0                   # seconds left for the host to give us the empty wheel we move over to (_use)
+var _over := 0.0                   # seconds we go on waiting for the host's answer to moving over to the empty wheel (_no_way_out)
 var _stale_seat := 0.0             # how long the host has had us in a seat we are not in (item 724)
 var pending_ride: Vehicle         # a passenger seat asked for and not yet given
 var riding := -1                  # the passenger seat this player sits in (core/vehicle.gd "Passengers"), -1 at the wheel or on foot
@@ -834,19 +834,24 @@ func _physics_process(delta: float) -> void:
 		riding = -1
 		velocity = Vector3.ZERO
 		_update_camera()
+	if riding >= 0 and vehicle != null and is_instance_valid(vehicle):
+		if vehicle.driver_id == peer_id:          # moved over to the wheel: ours whenever the host says so, however long it took
+			riding = -1
+			_over = 0.0
+			_update_camera()
+			if _main != null and _main.has_method("tell"):
+				_main.tell("You move over to the wheel.")
+		elif _over > 0.0:                         # no answer yet, or a refusal: still in the seat (half a second, once the host has us out of it)
+			_over -= delta
+			if vehicle.seat_of(peer_id) != riding:
+				_over = minf(_over, 0.5)
 	if vehicle != null:
 		if not is_instance_valid(vehicle):
 			vehicle = null
 			in_car = false
 			riding = -1
 			_update_camera()
-		elif riding >= 0 and _over > 0.0:         # moving over to the empty wheel (_use)
-			_over -= delta
-			if vehicle.driver_id == peer_id:
-				_over = 0.0
-				riding = -1
-				_update_camera()
-		elif riding >= 0 and vehicle.seat_of(peer_id) != riding:
+		elif riding >= 0 and vehicle.seat_of(peer_id) != riding and _over <= 0.0:
 			_use(true)                  # the host has taken us out of the seat
 		elif riding < 0 and vehicle.driver_id != peer_id:
 			_use(true)                  # the host has taken the wheel from us (item 724)
@@ -2999,10 +3004,10 @@ func _no_way_out() -> void:
 	var over: bool = riding >= 0 and vehicle.driver_id == 0 and not vehicle.autopilot \
 			and (vehicle.home_place == "" or vehicle._home_wheel(peer_id))
 	if over:
-		_over = 1.0
+		_over = 5.0
 		vehicle.rpc_id(1, "request_move_over")
 	if _main != null and _main.has_method("tell"):
-		_main.tell("No room to get out. You move over to the wheel." if over else "No room to get out")
+		_main.tell("No room to get out")
 
 
 ## Number keys: 0 is bare hands, 1 and up are the weapons in slot order.
