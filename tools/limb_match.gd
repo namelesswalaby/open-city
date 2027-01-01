@@ -20,7 +20,7 @@ extends Node
 ##                                             (the line above) after "LIMBMATCH late: waiting" prints
 ## An android wears its own model, so its piece is that model's part; so does a person whose figure asks for no skin. Then six limbs off two people of one
 ## design at once: what that takes, the first time and the second.
-## --limbmatch-share=2, on the host: the second eight painted people alone, and so on (the sweep runs every share).
+## --limbmatch-share=2, on the host: the second six painted people alone, and so on (the sweep runs every share).
 ## --limbmatch-dump=FOLDER writes every triangle, raw ends too, of the body and the piece after each cut there (host only).
 ## The last line is LIMBMATCH: PASS or LIMBMATCH: FAIL (n).
 
@@ -31,7 +31,7 @@ const COLOUR := 0.02
 const PLACE := 0.03
 const STUMP := 0.13
 
-const SHARE := 8                     # painted people in one run: each takes about 23 s with a guest
+const SHARE := 6                     # painted people in one run: each takes about 23 s with a guest
 var main: Node
 var combat: Node
 var failed := 0
@@ -120,7 +120,7 @@ func run(m: Node) -> void:
 	_finish(guest)
 
 
-## Which share of the painted people this run takes apart: --limbmatch-share=2 is the second eight. With no switch, the first.
+## Which share of the painted people this run takes apart: --limbmatch-share=2 is the second six. With no switch, the first.
 func _share() -> int:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--limbmatch-share="):
