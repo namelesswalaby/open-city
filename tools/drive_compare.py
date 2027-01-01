@@ -15,12 +15,14 @@
 one run can hold a long frame that is the computer's and not the build's, so the worse of the earlier runs is what the later one is
 held against. It ends with one line:
     DRIVECOMPARE: PASS            nothing is worse by more than LIMITS and FLIGHT_LIMITS allow
+    DRIVECOMPARE: PASS WITH NEW FREEZES: N   the same, but N freezes named above were not in an earlier run near that place, or are
+                                  over GROWN times as long as there. Look at them: this is not "no freezes"
     DRIVECOMPARE: FAIL: ...       what got worse, in which run. Run that build's leg once more before believing it
     DRIVECOMPARE: UNKNOWN: ...    a run is missing or did not end, the two were not made the same way (window, settings, switches),
                                   or something else kept the computer busy: nothing is judged
-A freeze that the earlier run did not have near that place is named even when everything passes. Extra switches are kept in
+With two earlier runs the worse one sets the limit, so one bad earlier run loosens it: look at both. Extra switches are kept in
 the log: runs with different ones are not judged, unless one side was made with --made-fault (a fault put in on purpose).
-Exit 0, 1 or 2. Both folders must come from the same machine: times from two machines say nothing beside each other.
+Exit 0, 3 (new freezes), 1 or 2. Both folders must come from the same machine: times from two machines say nothing beside each other.
 `film` flies both flights in a 1920x1080 window with nothing measured on top, for a person to watch or to film.
 It judges only what is listed in the two limits. --longdrive's and --helipopin's own verdicts are told, not judged.
 """
@@ -42,12 +44,14 @@ STILL = ["--host", "--helipopin", "--map=base:region", "--helipopin-only=middle,
 FLIGHTS = {"flight_clear": "--rule=base:weather_hold=1", "flight_storm": "--rule=base:weather_hold=5"}
 ALL = list(LEGS) + list(FLIGHTS)
 FREEZE = 100.0     # ms: a frame this long is a freeze (tools/longdrive.gd tells every frame of 50 ms or more)
+GROWN = 1.5        # a freeze this many times as long as the old one in its place is a new one
 START = 5          # s: freezes this early are the world still filling up round the player; told, not counted
 BUSY = 25.0        # percent of the processor or the disk in use before a run starts: over this, its times are not to be trusted
 # number -> (what it is, how many times as much is allowed, and how much more on top)
 LIMITS = {
     "freezes": ("freezes (frames of %d ms or more)" % FREEZE, 1.0, 1),
     "longest": ("the longest frame after the start, ms", 1.5, 50.0),
+    "lost": ("time in frames of 50 ms or more, ms", 1.5, 300.0),
     "over33": ("frames over 33.3 ms", 1.5, 5),
     "median": ("middle frame, ms", 1.15, 0.5),
     "p99": ("99th of 100 frames, ms", 1.25, 2.0),
@@ -62,7 +66,7 @@ FLIGHT_LIMITS = {
 
 
 # A copy whose import is not whole runs all the same, with buildings missing, and its numbers mean nothing.
-MISSING = r"^(?:SCRIPT ERROR:|ERROR: .*(?:non-existent resource|Resource file not found|Failed loading resource|Can't load dependency))"
+MISSING = r"^(?:SCRIPT ERROR:|ERROR: .*(?:non-existent resource|Resource file not found|Failed loading resource|Can't load dependency|No loader found for resource))"
 
 
 def read(path):
@@ -98,7 +102,7 @@ def read(path):
     return {**extra, "median": float(frames[1]), "p99": float(frames[2]), "worst": float(frames[3]), "over33": int(frames[4]),
             "freezes": len(late), "longest": max([w[0] for w in worst if w[1] >= START] or [50.0]),      # (frames under 50 ms are not placed in the log)
             "card": float(card[1]), "memory": int(memory[1]), "video": int(memory[2]),
-            "late": late, "where": ["%.0f ms at %d s, %s" % w for w in late] + ["%.0f ms at %d s (the start, not counted)" % w[:2] for w in frozen if w[1] < START],
+            "late": late, "early": [w for w in frozen if w[1] < START], "lost": sum(w[0] for w in worst if w[1] >= START), "where": ["%.0f ms at %d s, %s" % w for w in late] + ["%.0f ms at %d s (the start, not counted)" % w[:2] for w in frozen if w[1] < START],
             "own": ended[-1], "how": how[1] + " | " + made[1], "busy": busy(text),
             "told": "the longest frame, the start counted, %.1f ms" % float(frames[3])}
 
@@ -116,12 +120,27 @@ def together(runs):
         for key in set(LIMITS) | set(FLIGHT_LIMITS):
             if key in out:
                 out[key] = max(out[key], other[key])
-        for key in ("where", "late"):
+        for key in ("where",):
             if key in out:
                 out[key] = out[key] + other[key]
         out["busy"] = out["busy"] or other["busy"]
         out["told"] += "; " + other["told"]
     return out
+
+
+def new_freezes(earlier, later):
+    """The later run's freezes that no earlier run had: one old freeze answers for one new one, within 3 s of it (anywhere
+    in the first START seconds), and only when the new one is at most GROWN times as long."""
+    known = set()
+    for run_ in earlier:
+        for part, near in (("late", 3), ("early", START)):
+            old = sorted(run_[part], reverse=True)
+            for n, w in sorted(enumerate(later[part]), key=lambda e: -e[1][0]):
+                same = [o for o in old if abs(w[1] - o[1]) <= near and w[0] <= o[0] * GROWN]
+                if same:
+                    old.remove(same[0])
+                    known.add((part, n))
+    return [w for part in ("early", "late") for n, w in enumerate(later[part]) if (part, n) not in known]
 
 
 def compare(before, after, blind=False, legs=None):
@@ -156,9 +175,8 @@ def compare(before, after, blind=False, legs=None):
         for side, run_ in (("before", a), ("after", b)):
             for w in [run_["told"]] + run_["where"]:
                 print("  %s: %s" % (side, w))
-        for w in b.get("late", []):
-            if not blind and not any(abs(w[1] - o[1]) <= 3 for o in a["late"]):
-                new.append("%s, %.0f ms at %d s, %s" % ((leg,) + w))
+        if leg in LEGS and not blind:
+            new += ["%s, %.0f ms at %d s, %s" % ((leg,) + w) for w in new_freezes(earlier, b)]
     for w in new:
         print("NEW FREEZE: " + w)
     if unknown:
@@ -166,8 +184,11 @@ def compare(before, after, blind=False, legs=None):
         return 2
     if "," not in before:
         print("(one earlier run only: how far that build wanders from itself is not known)")
-    print("DRIVECOMPARE: " + ("FAIL: " + "; ".join(worse) if worse else "PASS" + (" (but %d new freeze%s, named above)" % (len(new), "" if len(new) == 1 else "s") if new else "")))
-    return 1 if worse else 0
+    if worse:
+        print("DRIVECOMPARE: FAIL: " + "; ".join(worse))
+        return 1
+    print("DRIVECOMPARE: PASS" + (" WITH NEW FREEZES: %d, named above" % len(new) if new else ""))
+    return 3 if new else 0
 
 
 def around(project):
@@ -271,11 +292,11 @@ def selftest(blind):
     def flight(walls=8.0, pops=70.0):
         return ("DRIVECOMPARE made: --host --helipopin\nHELIPOPIN table, pops a minute in view over 0.7 minutes flown: car %.1f\nHELIPOPIN settings: w\nHELIPOPIN walls: %.1f a minute in view (building)\n"
                 "HELIPOPIN ok: %.1f pops a minute in view\nHELIPOPIN: PASS\n" % (pops, walls, pops))
-    want = {"same": (drive(), flight(), 0), "freezes": (drive(freezes=4), flight(), 1), "a freeze at the start": (drive(early=4), flight(), 0),
+    want = {"same": (drive(), flight(), 0), "freezes": (drive(freezes=4), flight(), 1), "a freeze at the start": (drive(early=4), flight(), 3),
             "one long freeze": (drive(long=99.0).replace("99.0 ms at 30", "400.0 ms at 30", 1), flight(), 1), "slower": (drive(median=11.0), flight(), 1), "more long frames": (drive(over=30), flight(), 1), "walls": (drive(), flight(walls=40.0), 1),
             "cars": (drive(), flight(pops=150.0), 1), "cut short": (drive().split("LONGDRIVE: PASS")[0], flight(), 2), "flight cut short": (drive(), "", 2),
             "a building missing": ("ERROR: Resource file not found: res://mods/base/models/made.png\n" + drive(), flight(), 2), "another window": (drive(window="v"), flight(), 2), "other switches": (drive(extra="--secs=10"), flight(), 2), "a made fault's switches": (drive(extra="made fault, --x", freezes=4), flight(), 1),
-            "one new freeze": (drive(freezes=1).replace("180.0 ms at 12", "125.0 ms at 12"), flight(), 0), "walls from none": (drive(), flight(walls=14.0), 1),
+            "one new freeze": (drive(freezes=1).replace("180.0 ms at 12", "125.0 ms at 12"), flight(), 3), "many frames just short of one": (drive().replace("60.0 ms at 30", "99.0 ms at 30") .replace("LONGDRIVE frames", "LONGDRIVE where: 99.0 ms at 31 s, x 0 z 0, the city\n" * 6 + "LONGDRIVE frames"), flight(), 1), "walls from none": (drive(), flight(walls=14.0), 1),
             "busy": (drive(before="processor 60.0%, disk 1.0%"), flight(), 2),
             "another game": (drive(before="processor 3.0%, disk 1.0%, another copy of Godot or Blender running"), flight(), 2)}
     wrong = []
@@ -292,8 +313,13 @@ def selftest(blind):
                 got = compare(base, folder(name, a, b), blind)
             if got != code:
                 wrong.append("%s gave %d, not %d" % (name, got, code))
-            if ("NEW FREEZE" in said.getvalue()) != ("freeze" in name and "start" not in name or name == "a made fault's switches"):
+            if ("NEW FREEZE" in said.getvalue()) != ("freeze" in name or name == "a made fault's switches"):
                 wrong.append("%s: its new freezes were not told, or some were made up" % name)
+        old = folder("old", drive(freezes=1).replace("180.0 ms at 12", "111.0 ms at 12"), flight())
+        with contextlib.redirect_stdout(io.StringIO()):
+            grown = [compare(old, folder("grown%d" % i, drive(freezes=n).replace("180.0 ms at 12", "%.1f ms at 12" % ms), flight()), blind) for i, (n, ms) in enumerate([(1, 160.0), (1, 190.0), (2, 111.0)])]
+        if grown != [0, 3, 3]:
+            wrong.append("an old freeze, the same, grown and doubled, gave %s, not [0, 3, 3]" % grown)
         rough = folder("rough", drive(freezes=2), flight())
         with contextlib.redirect_stdout(io.StringIO()):
             two = compare(base + "," + rough, rough, blind), compare(base + "," + rough, folder("worst", drive(freezes=6), flight()), blind)
@@ -303,7 +329,7 @@ def selftest(blind):
             got = compare(base, os.path.join(top, "nowhere"), blind)
         if got != 2:
             wrong.append("a missing folder was judged")
-    print("DRIVECOMPARE_SELFTEST: " + ("FAIL: " + "; ".join(wrong) if wrong else "PASS (%d cases)" % (len(want) + 3)))
+    print("DRIVECOMPARE_SELFTEST: " + ("FAIL: " + "; ".join(wrong) if wrong else "PASS (%d cases)" % (len(want) + 6)))
     return 1 if wrong else 0
 
 
