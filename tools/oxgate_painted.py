@@ -3,6 +3,9 @@
     python tools/oxgate_painted.py               every block whose own maker dresses it here (OWN below), then the lit windows, the counts and the checks
     python tools/oxgate_painted.py NAME ...      only these blocks (oxgate_flats_lime_1); refused if one's own maker does not dress it here
     python tools/oxgate_painted.py NAME ... --not-its-makers      dresses such a block all the same: it is meant
+    python tools/oxgate_painted.py --plain       does any plain model in PUT_IN below still stand in a block of Oxgate? OXGATE_PLAIN: PASS or FAIL; writes nothing
+    python tools/oxgate_painted.py --lit         are enough windows alight at 23:00 in the buildings of LIT_LEAST below? OXGATE_LIT: PASS or FAIL; writes nothing
+    python tools/oxgate_painted.py --lit --break=empty | far      an empty list, or a far version without the mall's store entrances: it must FAIL
     python tools/oxgate_painted.py --look        says what fits and what does not, and writes nothing
     python tools/oxgate_painted.py --break=lost | moved | twin | missing | nofar | bare      spoils the result on purpose: the check must FAIL
 
@@ -52,13 +55,15 @@ WAY = 0.8                                                   # m kept clear at do
 SPILL = 0.15                                                # m a painting may stick out past the old one (a rake against a wall)
 # Painted, and not to be placed yet: take a line out when it is settled, and run this again.
 HOLD = {"kit_raised_bed": "the painted plants are not good enough"}
-TALLER = {"kit_mobile_home_painted_c", "oxgate_glass_warehouse_painted", "oxgate_river_warehouse_painted"}      # drawn more than SPILL m past the old one and still right: only an aerial, or roof fans, are taller; the river warehouse is 0.23 m deeper, and nothing stands within a meter of it
+# Plain models whose painting has taken their place everywhere in Oxgate, whichever script writes the block: none may come back (--plain).
+PUT_IN = ("kit_bus_stop_post", "oxgate_beepis_head_office", "oxgate_implement_dealer", "oxgate_mall", "oxgate_movie_palace", "oxgate_signal_tower")
+TALLER = {"kit_mobile_home_painted_c", "oxgate_glass_warehouse_painted", "oxgate_river_warehouse_painted", "oxgate_library_painted", "oxgate_mall_painted"}      # the library's eave reaches out at its two sharp corners, over its own lot; the rest: drawn more than SPILL m past the old one and still right: only an aerial, or roof fans, are taller; the river warehouse is 0.23 m deeper, and nothing stands within a meter of it; the mall's is the ridge of its middle skylight, 0.33 m
 # Only its ground-floor doors are held clear, those over a floor lower than this many metres. The paintings have a board along the edge of the porch
 # roof, before the upstairs door: 1.2 m of roof is left (0.7 on _b), and upper floors are set aside for now (walaby, 2026-12-22, through Dave).
 GROUND_DOORS = {"kit_victorian_brick": 2.0}
-# No far version, and none wanted: flat paint on the ground, a wire fence or a bin pen, 96 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
+# No far version, and none wanted: flat paint on the ground, a wire fence, a bin pen or a bus stop, 96 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
 # (The bike rack is 148 triangles in 1 surface since Windows 706 squared its legs: still one draw, too small for a far version to save one.)
-FLAT = {"kit_bike_rack_painted", "kit_iron_fence_5_painted", "kit_iron_gate_painted", "kit_dumpster_pen_painted", "kit_fencerow_20_painted", "kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
+FLAT = {"kit_bike_rack_painted", "kit_iron_fence_5_painted", "kit_iron_gate_painted", "kit_dumpster_pen_painted", "kit_fencerow_20_painted", "kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted", "kit_bus_stop_post_painted"}
 KEEP_ROLES = {"door_leaf"}                                  # parts the game looks for by name (Gully's hides its cafe's door leaves and hangs its own)
 # One building that stays as it is though its kind has paintings.
 PLAIN = {("oxgate_strip_3e", "Buildings/OutFastFood"): "Gully's cafe has its own finish, laid on the old model's parts (mods/base/scripts/gullys_finish.gd)"}
@@ -297,9 +302,10 @@ def fits(kit, painted):
             why.append("%d triangles of the old solid shape are gone" % len(gone) if gone else "the old one has no solid shape")
         elif added:
             lo, hi = around(p for t in a["solid"] for p in t)
+            lo, hi = [min(lo[i], a["box"][0][i]) for i in range(3)], [max(hi[i], a["box"][1][i]) for i in range(3)]      # (or inside what the old one drew: kit_shopfront_wide_25's crest can be stood on since Iteration 1186)
             out = [q for q in lumps(added) if any(q[0][i] < lo[i] - .01 or q[1][i] > hi[i] + .01 for i in range(3))]
             if out:
-                why.append("%d added solid pieces lie outside the old outline" % len(out))
+                why.append("%d added solid pieces lie outside the old outline and the old drawing" % len(out))
             else:
                 shut, doors = in_the_way(a["solid"], added, GROUND_DOORS.get(kit, 1e9))
                 why += sorted(set(shut))
@@ -560,7 +566,67 @@ def own(name):
     return _dresses[m.group(1)]
 
 
+def plain():
+    """Where a plain model still stands that has a painting to wear, and how many paintings of its kind stand."""
+    bad, worn = [], collections.Counter()
+    for n, b in sorted(town().items()):
+        for path, g, _, _ in b:
+            if g in PUT_IN:
+                bad.append("%s %s (%s)" % (n, path, g))
+            elif kit_of(g) in PUT_IN:
+                worn[kit_of(g)] += 1
+    bad += ["%s: %s" % (k, w) for k in PUT_IN for w in [next((fits(k, g)[1] for g in paintings(k) if not fits(k, g)[0]), "")] if w]
+    bad += ["%s: no painting of it stands anywhere" % k for k in PUT_IN if not worn[k]]
+    print("paintings standing: %s" % ", ".join("%s %d" % q for q in sorted(worn.items())))
+    print("OXGATE_PLAIN: %s" % ("FAIL, %d: %s" % (len(bad), "; ".join(bad[:20])) if bad else "PASS, none of the %d plain models stands in Oxgate" % len(PUT_IN)))
+    return 1 if bad else 0
+
+
+# The share of its windows that must be alight on a full night where each stands: before Windows 858 both were lit, and its first pictures showed them
+# nearly dark: a show window with nobody in, and offices whose painter had lit half of 6 windows out of 40.
+LIT_LEAST = {"oxgate_implement_dealer_painted": 1.0, "oxgate_beepis_head_office_painted": 0.5, "oxgate_mall_painted": 1.0}
+LISTED = {"oxgate_implement_dealer_painted": 3, "oxgate_beepis_head_office_painted": 35, "oxgate_mall_painted": 11}      # windows its list must hold: all of none is no light
+SAME_FAR = ("oxgate_mall_painted",)                         # its far version must light every one of them too: from two blocks off its store entrances were blank wall
+UPSTAIRS = 20                                               # (of the head office's 40 windows upstairs, how many whole ones its list must be able to light)
+
+
+def alight(number, x, z, share):
+    """Is a window lit at full night? The sums of window_lit in core/blocks/night_glass.gd."""
+    full = 0xFFFFFFFF
+    k = (number * 747796405 & full) ^ (math.floor(x + .5) * 2891336453 & full) ^ (math.floor(z + .5) * 1181783497 & full)
+    k ^= k >> 16
+    k = k * 2246822519 & full
+    k ^= k >> 13
+    k = k * 3266489917 & full
+    k ^= k >> 16
+    return (k & 65535) / 65536.0 < share
+
+
+def night():
+    lists, bad, seen = json.load(open(os.path.join(ROOT, "mods", "base", "painted.json"), encoding="utf-8"))["models"], [], set()
+    for n, b in sorted(town().items()):
+        for _, g, t, _ in b:
+            for x, z, _, _ in stands(n, t) if g in LIT_LEAST and n in _at else []:
+                seen.add(g)
+                lit = lists[g]["lit"]
+                listed = lambda light: {int(q[4]) if len(q) > 4 else k + 1 for k, q in enumerate(light["windows"])}
+                numbers = listed(lit) if "--break=empty" not in sys.argv else set()
+                gone = numbers - (listed(lists[g + "_far"]["lit"]) if "--break=far" not in sys.argv else {1, 2, 5}) if g in SAME_FAR else ()
+                on = sum(alight(k, x, z, lit["share"]) for k in numbers)
+                up = sum(q[3] - q[1] < 30 <= q[2] - q[0] for q in lit["windows"])
+                ok = on >= LIT_LEAST[g] * len(numbers) and len(numbers) >= LISTED[g] and not gone and ("office" not in g or up >= UPSTAIRS)
+                print("%s at (%.0f, %.0f): %d of its %d windows alight at 23:00%s" % (g, x, z, on, len(numbers), ("; %d of them not drawn from far off" % len(gone) if gone else "") + ("" if ok else ": too few")))
+                bad += [] if ok else [g]
+    bad += ["%s stands nowhere" % g for g in LIT_LEAST if g not in seen]
+    print("OXGATE_LIT: %s" % ("FAIL, " + "; ".join(bad) if bad else "PASS"))
+    return 1 if bad else 0
+
+
 def main():
+    if "--plain" in sys.argv:
+        return plain()
+    if "--lit" in sys.argv:
+        return night()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     mine = sorted(n for n in town() if not mains(n) and own(n))
     names = args or mine

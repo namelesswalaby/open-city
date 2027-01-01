@@ -3,8 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_mall.glb" id="oxgate_mall"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_mall_painted.glb" id="oxgate_mall_painted"]
 
 [node name="oxgate_mall_b2" type="Node3D"]
 script = ExtResource("block")
@@ -59,26 +58,37 @@ color = Color(0.36, 0.42, 0.27, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Mall" parent="Buildings" instance=ExtResource("oxgate_mall")]
+[node name="Mall" parent="Buildings" instance=ExtResource("oxgate_mall_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, 45.0)
 metadata/pad = false
 metadata/height = 17.0
 metadata/walk_in = true
 
-[node name="NightGlass" type="Node3D" parent="Buildings/Mall"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 1.0
-by_world = true
+[node name="Lights" type="Node3D" parent="."]
 
-[node name="NightSign" type="Node3D" parent="Buildings/Mall"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "sign_panel"
-share = 1.0
-glass = Color(1, 0.957, 0.863, 1)
-lamp = Color(1, 0.93, 0.8, 1)
-power = 1.0
+[node name="RoomLightWingWestOut" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 6.0, 45.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 17.0
+
+[node name="RoomLightWingWestIn" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 6.0, 45.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 17.0
+
+[node name="RoomLightCourtWest" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 6.5, 45.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 19.0
+
+[node name="RoomLightEntryNorth" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 6.0, 9.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 1.8
+omni_range = 16.0
 
 [node name="Vehicles" type="Node3D" parent="."]
 

@@ -431,11 +431,12 @@ func _ready() -> void:
 	var options_layer := CanvasLayer.new()
 	options_layer.layer = 5
 	add_child(options_layer)
-	var options_middle := CenterContainer.new()       # keeps the panel in the middle of the screen whatever its size
+	var options_middle := Control.new()       # (the panel is kept whole in the middle of it: core/ui.gd keep_fitted)
 	options_middle.set_anchors_preset(Control.PRESET_FULL_RECT)
 	options_middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	options_layer.add_child(options_middle)
 	options_middle.add_child(options_panel)
+	Ui.keep_fitted(options_panel)
 	Rules.changed.connect(_apply_rule)
 	Modes.announced.connect(toast)
 	Mods.checked.connect(_on_mod_check)
@@ -484,7 +485,7 @@ func _ready() -> void:
 			Net.no_capture = true
 		elif arg == "--bigriver" or arg == "--opening":
 			Net.no_capture = true
-		elif arg == "--farwater" or arg.begins_with("--firstrain"):
+		elif arg == "--farwater" or arg.begins_with("--firstrain") or arg.begins_with("--fistcharge") or arg.begins_with("--shopglass"):
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--lyingroad" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg.begins_with("--knock") or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -1627,6 +1628,11 @@ func _ready() -> void:
 			var panes: Node = load("res://tools/windows.gd").new()
 			add_child(panes)
 			panes.run(self)
+		elif arg.begins_with("--shopglass"):      # check: a shop front's glass breaks, for the host and a guest (tools/shop_glass.gd), then quit
+			var shop_glass: Node = load("res://tools/shop_glass.gd").new()
+			shop_glass.name = "ShopGlass"
+			add_child(shop_glass)
+			shop_glass.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--helimix":     # check: in the helicopter the rotor and turbine sit over the radio, measured at the listener (tools/heli_mix.gd; item 267), then quit
 			Net.no_capture = true
 			var helimix: Node = load("res://tools/heli_mix.gd").new()
@@ -1795,6 +1801,11 @@ func _ready() -> void:
 			gspot_tool.name = "GuestSpot"          # (the same path on both, for the rpc)
 			add_child(gspot_tool)
 			gspot_tool.run(self)
+		elif arg.begins_with("--fistcharge"):       # check, alone or both halves (=guest: a host waits for one): the power fist wound up (tools/fist_charge.gd), then quit
+			var charge_tool: Node = load("res://tools/fist_charge.gd").new()
+			charge_tool.name = "FistCharge"        # (the same path on both, for the rpc)
+			add_child(charge_tool)
+			charge_tool.run(self, arg.trim_prefix("--fistcharge").trim_prefix("="))
 		elif arg == "--runabout-frames": # check: what the runabout costs a frame against the sedan, and that it stays upright (tools/runabout_frames.gd; item 229), then quit
 			var rf_tool: Node = load("res://tools/runabout_frames.gd").new()
 			add_child(rf_tool)

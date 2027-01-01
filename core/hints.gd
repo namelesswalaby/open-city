@@ -25,7 +25,8 @@ extends PanelContainer
 ##             every control is: F1). While the card is up, no hint shows.
 ## Situations this file knows: always, on_foot, near_car, in_car, has_siren, in_aircraft (either:
 ## in_aeroplane, in_helicopter),
-## in_water, near_loose (empty hands, a loose thing in reach), carrying, armed, bare_hands (empty hands,
+## in_water, near_loose (empty hands, a loose thing in reach), carrying, armed, winds_up (armed, with
+## a weapon that is held to wind up: the power fist), bare_hands (empty hands,
 ## the fists up: in combat, core/player.gd armed()), free_hands (empty hands, not in combat: item 613),
 ## fog (the weather's fog is on this player's eye, core/haze.gd; item 231: "it's all foggy.
 ## Is it always?"). core/home.gd sets "near_hold" while its prompt asks for the use key held.
@@ -130,6 +131,8 @@ func situations() -> Dictionary:
 		out["carrying"] = true
 	elif me.weapon != "":
 		out["armed"] = true
+		if me.armed() and not main.combat.charge_def(me.weapon).is_empty():
+			out["winds_up"] = true               # (a blow that is held and let go: the power fist)
 	else:
 		# Empty hands: the fists up (in combat, or the rule base:hands_mode off) punch with a click; free
 		# hands pick up and use with it, and the hands key puts the fists up (item 613).

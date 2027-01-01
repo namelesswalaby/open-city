@@ -1739,6 +1739,7 @@ func _drive(main: Node, delta: float) -> void:
 			v.in_throttle = -0.8
 			v.in_steer = float(u.get("back_steer", -signf(angle)))
 			v.in_brake = 0.0
+			back_out(u, v)
 			continue
 		# How fast a unit drives is the police's data ("chase", item 603): a speed for each level, a
 		# corner speed, and close to a car on the move it keeps pace with it (a little over) instead
@@ -1757,7 +1758,14 @@ func _drive(main: Node, delta: float) -> void:
 		# (It used to arrive at full speed and run its quarry down: seen in a window, iteration 89.)
 		if quarry_car == null:
 			want = minf(want, 2.0 + sqrt(2.0 * BRAKING * maxf(0.0, dist - float(response["dismount_at"]) - 3.0)))
-		v.in_steer = clampf(angle * 1.6, -1.0, 1.0)
+		var room := make_way(u, v, aim, angle, speed, delta)
+		want = minf(want, float(room[1]))
+		v.in_steer = clampf((angle + float(room[0])) * 1.6, -1.0, 1.0)
+		# Held up behind somebody with no way round: on foot from here, if their quarry is near and not driving off.
+		u["held"] = float(u.get("held", 0.0)) + delta if room[2] and speed < 1.0 else 0.0
+		if float(u["held"]) > float(chase.get("held_out", 3.0)) and stopped and dist < float(chase.get("held_within", 60.0)):
+			_dismount(main, u)
+			continue
 		if speed < 3.0 and _against(v, signf(angle)):
 			u["off_wall"] = 0.5
 			u["wall_side"] = signf(angle)
@@ -1765,12 +1773,200 @@ func _drive(main: Node, delta: float) -> void:
 			u["off_wall"] = float(u["off_wall"]) - delta
 			v.in_steer = -0.3 * float(u["wall_side"])
 		v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
-		v.in_brake = 1.0 if speed > want + 2.0 else 0.0
-		u["stuck"] = u["stuck"] + delta if speed < 0.5 else 0.0
+		v.in_brake = 1.0 if speed > want + (0.3 if want == float(room[1]) else 2.0) else 0.0
+		u["stuck"] = u["stuck"] + delta if speed < 0.5 and (float(u["held"]) <= 0.0 or float(u["held"]) > 6.0) else 0.0
 		if u["stuck"] > 1.5:
 			u["stuck"] = 0.0
 			u["reverse"] = 1.2
+			if float(u["held"]) <= 0.0:      # (held up in a queue, it does not come to pushing the one behind)
+				count_try(u, v)
 			u["back_steer"] = signf(angle) if _against(v, signf(angle)) else -signf(angle)      # (off what it is against)
+
+
+## Whoever only happens to be on the road between a unit and its quarry (NAM-134: units drove through them): the other
+## drivers, the parked cars and the people on foot, not the quarry, anyone else wanted or the police. Returns [how far to
+## turn off the way to its aim (+ left), the most it may drive at, whether it is held up with no way round].
+## It goes round on whichever side has room and never comes up faster than it can brake from; a wreck or an empty car with
+## no way round it is pushed aside slowly. Numbers: "make_way" in response.json. Also for the chases of other people
+## (chases.gd), whose "quarry" is a car or person of the city's: it keeps its own distance from that one.
+## --spare-break=ram: nobody is seen, as before (tools/spare_traffic.gd must FAIL).
+var ram_all := OS.get_cmdline_user_args().has("--spare-break=ram")
+func make_way(u: Dictionary, v: Node3D, aim: Vector3, angle: float, speed: float, delta: float) -> Array:
+	var conf: Dictionary = response.get("make_way", {})
+	if ram_all or conf.is_empty():
+		return [0.0, INF, false]
+	var here := v.global_position
+	u["look"] = float(u.get("look", 0.0)) - delta
+	if float(u["look"]) <= 0.0:         # who is near enough to matter, a few times a second
+		u["look"] = float(conf["look_every"])
+		u["near"] = _on_the_road(v, int(u.get("target", 0)), float(conf["look"]), u.get("quarry"))
+	# Measured along the way to its aim, or along its own nose while it is still turning that way.
+	var turning := absf(angle) > 0.5
+	var fwd := ((v.global_basis.z if turning else aim - here) * Vector3(1, 0, 1)).normalized()
+	var left := Vector3(fwd.z, 0.0, -fwd.x)
+	var half := Vector2(v.body_size.x, v.body_size.z) * 0.5
+	var margin := float(conf["margin"])
+	var brake := float(conf["brake"])
+	var nose: Vector3 = (v.global_basis.z * Vector3(1, 0, 1)).normalized()
+	var limit := INF                    # from whoever its nose points at, whatever its way is
+	var all: Array = []                 # [node, gap ahead, offset to the left when it gets there, room it needs beside it, its speed along, its half length, already clear of its nose]
+	var first: Array = []
+	var bar := 0.0                      # a car beside it: +1 none of its turning left, -1 none right
+	for o in u["near"]:
+		if not is_instance_valid(o) or o.is_queued_for_deletion():
+			continue
+		var r: Vector3 = o.global_position - here
+		var flat := Vector2(r.x, r.z).length()
+		if absf(r.y - v.global_basis.z.y * flat * signf(r.dot(nose))) > 2.5 + 0.05 * flat:      # (on the road's own slope, not on a deck over it)
+			continue
+		var on_foot: bool = not o.is_in_group("vehicles")
+		var vel: Vector3 = o.velocity if o is CharacterBody3D else o.linear_velocity
+		var wide := 0.35
+		var long := 0.35
+		var wide_n := 0.35
+		var long_n := 0.35
+		if not on_foot:
+			var ox: Vector3 = o.global_basis.x * o.body_size.x * 0.5
+			var oz: Vector3 = o.global_basis.z * o.body_size.z * 0.5
+			wide = absf(ox.dot(left)) + absf(oz.dot(left))
+			long = absf(ox.dot(fwd)) + absf(oz.dot(fwd))
+			wide_n = absf(ox.dot(nose.cross(Vector3.UP))) + absf(oz.dot(nose.cross(Vector3.UP)))
+			long_n = absf(ox.dot(nose)) + absf(oz.dot(nose))
+		if speed > 0.5 and r.dot(nose) > half.y + long_n - 0.5 and r.length() < 12.0 + speed * 3.0:
+			limit = minf(limit, _meets(r, vel, nose, speed, v.angular_velocity.y, half, wide_n, long_n, brake))
+		var gap := r.dot(fwd) - half.y - long
+		var side := r.dot(left)
+		var need := half.x + wide + margin
+		if gap <= 0.0 and absf(side) < (half.x + wide) * 0.7 and r.dot(fwd) > 0.0:
+			gap = 0.01                  # (nose to tail already)
+		if gap <= 0.0:
+			if gap > -2.0 * (half.y + long) - 1.0 and absf(side) < need:
+				bar = signf(side)
+			continue
+		var closing := speed - vel.dot(fwd)
+		var at := side + vel.dot(left) * clampf(gap / maxf(closing, 0.5), 0.0, 2.0)
+		var one := [o, gap, at, need, vel.dot(fwd), long, absf(r.dot(nose.cross(Vector3.UP))) > half.x + wide_n + 0.3]
+		all.append(one)
+		if minf(absf(at), absf(side)) < need and (closing > 0.3 or gap < 3.0) and gap < closing * absf(closing) / (2.0 * brake) + maxf(closing, 0.0) * 1.2 + 8.0 \
+				and (first.is_empty() or gap < float(first[1])):
+			first = one
+	if first.is_empty():
+		u.erase("round")
+		if bar != 0.0 and angle * bar > -0.1:      # (a little off somebody beside it, until it is by them)
+			return [-angle - 0.1 * bar, limit, false]
+		return [0.0, limit, false]
+	# The side it goes round: the one it is on already, else the nearer one, if there is room.
+	var best := 0.0
+	var off := 0.0
+	for s in ([1.0, -1.0] if float(first[2]) <= 0.0 else [-1.0, 1.0]):
+		var to: float = float(first[2]) + s * (float(first[3]) + 0.3)
+		if best != 0.0 and not (u.get("round") is Array and u["round"][0] == first[0] and u["round"][1] == s):
+			continue
+		if _room_beside(v, all, first, to, fwd, left, half, speed):
+			best = s
+			off = to
+	u["round"] = [first[0], best]
+	var gap := float(first[1])
+	var most := sqrt(pow(maxf(0.0, float(first[4])), 2.0) + 2.0 * brake * maxf(0.0, gap - float(conf["keep"])))
+	if best != 0.0:
+		if first[6]:
+			most = INF                  # (out beside it already: by, and not along behind it)
+		elif gap > 1.0:
+			most = maxf(most, minf(float(conf["creep"]), gap * 1.5 - 1.0))
+		most = minf(most, maxf(limit, 1.0))
+		return [clampf(atan2(off, maxf(gap + half.y * 0.5, 2.5)), -0.7, 0.7), most, false]
+	var empty: bool = first[0].is_in_group("vehicles") and _empty(first[0])
+	return [0.0, maxf(most, float(conf["creep"])) if empty else minf(most, limit), not empty]
+
+
+## The most a unit may do so as not to meet somebody ahead of it in the next second and a half, both going on as they
+## are, its own turn included: they cross its way, or its turn swings it into them. INF if they do not meet.
+func _meets(r: Vector3, vel: Vector3, nose: Vector3, speed: float, turn: float, half: Vector2, wide: float, long: float, brake: float) -> float:
+	for i in 7:
+		var t := i * 0.25
+		var dir := nose.rotated(Vector3.UP, turn * t)
+		var off := r + vel * t - nose.rotated(Vector3.UP, turn * t * 0.5) * speed * t
+		if absf(off.dot(dir)) < half.y + long + 1.0 and absf(off.dot(dir.cross(Vector3.UP))) < half.x + wide + 0.3:
+			var theirs := maxf(0.0, vel.dot(nose))
+			return theirs + sqrt(2.0 * brake * maxf(0.0, (speed - theirs) * t - 0.5))
+	return INF
+
+
+## A unit backing out looks behind it: it stops for a person, and for a car with somebody in it until it has tried
+## TRIES times from the same place; an empty car, and after that any car, it pushes back slowly rather than stay stuck.
+const TRIES := 3
+func back_out(u: Dictionary, v: Node3D) -> void:
+	if ram_all:
+		return
+	for o in _on_the_road(v, int(u.get("target", 0)), 9.0):
+		var l: Vector3 = v.global_basis.inverse() * (o.global_position - v.global_position)
+		var long := 0.35
+		var wide := 0.35
+		var car: bool = o.is_in_group("vehicles")
+		if car:
+			long = absf(o.global_basis.z.dot(v.global_basis.z)) * o.body_size.z * 0.5 + absf(o.global_basis.x.dot(v.global_basis.z)) * o.body_size.x * 0.5
+			wide = absf(o.global_basis.z.dot(v.global_basis.x)) * o.body_size.z * 0.5 + absf(o.global_basis.x.dot(v.global_basis.x)) * o.body_size.x * 0.5
+		if l.z >= 0.0 or -l.z > v.body_size.z * 0.5 + long + 2.5 or absf(l.x) > v.body_size.x * 0.5 + wide + 0.2 or absf(l.y) > 2.5:
+			continue
+		if car and (_empty(o) or int(u.get("tries", 0)) >= TRIES):
+			var fast: bool = v.linear_velocity.length() > 1.2
+			v.in_throttle = 0.0 if fast else maxf(v.in_throttle, -0.5)
+			v.in_brake = 1.0 if fast else 0.0
+			continue
+		v.in_throttle = 0.0
+		v.in_brake = 1.0
+		return
+
+
+## Counts how often in a row a unit has had to back out of one place.
+func count_try(u: Dictionary, v: Node3D) -> void:
+	var near: bool = u.has("tried_at") and (u["tried_at"] as Vector3).distance_to(v.global_position) < 6.0
+	u["tries"] = int(u.get("tries", 0)) + 1 if near else 1
+	if not near:
+		u["tried_at"] = v.global_position
+
+
+func _empty(o: Node) -> bool:
+	return o.wrecked or (not o.autopilot and o.driver_id == 0)
+
+
+## Whether there is room to go by `first` with the unit's middle `to` metres left of its way: nothing solid there, and nobody
+## else there by the time it is past.
+func _room_beside(v: Node3D, all: Array, first: Array, to: float, fwd: Vector3, left: Vector3, half: Vector2, speed: float) -> bool:
+	var past: float = float(first[1]) + 2.0 * (float(first[5]) + half.y) + 2.0
+	var pace := maxf(4.0, speed - float(first[4]))
+	var secs := minf(past / pace, 6.0)
+	for o in all:
+		if o[0] != first[0] and absf(float(o[2]) - to) < float(o[3]) and float(o[1]) + float(o[4]) * secs < maxf(speed, 4.0) * secs:
+			return false
+	var skip: Array = [v.get_rid()]
+	for o in all:
+		skip.append(o[0].get_rid())
+	var space := v.get_world_3d().direct_space_state
+	var base := v.global_position + Vector3.UP * 0.7
+	for edge in [-half.x - 0.2, half.x + 0.2]:
+		var a: Vector3 = base + left * edge
+		var b: Vector3 = base + left * (to + edge) + fwd * maxf(half.y, float(first[1]))
+		for leg in [[a, b], [b, b + fwd * (past - float(first[1]) + half.y)]]:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(leg[0], leg[1], 0xFFFFFFFF, skip))
+			if not hit.is_empty() and hit.normal.y <= 0.7:
+				return false
+	return true
+
+
+func _on_the_road(v: Node3D, target: int, reach: float, quarry = null) -> Array:
+	var near: Array = []
+	for o in get_tree().get_nodes_in_group("vehicles"):
+		if o != v and o != quarry and o.global_position.distance_to(v.global_position) < reach and not o.is_police_car() and not o.siren \
+				and (target == 0 or int(o.driver_id) != target) and level_of(int(o.driver_id)) < 1 and not units.any(func(x): return x["node"] == o):
+			near.append(o)
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if o != quarry and o.global_position.distance_to(v.global_position) < reach and not o.dead and not o.has_meta("police_unit") and o.get("aboard") in [null, ""]:
+			near.append(o)
+	for o in get_tree().current_scene.players.get_children():      # (a friend on foot who is not wanted)
+		if int(o.peer_id) != target and not o.in_car and level_of(int(o.peer_id)) < 1 and o.global_position.distance_to(v.global_position) < reach:
+			near.append(o)
+	return near
 
 
 ## Whether a unit is against something upright on the side it is turning to (+1 its left, -1 its right): a building's

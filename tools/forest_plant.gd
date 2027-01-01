@@ -2,12 +2,12 @@ extends Node
 ## Check: a near tile of the forest round the map (mods/base/ways/edge_forest.gd) is planted in little enough time
 ## that nobody sees it, and each of its trunks is solid where it stands.
 ##     godot --headless --path . tools/forest_plant.tscn -- --solo --map=base:region
-## Four tiles south of Oxgate are planted again with the game's own code, three times each; the quickest of the three
+## Four tiles south-west of Oxgate are planted again with the game's own code, three times each; the quickest of the three
 ## is held to MOST (a busy machine is slow now and then, never three times over). --plant-break puts the trunks into a body
 ## that is already in the world, as it was, and must FAIL. Ends with FOREST_PLANT: PASS or FAIL.
 
 const MOST := 25.0              # milliseconds for one tile, about 560 trees (the PC: 10 as it is, 65 as it was)
-const TILES := [Vector2i(9, 101), Vector2i(9, 102), Vector2i(10, 102), Vector2i(11, 102)]
+const TILES := [Vector2i(5, 100), Vector2i(6, 101), Vector2i(4, 100), Vector2i(4, 101)]
 
 var main: Node
 var failed := 0
