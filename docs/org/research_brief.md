@@ -34,7 +34,7 @@ old games' engines), applied to the team instead of the engine.
 ## How we work now (so the research is aimed at us)
 
 One person, walaby, owns the game and its taste; he plays it and gives verdicts. Everything else is AI
-sessions on his machines within a fixed monthly plan (a weekly limit, no money beyond it):
+sessions on his machines within a fixed weekly allowance:
 Claudia (chief of staff, the chat he talks to), Ada (design, the costly model), Bea (builds one item),
 Vera (verifies, cannot edit), Dot (answers messages), Sam (small jobs), Mo (a script that writes
 `STATUS.md`). Two machines in lanes (the Mac: systems and tests; the PC: looks, map, the player's copy),
