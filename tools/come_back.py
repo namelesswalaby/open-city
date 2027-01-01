@@ -1,7 +1,8 @@
-"""Run the two starts of tools/come_back.gd, or one host and two visits by the same guest."""
+"""Check a driver's return, or a guest driver returning beside the passenger."""
 import argparse
 import subprocess
 import sys
+import threading
 import uuid
 
 
@@ -19,29 +20,44 @@ def main():
                    "--join=127.0.0.1" if guest else "--host", "--port=%d" % args.port,
                    "--player-secret=" + ("return-guest" if guest else "return-host"),
                    "--world-folder=" + folder, "--return-check=" + step]
-        return subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        limit = threading.Timer(120, process.kill)
+        limit.start()
+        return process, limit
 
     def read(process, until=""):
         clean = True
         for line in process.stdout:
             print(line, end="", flush=True)
-            if "ERROR" in line or "Parse Error" in line:
+            if "ERROR" in line or (line.startswith("RETURN ") and ": FAIL" in line):
                 clean = False
             if until and line.startswith(until):
                 return clean
         return not until and process.wait() == 0 and clean
 
     def run(step):
-        with start(step) as process:
+        process, limit = start(step)
+        try:
             return read(process)
+        finally:
+            limit.cancel()
+            process.wait()
+            process.stdout.close()
 
     if not args.guest:
         return run("save") and run("load")
-    with start("host") as host:
+    host, limit = start("host")
+    try:
         ready = read(host, "OPENCITY START") and read(host, "HOSTING on port")
         left = ready and run("leave") and read(host, "RETURN guest left")
         returned = left and run("rejoin")
-        return read(host) and returned
+        return left and read(host) and returned
+    finally:
+        limit.cancel()
+        if host.poll() is None:
+            host.kill()
+        host.wait()
+        host.stdout.close()
 
 
 if __name__ == "__main__":

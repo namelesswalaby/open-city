@@ -1,9 +1,8 @@
 {
   "name": "Come back where you were",
   "type": "int", "default": 1, "min": 0, "max": 1, "step": 1,
-  "help": "Return to your last safe place with your weapon and, if there is room, the car you drove. This takes priority over waking at home when joining. Turn it off to start at home or the map's start.",
+  "help": "Return to your last safe place with your weapon. Your car comes back if there is room. A car kept at home stays there. If you quit while dead, you start as usual. Turn this off to start at home or the map's start.",
   "look_every": 0.5,
-  "wait_seconds": 5,
   "car_drop": 1.5,
   "nearby": 7
 }
