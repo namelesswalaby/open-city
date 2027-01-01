@@ -33,6 +33,8 @@ var day := 0                      # the world's day; a till's note is dropped wh
 var collected: Dictionary = {}    # till store -> [amount banked today, day]
 ## Tests only: tools/bank.gd --bank-break=mint makes a move put money in without taking it out.
 var break_mint := false
+## Tests only: --bank-break=full makes a move into a full store take it all and put in what fits, as before.
+var break_full := false
 
 
 func _init(files: Dictionary = {}) -> void:
@@ -93,12 +95,20 @@ func balance(store: String) -> int:
 	return int(stores.get(store, 0))
 
 
+## What a store can still take in ("town" is never full).
+func room(store: String) -> int:
+	return 1 << 62 if store == TOWN else maxi(0, int(money("most", 9999999)) - balance(store))
+
+
 ## E1, the one mover: takes up to `amount` from `from` and puts exactly that into `to`; returns
-## what moved. "town" never runs dry. Whole numbers only (E2), never below nought.
+## what moved. "town" never runs dry. Whole numbers only (E2), never below nought. A store holds
+## money.json's 'most': no more is taken than it has room for, and the rest stays where it was.
 func move(from: String, to: String, amount: int, why: String) -> int:
 	if amount <= 0 or from == to or from == "" or to == "":
 		return 0
 	var n := amount if from == TOWN else mini(amount, balance(from))
+	if not break_full:
+		n = mini(n, room(to))
 	if n <= 0:
 		return 0
 	if from == TOWN:
@@ -137,7 +147,7 @@ func purse(key: String) -> int:
 func charge(key: String, amount: int, to: String, why: String) -> bool:
 	if not on():
 		return true
-	if purse(key) < amount:
+	if purse(key) < amount or (not break_full and room(to) < amount):      # (a till with no room: nothing is sold, nothing taken)
 		return false
 	return move("purse:" + key, to, amount, why) == amount
 

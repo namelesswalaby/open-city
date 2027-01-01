@@ -118,19 +118,21 @@ def paint(s, st):
         r.shade(r.box(i * 6.0, 2.8, i * 6.0 + 0.12, H - 0.7), "#8a7a68", 0.45)
     foot(r)
 
-    p["dock"] = r = ot.block(s, "dock face", 14.0, H, 20)
-    mottled(r, "#d3cabd", 0.06, 2.0)
-    r.fill("#9a9791", r.box(0, 0, 14, 4.6))
-    r.mottle(1.2, 0.8, 0.05)
-    r.fill("#454c54", r.box(2.35, 4.24, 7.25, 4.50))
-    r.fill("#3e464e", r.box(9.5, 1.15, 12.9, 3.75))
-    for j in range(12):
-        r.light(r.box(9.5, 1.2 + 0.21 * j, 12.9, 1.26 + 0.21 * j), alpha=0.18)
-    r.fill("#2c3036", r.box(9.3, 0.88, 13.1, 1.16))
-    for i in range(10):
-        r.fill("#d9a928", r.box(9.35 + 0.38 * i, 0.9, 9.52 + 0.38 * i, 1.14))
-    r.fill("#b8b0a2", r.box(0, H - 0.7, 14, H))
-    foot(r, 0.4)
+    for name, turned in (("dock", False), ("dock north", True)):       # the truck's way in is the west half on both faces: on the right, seen from the north
+        box = lambda x0, y0, x1, y1: r.box(14 - x1, y0, 14 - x0, y1) if turned else r.box(x0, y0, x1, y1)
+        p[name] = r = ot.block(s, name + " face", 14.0, H, 20)
+        mottled(r, "#d3cabd", 0.06, 2.0)
+        r.fill("#9a9791", r.box(0, 0, 14, 4.6))
+        r.mottle(1.2, 0.8, 0.05)
+        r.fill("#454c54", box(2.35, 4.24, 7.25, 4.50))
+        r.fill("#3e464e", box(9.5, 1.15, 12.9, 3.75))
+        for j in range(12):
+            r.light(box(9.5, 1.2 + 0.21 * j, 12.9, 1.26 + 0.21 * j), alpha=0.18)
+        r.fill("#2c3036", box(9.3, 0.88, 13.1, 1.16))
+        for i in range(10):
+            r.fill("#d9a928", box(9.35 + 0.38 * i, 0.9, 9.52 + 0.38 * i, 1.14))
+        r.fill("#b8b0a2", r.box(0, H - 0.7, 14, H))
+        foot(r, 0.4)
 
     p["porch"] = r = ot.block(s, "entrance front", 24.0, 12.6, 18)
     mottled(r, "#d9d2c5", 0.05, 2.0)
@@ -412,6 +414,14 @@ def anchor_inside(t, p, a):
     t.wall("south", -54.56, ix0, ix1, F, 5.16, wall, Y0=0)
     t.wall("north", 54.56, ix0, ix1, F, 5.16, wall, Y0=0)
     t.wall(inward, out - sgn * 0.44, -54.56, 54.56, F, 5.16, wall, [(0.0, 10.0, F, F + 4.4)], Y0=0)
+    # the vestibule stands in the room as a box up to the ceiling: its doors' wall and its two sides, from in here
+    vx = out - sgn * 2.8
+    lo, hi = min(out - sgn * 0.44, vx - sgn * 0.11), max(out - sgn * 0.44, vx - sgn * 0.11)
+    t.wall(inward, vx - sgn * 0.11, -5.0, 5.0, F, 5.16, p["vestibule"], [(0.0, 4.2, F, F + 3.2)], Y0=0)      # (the store's own 10 m picture, its doorway on the real one)
+    for z in (-5.11, 5.0):
+        t.face(inward, z, z + 0.11, F, 5.16, vx - sgn * 0.11, p["plaster"])
+    t.face("north", lo, hi, F, 5.16, -5.11, p["plaster"])
+    t.face("south", lo, hi, F, 5.16, 5.11, p["plaster"])
     jambs(t, p["steel"], "z", -5.0, 5.0, F + 4.6, min(inner, inner + sgn * 0.44), max(inner, inner + sgn * 0.44))
     for sz in (-1, 1):
         t.box((cx, F + 0.55, sz * 10.5), (8.2, 1.1, 2.4), p["oak"], per={"U": p["counter top"]})
@@ -470,8 +480,8 @@ def middle(t, p, far):
             t.flat_up(a0, a1, min(z, z - sgn * 0.44), max(z, z - sgn * 0.44), H, p["counter top"], whole=True)
             t.face(back, a0, a1, H - 0.12, H, z - sgn * 0.44, p["counter top"], whole=True, ground=False)
         for cx in (-56.0, 56.0):
-            t.wall(way, z, cx - 7, cx + 7, 0, H, p["dock"], [(cx - sgn * 2.2, 4.6, 0.0, F + 4.2)])
-            bay = cx - sgn * 2.2
+            t.wall(way, z, cx - 7, cx + 7, 0, H, p["dock" if sgn > 0 else "dock north"], [(cx - 2.2, 4.6, 0.0, F + 4.2)])
+            bay = cx - 2.2              # (the west half on both sides, as the solid is)
             jambs(t, p["steel"], "x", bay - 2.3, bay + 2.3, F + 4.2, min(z, z - sgn * 0.44), max(z, z - sgn * 0.44))
             for s in (-1, 1):
                 t.box((bay + s * 2.58, F + 0.52, z + sgn * 0.14), (0.20, 1.04, 0.20), p["yellow"], sides=("S" if sgn > 0 else "N") + "EW")
@@ -521,7 +531,7 @@ def docks_inside(t, p):
         t.face("east", za, zb, F, 4.6, cx - 6.82, p["concrete"])
         t.face("west", za, zb, F, 4.6, cx + 6.82, p["concrete"])
         t.face(way, cx - 6.82, cx + 6.82, F, 4.6, back, p["concrete"])
-        t.wall(rev, z - sgn * 0.44, cx - 6.82, cx + 6.82, F, 4.6, p["concrete"], [(cx - sgn * 2.2, 4.6, F, F + 4.2)])
+        t.wall(rev, z - sgn * 0.44, cx - 6.82, cx + 6.82, F, 4.6, p["concrete"], [(cx - 2.2, 4.6, F, F + 4.2)])
         t.flat_up(cx - 6.82, cx + 6.82, za, zb, 4.6, p["steel"], down=True, whole=True)
         plat = cx + 4.2
         pz = back + sgn * 3.0
@@ -560,6 +570,11 @@ def inside(t, p):
             t.face(way, x0, x1, 4.6, H, sz * 20.0, p["gallery"], Y0=4.6, ground=False)
             t.flat_up(x0, x1, min(sz * 20.0, sz * 23.9), max(sz * 20.0, sz * 23.9), 4.6, p["counter top"], down=True, whole=True)
             t.face(way, x0, x1, F, 4.6, sz * 23.9, p["court low"], whole=True)
+            za, zb = min(sz * 20.0, sz * 23.9), max(sz * 20.0, sz * 23.9)               # the two ends of the kitchens' recess
+            x = 6.0 if sx > 0 else -6.12
+            t.face(way, x, x + 0.12, F, 4.6, sz * 20.0, p["plaster"], whole=True)
+            t.face("east", za, zb, F, 4.6, x0 + (0.12 if sx > 0 else 0), p["plaster"])
+            t.face("west", za, zb, F, 4.6, x1 - (0.12 if sx < 0 else 0), p["plaster"])
     # ---- the shops
     for n, x0, x1, sgn in shops():
         i, w, cx = n % 5, x1 - x0, (x0 + x1) / 2
@@ -569,8 +584,9 @@ def inside(t, p):
         za, zb = sgn * 8.28, sgn * 25.72
         lo, hi = min(za, zb), max(za, zb)
         a, b = x0 + 0.12, x1 - 0.12
-        for x, way in ((cx - 1.6, "east"), (cx + 1.6, "west")):          # the doorway's sides (its head is in shade)
+        for x, way in ((cx - 1.6, "east"), (cx + 1.6, "west")):          # the doorway's sides and its head
             t.face(way, min(sgn * 8.0, za), max(sgn * 8.0, za), F, F + 2.8, x, p["dark wood"], whole=True)
+        t.flat_up(cx - 1.6, cx + 1.6, min(sgn * 8.0, za), max(sgn * 8.0, za), F + 2.8, p["dark wood"], down=True, whole=True)
         if i == 0:                                            # one back wall and one front wall for a row of five
             end = x0 + 47.88
             t.face(front, a, end, F, 4.6, zb, p["shop wall"], Y0=0)
@@ -600,7 +616,7 @@ def inside(t, p):
             front = "N" if sgn > 0 else "S"
             colour = p["table%d" % i]
             t.box((x, F + 0.55, z + sgn * 0.45), (4.4, 1.1, 0.9), colour, per={"U": p["counter top"]})
-            t.box((x, F + 3.45, z + sgn * 0.20), (4.8, 1.3, 0.35), colour, sides=front + "EWD", per={front: p["menu%d" % i]})
+            t.box((x, F + 3.45, z + sgn * 0.20), (4.8, 1.3, 0.35), colour, sides="SNEWD", per={front: p["menu%d" % i]})
             face = z + sgn * 3.27
             t.face(way, x - 2.4, x + 2.4, F + 0.5, F + 4.6, face, p["kitchen"], whole=True)
     # ---- tables, planter, benches

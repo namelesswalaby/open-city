@@ -24,7 +24,7 @@ var regard_amount := 0.0                # 0 to 1: how far round they have turned
 var regard_held := 0.0                  # seconds the player has been in view
 var regard_face := 0.0                  # radians to the player from the way they face
 var regard_in := false
-static var case_mesh: BoxMesh
+static var case_meshes := {}      # a colour -> its case
 static var screen_mesh: BoxMesh
 
 
@@ -235,7 +235,7 @@ func sample(f: Node3D, delta: float, now: float, weight: float) -> void:
 		yaw *= 1.0 - checking
 	if check > 0.44:
 		if not is_instance_valid(phone):
-			_make_phone(f.hand())
+			_make_phone(f, f.hand())
 		phone.visible = true
 	elif is_instance_valid(phone):
 		phone.visible = false
@@ -248,19 +248,20 @@ func sample(f: Node3D, delta: float, now: float, weight: float) -> void:
 
 
 ## Shared geometry, made only for an actual gesture, with no lights, shadows or physics.
-func _make_phone(palm: Vector3) -> void:
-	phone = handset()
+func _make_phone(f, palm: Vector3) -> void:
+	phone = handset(f.human.moves.case()) if f.human != null else handset()
 	phone.position = palm + Vector3(0.015, -0.070, -0.030)
 	phone.rotation.x = 2.62
 	bones[5].add_child(phone)
 
 
-static func handset() -> MeshInstance3D:
-	if case_mesh == null:
-		case_mesh = _box(Vector3(0.083, 0.16, 0.014), Color("202833"))
+static func handset(color := Color("202833")) -> MeshInstance3D:
+	if not case_meshes.has(color):
+		case_meshes[color] = _box(Vector3(0.083, 0.16, 0.014), color)
+	if screen_mesh == null:
 		screen_mesh = _box(Vector3(0.072, 0.136, 0.002), Color("77b6cb"))
 	var out := MeshInstance3D.new()
-	out.mesh = case_mesh
+	out.mesh = case_meshes[color]
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var screen := MeshInstance3D.new()
 	screen.mesh = screen_mesh

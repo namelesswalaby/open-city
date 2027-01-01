@@ -106,7 +106,7 @@ var roll_brake := 6.0          # how hard a body that is down resists rolling, i
 var topple := 1.5              # how fast somebody going loose on their feet starts to tip over (rad/s; "topple"): straight up, a body would balance
 static var stagger_untold := OS.get_cmdline_user_args().has("--npc-break=untold")      # (both machines: what is shared must match)
 const SLIDE_OUT := 5.0         # m/s2
-static var _break := ""        # made faults for tools/shove_fall.gd and tools/fall_cases.gd: --npc-break=brake | lift | roll | balance | yaw | hurry | prop | room | loose | edge | seat | untold
+static var _break := ""        # made faults for tools/shove_fall.gd and tools/fall_cases.gd: --npc-break=brake | lift | roll | balance | yaw | hurry | prop | room | loose | edge | seat | untold | chatter
 var grab_standing := false    # empty hands pick this person up even on their feet, instead of punching them
 var fighter := false          # one of those who hit back (host only)
 var fights_with := ""
@@ -534,10 +534,13 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	_mood_look = float(Figure.number_for(pick, "mood look") % 100) / 50.0      # (not all on the same step)
 	anger_time *= 0.5 + temper
 	strike_every *= 1.25 - 0.5 * temper
+	var own := own_gun(def, data, pick)
+	if own != "":
+		fights_with = own
 	var gun_kind := str(Mods.data("weapons").get(fights_with, {}).get("kind", "melee")) if fights_with != "" else "melee"
 	if gun_kind != "melee":
 		# (Spawn data that settles "fighter" for one person and says nothing of "armed" means their hands.)
-		var has_it: bool = bool(data["armed"]) if data.has("armed") else (not data.has("fighter") and Figure.number_for(pick, "armed") % 1000 < int(float(def.get("armed", 1.0)) * 1000.0))
+		var has_it: bool = bool(data["armed"]) if data.has("armed") else own != "" or (not data.has("fighter") and Figure.number_for(pick, "armed") % 1000 < int(float(def.get("armed", 1.0)) * 1000.0))
 		if has_it:
 			carries = fights_with
 			fighter = true
@@ -843,6 +846,13 @@ func _process(delta: float) -> void:
 			var up := wants_umbrella(weather()) and not limp and not dead and drawn == "" and aboard == ""
 			# (down under a roof, a deck or the land: W10, asked only of those who would carry one; WS8)
 			_show_umbrella(up and Weather.open_at(global_position + Vector3.UP * 0.9, [get_rid()]) > 0.5)
+	if drawn != _drawn_shown:
+		if _drawn_shown == "" and figure and not dead and not limp:
+			figure.say("draws")        # (a line of their own, if they have one: on every machine, as the gun is)
+		_drawn_shown = drawn           # (before the pose is chosen: it is the gun's)
+		_show_drawn()
+	if (dead or limp) and figure and _break != "chatter":      # (`dead` is the host's alone; a guest knows them by `limp`)
+		figure.hush()
 	if figure:
 		# Fists up while in a fight, and a swing each time a blow is thrown.
 		if parries != _parries_shown:
@@ -869,9 +879,6 @@ func _process(delta: float) -> void:
 			figure.flip = false
 			if figure.pose != wanted:
 				figure.pose = wanted
-	if drawn != _drawn_shown:
-		_drawn_shown = drawn
-		_show_drawn()
 	if limp != _limp_shown and not staggering:
 		_limp_shown = limp
 		if _limp:
@@ -929,6 +936,19 @@ func _show_umbrella(on: bool) -> void:
 		_umbrella_node.visible = on
 
 
+## The gun this person carries because of who they are ("carries" on a painted person's row in their figure's
+## human_rig.painted: {"gun", "share" of them who have it}), or "". Spawn data that settles who is armed or fights wins,
+## and somebody with pieces of their own (an outfit's hat) is drawn as another person, so has none: see setup().
+static func own_gun(def: Dictionary, data: Dictionary, who: int) -> String:
+	var pieces: Variant = data.get("pieces", {})
+	if not bool(def.get("street_looks", false)) or bool(def.get("own_clothes", false)) or (pieces is Dictionary and not pieces.is_empty()) or not bool(data.get("armed", not data.has("fighter"))):
+		return ""
+	var rig: Dictionary = Mods.data("figures").get(str(def.get("figure", "")), {}).get("human_rig", {})
+	var one := Figure.painted_for(rig, who)
+	var has: Dictionary = {} if one.is_empty() else rig.painted["%02d" % int(one.style)].get("carries", {})
+	return str(has.get("gun", "")) if Figure.number_for(who, "own gun") % 1000 < int(float(has.get("share", 0.0)) * 1000.0) else ""
+
+
 ## Put the drawn weapon in the hand, or take it out (every machine, for looks).
 func _show_drawn() -> void:
 	if figure == null:
@@ -955,6 +975,7 @@ func _show_drawn() -> void:
 		model.add_child(box)
 	model.name = "Held"
 	model.set_meta("pose", str(def.get("pose", "aim")))
+	model.set_meta("hands", def.get("hands", {}))
 	var follow: Variant = null
 	if def.has("held_turn"):
 		follow = Basis.from_euler(_v3(def["held_turn"], Vector3.ZERO) * (PI / 180.0))

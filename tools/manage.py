@@ -30,7 +30,7 @@ what waits on her (a held line that says so, an [ask] with no answer in the PC's
 The plan's figures (reset, reserve, the guessed rate) are in tools/roles.json, "budget".
 It also measures its own process (item 57): tools/queue_lint.py's faults under "Needs Claudia", and a "Process"
 section (each Mac slot's idle minutes with an item it may take, items left next for a free slot, sessions with no
-landed entry, cost per landed item), measured to the newest commit so it does not change with the clock.
+landed entry), measured to the newest commit so it does not change with the clock.
 The Mac is the only writer of STATUS.md (tools/watch.sh, slot 1); the PC only reads it."""
 import csv, datetime as dt, hashlib, json, os, re, subprocess, sys
 
@@ -2002,20 +2002,18 @@ def report(now=None, git=None, now_text=None, devlog=None, write=False):
     rows += ["- Watcher %s: %s" % w for w in watchers() if "DEAD" in w[1] or "no pid" in w[1]]
     L += rows or ["- Nothing."]
     L += ["- Watchers on this Mac: " + (", ".join("%s %s" % w for w in watchers()) or "none") + ". The PC's cannot be seen from here.", ""]
-    L += ["## Cost today (list price)", ""]
-    L += ["- %s: $%.2f" % kv for kv in b["by_name"].items()] or ["- Nothing yet."]
-    L += ["- In all: $%.2f, of which Fable $%.2f. (The PC's, from the lines its watcher posts under \"Back to Claudia\"; chats are not counted.)" % (b["all"]["usd_today"], b["fable"]["usd_today"]), ""]
     L += ["## The plan's budget", ""]
     for lim, label in (("all", "Weekly, all models"), ("fable", "Weekly, Fable")):
         x = b[lim]
-        L.append("- %s: about %.1f%% used (last reading %s); today's share %.1f%% (%.1f days to the reset, %.0f%% kept back), spent %.1f%% ($%.2f); rate %.3f%% a dollar, %s." % (
-            label, x["week"], x["last_reading"] or "none", x["share"], x["days"], b["reserve"], x["spent"], x["usd_today"], x["rate"], x["source"]))
+        L.append("- %s: about %.1f%% used (last reading %s); today's share %.1f%% (%.1f days to the reset, %.0f%% kept back), spent %.1f%%." % (
+            label, x["week"], x["last_reading"] or "none", x["share"], x["days"], b["reserve"], x["spent"]))
     for lim, label in (("all", "all models"), ("fable", "Fable")):   # item 410 (plan step 16): the pace line
         p = pace(now, b, lim)
         if p:
             L.append("- Pace, %s: %.1f%% of the week spent at %.1f%% of it gone; at this pace the week ends at %.0f%%." % (label, p["spent"], p["gone"], p["forecast"]))
     L.append("- Resets %s. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go." % b["reset"])
-    L += ["", "<!-- budget %s -->" % json.dumps({k: b[k] for k in ("day", "reset", "reserve", "all", "fable")}, sort_keys=True), ""]
+    L += ["", "<!-- budget %s -->" % json.dumps({k: {f: v for f, v in b[k].items() if f not in ("usd_today", "rate")} if k in ("all", "fable") else b[k]
+                                                     for k in ("day", "reset", "reserve", "all", "fable")}, sort_keys=True), ""]   # (the page is public: no money on it)
     IDLE_LONGEST.clear()
     if on("process"):
         upto = min(now, commits[-1][0]) if commits else now
@@ -2776,16 +2774,6 @@ def process_lines(now, day0, versions, slots, lands, rows):
                 miss.append("- %s, %s-%s, %s: %s" % (who, s.strftime("%H:%M"), e.strftime("%H:%M"), role, plain(item, 80)))
     L += ["", "Sessions that ended without a landed entry (%d of %d builder and architect sessions on the Mac):" % (len(miss), total), ""]
     L += miss or ["- None."]
-    # (d) cost per landed item
-    L += ["", "Cost per landed item (list price, sessions only; chats are not counted):", ""]
-    for mach, word in (("mac", "Iteration"), ("pc", "Windows")):
-        n = len([1 for t, subj, ws in lands if day0 <= t <= now and subj.startswith(word)])
-        mine = [r for r in rows if day0 <= r[0] <= now and r[1] == mach]
-        usd = sum(r[4] for r in mine)
-        build = sum(r[4] for r in mine if r[2] in ("builder", "architect", "scribe"))
-        L.append("- The %s: $%.2f over %d landed %s entries%s" % (
-            "Mac" if mach == "mac" else "PC", usd, n, word,
-            (": $%.2f each, of which builders and architects $%.2f each" % (usd / n, build / n)) if n else ""))
     return L
 
 
@@ -3568,8 +3556,7 @@ def selftest():
     check("a session with no landed entry is reported, the one that landed is not",
           any(l.startswith("- Mac 3, 09:51-10:10, builder:") and "Lands nothing" in l for l in pl) and not any("09:30-09:50" in l for l in pl)
           and any("(1 of 2 builder and architect sessions" in l for l in pl))
-    check("the cost per landed item is the day's spend over the entries landed",
-          any(l.startswith("- The Mac: $7.00 over 1 landed Iteration entries: $7.00 each, of which builders and architects $6.00 each") for l in pl))
+    check("no money is written on the page, which is public", bool(pl) and not any(re.search(r"\$\d", l) for l in pl))
     pq2 = pq.replace("(slot 2) **A tag", "(alongside) **A tag")
     check("a queue with nothing wrong gives no fault", not any(l.startswith("- Queue fault:") for l in lint_lines(pq2, 3)))
     check("takers reads a line as the watcher does", queue_lint.takers("3. [bea] **x**") == {1} and queue_lint.takers("3. [bea] (alongside) **x**") == {2}

@@ -3,7 +3,12 @@ import bisect
 import cmath
 import math
 
-from make_region import Curve, crossings, game_land
+
+
+def maker():
+    """The map's maker, read when it is used: make_region reads this file while it is still loading itself."""
+    import make_region
+    return make_region
 
 ARMS = ("west", "north", "east", "south")
 EXITS = (465, 465, 465, 539)
@@ -38,7 +43,7 @@ def stations(length, step):
 class Arm:
     def __init__(self, road, base, sign, land):
         self.road, self.base, self.sign, self.land = road, base, sign, land
-        self.curve = Curve([p[:2] for p in road["run"]])
+        self.curve = maker().Curve([p[:2] for p in road["run"]])
         self.direction = self.tangent(0)
 
     def tangent(self, s):
@@ -135,7 +140,7 @@ def left(arms, i):
     approach = lead(a, start, -1, arc[0])
     departure = lead(b, end, 1, arc[-1])
     path = approach[:-1] + arc + departure[-2::-1]
-    curve = Curve([(p.real, p.imag) for p in path])
+    curve = maker().Curve([(p.real, p.imag) for p in path])
     top = LEVELS[i % 2]
     y0, y1 = a.height(start), b.height(end)
     # The land at the fork is level with the adjoining carriageway.
@@ -170,12 +175,12 @@ def apply(m):
     for p in ns["run"]:
         if len(p) == 3 and -36 <= p[1] <= 344.3:
             p[2] = round(p[2] + 0.25 * ease(min(p[1] + 35.6, 344.3 - p[1]) / 160), 3)
-    curves = {w["name"]: Curve([p[:2] for p in w["run"]]) for w in (ns, ew)}
-    _, x, _, z, _ = min(crossings(curves), key=lambda c: math.dist(c[4], (398, 164)))
+    curves = {w["name"]: maker().Curve([p[:2] for p in w["run"]]) for w in (ns, ew)}
+    _, x, _, z, _ = min(maker().crossings(curves), key=lambda c: math.dist(c[4], (398, 164)))
     h = m["heights"]
     ox, oz = h["origin"]
     grid = {(ox + i, oz + j): y for j, row in enumerate(h["rows"]) for i, y in enumerate(row)}
-    land = lambda p: game_land(grid, p)
+    land = lambda p: maker().game_land(grid, p)
     arms = [Arm(ew, x, -1, land), Arm(ns, z, -1, land),
             Arm(ew, x, 1, land), Arm(ns, z, 1, land)]
     m["ways"].append(left(arms, 3))

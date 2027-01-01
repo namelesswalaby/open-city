@@ -9,7 +9,7 @@
 script = ExtResource("block")
 title = "Oxgate Mall"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "paint_reach": 50, "lamps_out": ["n", "e", "w", "ne", "nw"], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 7.0], "kind": "tree", "count": 1, "area": [-42.3, 42.3, -41.5, 47.3], "gap": 1.0, "seed": 33, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 7.0], "kind": "tree", "count": 1, "area": [-4.5, 42.3, -3.7, 47.3], "gap": 1.0, "seed": 34, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 7.0], "kind": "tree", "count": 1, "area": [33.3, 42.3, 34.1, 47.3], "gap": 1.0, "seed": 35, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 10.0], "kind": "tree", "count": 14, "area": [-49.0, -49.0, 49.0, 49.0], "gap": 8.0, "seed": 206, "clear": []}]}
+more = {"roads": false, "paint_reach": 50, "lamps_out": ["n", "e", "w", "ne", "nw"], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 7.0], "kind": "tree", "count": 1, "area": [-42.3, 42.3, -41.5, 47.3], "gap": 1.0, "seed": 33, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 7.0], "kind": "tree", "count": 1, "area": [-4.5, 42.3, -3.7, 47.3], "gap": 1.0, "seed": 34, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 7.0], "kind": "tree", "count": 1, "area": [33.3, 42.3, 34.1, 47.3], "gap": 1.0, "seed": 35, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 10.0], "kind": "tree", "count": 14, "area": [-49.0, -49.0, 49.0, 49.0], "gap": 8.0, "seed": 206, "clear": [[-50.0, -50.0, 50.0, 6.0], [-12.0, 0.0, 4.0, 30.0]]}]}
 metadata/_about = "A square of Oxgate Mall, a superblock of Oxgate's medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own inside the superblock, the map's round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
@@ -54,11 +54,40 @@ color = Color(0.36, 0.42, 0.27, 1)
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="RoomLightStoreEastSouth" type="OmniLight3D" parent="Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 4.6, -31.0)
+[node name="RoomLightStoreEastMidSouthA" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 3.4, -41.0)
 light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 2.0
+light_energy = 0.8
+omni_range = 14.0
+omni_attenuation = 0.2
+
+[node name="RoomLightStoreEastSouthA" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 3.4, -14.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.8
+omni_range = 14.0
+omni_attenuation = 0.2
+
+[node name="RoomLightStoreEastMidSouthB" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.0, 3.4, -41.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.8
+omni_range = 14.0
+omni_attenuation = 0.2
+
+[node name="RoomLightStoreEastSouthB" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.0, 3.4, -14.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.8
+omni_range = 14.0
+omni_attenuation = 0.2
+
+[node name="RoomLightStoreEastSouthCenter" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 3.4, -27.5)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.65
 omni_range = 24.0
+omni_attenuation = 0.2
 
 [node name="Bays" type="Node3D" parent="."]
 

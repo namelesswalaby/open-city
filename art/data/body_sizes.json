@@ -1,0 +1,26 @@
+{
+ "what": "Measured adults, so a painted person's proportions can be checked (tools/body_sizes.py). Numbers only: no scan, model or picture of anybody.",
+ "source": "2012 Anthropometric Survey of U.S. Army Personnel (ANSUR II), Gordon and others, NATICK/TR-15/007: 4,082 men and 1,986 women. The report is marked 'Approved for public release; distribution is unlimited', and the Army's page for the data says it is cleared for unlimited public release. Percentiles read on 2027-01-01 from the table at ergoassessment.cam/ansur-2-data-explorer, checked against the report's own pages where those could be read (acromial height, acromion-radiale length, ankle circumference).",
+ "older": "Soldiers are 17 to 58. For people past 60: Anthropometric Reference Data for Children and Adults, United States (National Center for Health Statistics), which says all its material is in the public domain. Mean height and waist circumference.",
+ "unit": "cm: 5th, 50th, 95th percentile",
+ "stature": {"man": [164.8, 175.5, 187.0], "woman": [152.5, 162.6, 174.0]},
+ "sizes": {
+  "shoulder points apart": {"man": [38.4, 41.5, 44.7], "woman": [33.5, 36.5, 39.6]},
+  "shoulders with arms": {"man": [45.9, 50.9, 56.7], "woman": [40.6, 45.0, 49.9]},
+  "chest wide": {"man": [26.1, 28.9, 32.0], "woman": [24.1, 26.8, 30.2]},
+  "chest deep": {"man": [21.1, 25.3, 29.8], "woman": [20.5, 24.5, 29.6]},
+  "waist wide": {"man": [27.2, 32.5, 38.5], "woman": [25.0, 29.8, 35.6]},
+  "waist deep": {"man": [18.8, 23.4, 30.0], "woman": [16.9, 20.9, 27.1]},
+  "hips wide": {"man": [30.8, 34.4, 38.7], "woman": [31.1, 35.3, 40.0]},
+  "hips deep": {"man": [20.4, 24.6, 29.1], "woman": [19.6, 23.1, 27.7]},
+  "shoulder height": {"man": [133.9, 143.9, 154.6], "woman": [124.2, 133.2, 143.4]},
+  "hip joint height": {"man": [82.4, 89.9, 98.5], "woman": [77.4, 84.4, 91.9]},
+  "knee height": {"man": [44.3, 48.7, 53.6], "woman": [40.8, 44.8, 49.3]},
+  "upper arm": {"man": [30.7, 33.5, 36.5], "woman": [28.3, 31.1, 34.0]},
+  "forearm": {"man": [24.4, 26.7, 29.5], "woman": [21.8, 24.0, 26.8]},
+  "hand long": {"man": [17.7, 19.3, 21.0], "woman": [16.5, 18.0, 19.9]},
+  "head wide": {"man": [14.6, 15.4, 16.3], "woman": [14.0, 14.7, 15.6]},
+  "head deep": {"man": [18.8, 20.0, 21.1], "woman": [17.8, 19.0, 20.2]}
+ },
+ "past_60": {"man": {"stature": [174.9, 173.2, 170.7], "waist_round": [106.2, 106.8, 103.5]}, "woman": {"stature": [161.6, 159.1, 155.9], "waist_round": [99.9, 99.8, 93.5]}, "ages": ["60-69", "70-79", "80+"]}
+}

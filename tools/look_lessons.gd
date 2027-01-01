@@ -39,8 +39,9 @@ extends Node
 ##      under half (it covers a fraction of a pixel there), not as a whole pixel breaking up.
 ##   L9 a rainbow when the rain stops (core/night_look.gd, _rainbow; sky.json "rainbow_*"): in the storm
 ##      at 17:00 there is none; once the weather goes clear the sky's rainbow is over 0.05 within 5 s.
-##   L10 heat shimmer (core/heat_shimmer.gd; sky.json "shimmer"): held clear at 14:30 the far air's
-##      shimmer is over 0.3 within 6 s and the pass is shown; overcast, fog, rain, 23:00 and 08:00 want none.
+##   L10a heat shimmer (core/heat_shimmer.gd; sky.json "shimmer"): off in the base game even after
+##      6 s at 14:30 held clear. L10b with strength 1 the pass is shown and over 0.3 within 6 s;
+##      overcast, fog, rain, 23:00 and 08:00 want none.
 ##   L12 the sun's glint goes with the cloud (core/night_look.gd, `glint`; sky.json "sun_glint_cloud"; item 335):
 ##      at 18:00 the sun's specular is whole held clear, under a fifth of it overcast, none in rain and storm; the sky's hard disc likewise.
 ##   L11 poles do not crawl (core/batch.gd, the thin parts; sky.json "thin_parts"): the telegraph pole's
@@ -49,7 +50,7 @@ extends Node
 ## --looklessons-break=sun gives the sun the clock's steps (L1 must FAIL), =grade takes the grade away
 ## (L2), =air gives every place the same air (L4), =rain leaves the beads off cars (L5), =bolt brings back
 ## the old flash (L6), =wires draws the wires whole at every distance (L8), =rainbow leaves it out (L9),
-## =shimmer never shimmers (L10), =thin turns the thin parts off (L11), =glint leaves the sun's specular
+## =shimmer never shimmers (L10b), =thin turns the thin parts off (L11), =glint leaves the sun's specular
 ## whole under any cloud (L12).
 
 const Weather := preload("res://core/weather.gd")
@@ -255,7 +256,7 @@ func run(m: Node) -> void:
 				tw[0], tw[1], c1.to_html(false), cw[0], cw[1], c2.to_html(false), ow[0], ow[1], (ow[2] as Color).to_html(false), apart],
 				float(tw[1]) > float(cw[1]) + 0.1 and float(ow[1]) > float(cw[1]) + 0.1 and apart >= 0.05)
 
-	var want := 2 if air_only else 14        # L4 and L7; or L1, three L2, two L3, two L5, L6, L8, L9, L10, L11 and L12
+	var want := 2 if air_only else 15        # L4 and L7; or L1, three L2, two L3, two L5, L6, L8, L9, L10a and b, L11 and L12
 	if said != want:
 		print("CHECK FAIL: %d verdicts printed, %d wanted (a part stopped short: look for SCRIPT ERROR above)" % [said, want])
 		failed += 1
@@ -405,13 +406,20 @@ func _thin_check() -> void:
 		shaft, radius, near, real_near, far], mesh != null and shaft > 0.0 and shaft < radius and absf(near - real_near) < 0.01 and far >= 1.0)
 
 
-## L10: heat shimmer on a clear afternoon, and none under cloud, in fog, in rain or at night.
+## L10: the base game keeps the pass hidden. A mod can still bring it back.
 func _shimmer_check() -> void:
 	var nl: Node = main.night_look
 	var sh: Node = nl.shimmer
-	var d: Dictionary = nl.data.get("shimmer", {})
+	var d: Dictionary = nl.data["shimmer"]
 	_hold("clear")
 	_at(14.5)
+	await _wait(6.0)
+	var base: float = d["strength"]
+	var pass_strength := float(sh.material_override.get_shader_parameter("strength"))
+	_check("L10a base heat shimmer after 6 s at 14:30, clear: setting %.2f, strength %.2f, pass %.2f, shown %s (want all 0 and hidden)" % [
+		base, sh.strength, pass_strength, sh.visible], base == 0.0 and sh.strength == 0.0 and pass_strength == 0.0 and not sh.visible)
+
+	d["strength"] = 1.0
 	await _wait(6.0)
 	var live: float = sh.strength
 	var shown := float(sh.material_override.get_shader_parameter("strength"))
@@ -423,8 +431,10 @@ func _shimmer_check() -> void:
 		var w: float = sh.wanted(d, c[1], sun_at, c[2], c[3], c[4])
 		worst = maxf(worst, w)
 		others.append("%s %.2f" % [c[0], w])
-	_check("L10 heat shimmer on a hot clear afternoon: %.2f after 6 s at 14:30, clear, the sun %.1f deg up (the pass's %.2f, shown %s; want over 0.3); %s (want each 0)" % [
-		live, up, shown, sh.visible, ", ".join(others)], live > 0.3 and shown > 0.3 and sh.is_inside_tree() and worst == 0.0)
+	_check("L10b heat shimmer with strength 1: %.2f after 6 s at 14:30, clear, the sun %.1f deg up (the pass's %.2f, shown %s; want over 0.3 and visible); %s (want each 0)" % [
+		live, up, shown, sh.visible, ", ".join(others)], live > 0.3 and shown > 0.3 and sh.is_inside_tree() and sh.visible and worst == 0.0)
+	d["strength"] = base
+	sh.tick(0.0, 10.0)
 
 
 ## L6: a strike 1,500 m east at 22:00 in a storm, lit in the sky and not on the ground.

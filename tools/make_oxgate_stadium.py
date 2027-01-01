@@ -8,7 +8,7 @@ here: the yard's coal, the drive in, the walks from Station Street, the goalpost
 
     python tools/make_oxgate_stadium.py         writes the squares, the routes the game's check goes (tools/oxgate_stadium.gd)
                                                 and their checks: OXGATE_STADIUM: PASS or FAIL
-    --break=ground | knot | lot | rail | post | route | twice | paving | overlap | lane | cars | cell      made faults: each must FAIL, and nothing is written
+    --break=goals | lamps | ground | knot | lot | rail | post | route | twice | paving | overlap | lane | cars | cell      made faults: each must FAIL, and nothing is written
 
 New squares: tools/make_region.py first, then this. The squares are written by tools/make_oxgate_cereal.py's hand (a
 copy of it, holding this table in place of its own); everything in the table is in the map's own metres.
@@ -28,7 +28,7 @@ _spec = importlib.util.spec_from_file_location("oxgate_stadium_hand", os.path.jo
 W = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(W)
 M, BREAK = W.M, W.BREAK
-OURS = ("lot", "rail", "post", "route", "twice", "paving", "ground", "knot")    # the made faults that are this file's own; the rest are the other maker's
+OURS = ("goals", "lamps", "lot", "rail", "post", "route", "twice", "paving", "ground", "knot")    # the made faults that are this file's own; the rest are the other maker's
 W.BREAK = "own" if BREAK in OURS else BREAK                   # (never empty in a made fault: the maker writes nothing then)
 
 ROUTES = os.path.join(HERE, "oxgate_stadium_routes.json")
@@ -61,6 +61,7 @@ RACK, TABLE, BAYS = "kit_bike_rack_painted", "oxgate_picnic_table", "kit_bay_row
 GOALPOST, COAL, BLEACHERS, BOARD = "oxgate_goalpost", "oxgate_coal_pile", "oxgate_ballfield_bleachers_painted", "oxgate_ballfield_scoreboard_painted"
 FIELD_Z = 7588.4                                              # the middle of the field
 GOAL = (-6995.7, -6904.3)                                     # the goal lines, 100 yards apart
+GOALS = ((-7004.85, "e"), (-6895.15, "w")) if BREAK != "goals" else ((-7004.85, "w"), (-6895.15, "e"))       # each crossbar over its end line, and the way it faces: its post stands behind, off the field
 bay = lambda x, k: round(x - 14.85 + 2.7 * k, 2)              # the middle of a marked space, 0 to 11 from the west
 WEST_LOT, EAST_LOT = -6820.0 + 3, -6780.0 - 3                 # (the rows of spaces: one long block down the lot's middle, aisles each side)
 
@@ -96,7 +97,7 @@ ROWS = (7580.0, 7585.4, 7603.0, 7608.4, 7626.0)               # the lot's rows o
 PROPS = (W.fence(-7238.9, 7553, -6846, 7553) + W.fence(-7238.9, 7553, -7238.9, 7593)
          + [(COAL, -7232.5, 7565.0, "s"), (COAL, -7232.5, 7586.0, "n"), (COAL, -7208.0, 7579.0, "n"), (COAL, -7192.0, 7579.0, "s")]
          + [(RACK, -7090.0, 7596.5, "s"), (RACK, -7084.0, 7596.5, "s"), (RACK, -7078.0, 7596.5, "s"), (TABLE, -7092.0, 7580.0, "s"), (TABLE, -7080.0, 7574.0, "e"), (TABLE, -7069.0, 7582.0, "s")]
-         + [(GOALPOST, -7004.85, FIELD_Z, "e"), (GOALPOST, -6895.15, FIELD_Z, "w"), (BOARD, -6876.0, 7574.0, "w")]
+         + [(GOALPOST, GOALS[0][0], FIELD_Z, GOALS[0][1]), (GOALPOST, GOALS[1][0], FIELD_Z, GOALS[1][1]), (BOARD, -6876.0, 7574.0, "w")]
          + [(BLEACHERS, x, 7559.0, "s") for x in (-6974.0, -6950.0, -6926.0)]
          + [(BAYS, x, z, "s") for x in (-6800.0,) for z in ROWS])
 CARS = [("van", bay(-6800, 1), 7580.0, "n", 2), ("sedan", bay(-6800, 5), 7580.0, "s", 0), ("pickup", bay(-6800, 9), 7585.4, "n", 5), ("sedan", bay(-6800, 3), 7603.0, "s", 3),
@@ -269,6 +270,11 @@ def check():
     lamps = [q[:2] for q in W.street_lamps(P)] + ([(-7169, 7642)] if BREAK == "post" else [])
     in_mouth = [(x, z) for x, z in lamps for m in mouths if m[0] - .5 < x < m[2] + .5 and m[1] - .4 < z < m[3] + .4]
     ok("no street lamp in a way in off Station Street", not in_mouth, "%d lamps, %d mouths" % (len(lamps), len(mouths)) if not in_mouth else "%s" % in_mouth)
+    lit = [x for x, z in lamps if z > 7640] if BREAK != "lamps" else []
+    dark = [x for x in range(-7235, -6764, 5) if min([abs(x - q) for q in lit] or [999]) > 45]
+    ok("Station Street has its lamps", not dark, "%d, none farther than 45 m" % len(lit) if not dark else "%d of its places dark" % len(dark))
+    turned = [x for x, f in GOALS if (x < (GOAL[0] + GOAL[1]) / 2) != (f == "e")]                       # (the post stands behind the way it faces: art/oxgate_goalpost.py)
+    ok("both goalposts stand off the field", not turned, "yes" if not turned else "turned round at %s" % turned)
     if BREAK == "route":
         things.append(("a made post", (PLANT[0] - .1, 7596, PLANT[0] + .1, 7596.2)))
     met = {}
