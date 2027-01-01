@@ -9,7 +9,7 @@ extends Node
 ##                                                         pavements (city.bridge_joint false): must FAIL
 ##     ... --bridgewalk-break=fall                         a person put on the footway goes over the deck's
 ##                                                         side every 15 s: must FAIL, and the guest's log too
-## The host stands on the deck's kerb, mid-river; the squares at both ends are kept alive (city.extra_anchors,
+## The host stands at the road's edge on the deck, mid-river; the squares at both ends are kept alive (city.extra_anchors,
 ## as a player there would). It asks:
 ##   footway  each side of the bridge has a footway handed out with the pavements (city.pavement_loops), and every
 ##            place of it over the deck lies on the deck's top and kerb (ways.deck_under) within 0.3 m;
@@ -31,7 +31,7 @@ const WalkNet := preload("res://core/walk_net.gd")
 const BRIDGE := "west_bridge"
 const NORTH := Vector3(-750.0, 0.0, -450.0)     # its first end (the east one; "north" from the first bridge tried)
 const SOUTH := Vector3(-1350.0, 0.0, -450.0)    # its far end
-const STAND := Vector3(-1050.0, 0.0, -445.9)    # the kerb, mid-river: out of the walkers' way (at -445 the player, put back on their place, threw whoever walked past)
+const STAND := Vector3(-1050.0, 0.0, -446.5)    # the road's edge by the barrier, mid-river: out of the walkers' way (at -445 the player, put back on their place, threw whoever walked past; the barrier stands on the kerb, at -445.9)
 const PAVED := Vector2(4.3, 7.3)                # the deck's pavement, from the way's middle: kerb to edge (avenue_suburb's)
 const SIDE := 12.0                              # somebody over the side lands within this of the middle
 const FELL_WITHIN := 3.0                        # s from the deck to under it: a fall, not a walk round to the bank

@@ -123,6 +123,7 @@ var keep_drawn := false              # build() keeps what it drew that is not ca
 var keep_piers := false              # build() keeps each pier column it stands in `piers_made` (tools/piers.gd reads it)
 var piers_left: Array = []           # ...and each bent it planned and could not stand: {at, own, name, why}
 var piers_made: Array = []           # each {at (its foot's middle, in the world, on the land), top, bottom, size: Vector2(across, along), side, along: Vector3, own, name, cap}
+var deck_grass := OS.get_cmdline_user_args().has("--bridgeedges-break=grass")      # true: a look's verge lies on its decks too, and tools/bridge_edges.gd must FAIL
 var rail_bridges := not OS.get_cmdline_user_args().has("--railbridge-break=bare")   # false: a rail deck is the bare slab again, no piers or parapets (tools/rail_bridge.gd must FAIL; item 364)
 var piers_clear := not OS.get_cmdline_user_args().has("--piers-break=lanes")   # false: piers stand where the look puts them, roads below or not (tools/piers.gd must FAIL)
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
@@ -898,6 +899,29 @@ func deck_under(x: float, z: float) -> float:
 	return best
 
 
+## Is a place on the land where a deck's rail carries on beside the road (approach()), or within `more` metres of that along it?
+func rail_carried(x: float, z: float, more := 0.0) -> bool:
+	if not carry_rails:
+		return false
+	var k := Vector2i(roundi(x / city.cell_size), roundi(z / city.cell_size))
+	var p := Vector2(x, z)
+	for id: int in in_cell.get(k, PackedInt32Array()):
+		if id >= seg.size() or seg[id][7] > 0.5:
+			continue
+		var span := approach(id)
+		if span.y <= span.x:
+			continue
+		var s := _ready_seg(id)
+		var a := Vector2(s[0], s[1])
+		var d := Vector2(s[2], s[3]) - a
+		var along := (p - a).dot(d.normalized())
+		if along < maxf(span.x - more, 0.0) or along > minf(span.y + more, d.length()):
+			continue
+		if absf((p - a).cross(d.normalized())) <= float(list[seg_way[id]]["width"]) * 0.5 + outside(str(list[seg_way[id]]["kind"])):
+			return true
+	return false
+
+
 ## Is the stretch between two junctions a deck?
 func is_deck(a: Vector2i, b: Vector2i) -> bool:
 	var id: int = edges.get(city._road_key(a, b), -1)
@@ -1582,6 +1606,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			var kerb_pat = {"kind": "blocks", "size": 0.9, "strength": 0.7} if profile == "rough" else null
 			var verge: Dictionary = look["verge"] if look.get("verge") is Dictionary else {}
 			var verge_w := clampf(float(verge.get("width", 0.0)), 0.0, maxf(0.0, outer - paved - kerb_w - 0.5))
+			if deck and not deck_grass:      # (no grass grows on a bridge, whatever its look says: the flags run from the kerb to the edge)
+				verge_w = 0.0
 			var verge_col := Color.from_string(str(verge.get("color", "#5f7a3f")), Color.DARK_OLIVE_GREEN)
 			for sub: Array in runs:
 				var kerb_mesh := _patterned(mesh, pmesh, kerb_pat)    # (set again each run: the pavement's sets its own)
@@ -3250,6 +3276,21 @@ func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: fl
 ## decks, both sides.
 static func is_rail(spec: Dictionary) -> bool:
 	return str(spec.get("on", "both")) == "deck" and str(spec.get("where", "edge")) == "edge" and str(spec.get("sides", "both")) == "both"
+
+
+## Metres past the kerb's back edge that are not for walking on a bridge and its approaches: to the far side of the lamps
+## standing there (the last of the land's stands right at a deck's end), or to the back of the barrier on a deck's kerb
+## ("pieces", "where": "pavement"). 0.4 where a look names neither.
+func deck_kerbside(look: Dictionary) -> float:
+	var most := -INF
+	for spec in look.get("lamps", []):
+		if spec is Dictionary and str(spec.get("where", "edge")) == "pavement":
+			most = maxf(most, float(spec.get("back", 0.0)) + 0.11)      # (a post's own half width)
+	for spec in look.get("pieces", []):
+		if spec is Dictionary and str(spec.get("on", "both")) != "land" and str(spec.get("where", "edge")) == "pavement":
+			for s: Dictionary in Mods.data("street").get(str(spec.get("id", "")), {}).get("solid", []):
+				most = maxf(most, float(spec.get("back", 0.0)) - float(s["pos"][2]) + float(s["size"][2]) * 0.5)
+	return 0.4 if most == -INF else maxf(most, 0.0)
 
 
 ## A kind's "pieces", with the map's rail added if its look gives none for a deck's edge, or

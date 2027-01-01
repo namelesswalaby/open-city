@@ -1345,6 +1345,10 @@ func _ready() -> void:
 			bridge_walk_tool.name = "BridgeWalkTool"
 			add_child(bridge_walk_tool)
 			bridge_walk_tool.run(self)
+		elif arg == "--bridgeedges":     # check: no grass on any bridge, its lamps in the parapet and a barrier on its kerb, on region.json (tools/bridge_edges.gd), then quit
+			var bridge_edges_tool: Node = load("res://tools/bridge_edges.gd").new()
+			add_child(bridge_edges_tool)
+			bridge_edges_tool.run(self)
 		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
 			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
 			add_child(pave_walk_tool)
