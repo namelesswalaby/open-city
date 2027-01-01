@@ -57,7 +57,11 @@ func route() -> void:
 
 
 func scan() -> void:
-	var file := FileAccess.get_file_as_string("res://.test/rail-probes.json")
+	var path := "res://.test/rail-probes.json"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--rails-probes="):
+			path = arg.get_slice("=", 1)
+	var file := FileAccess.get_file_as_string(path)
 	var samples = JSON.parse_string(file)
 	if not _say(samples is Dictionary and not samples.is_empty(), "GLB samples"):
 		return
@@ -69,10 +73,14 @@ func scan() -> void:
 	city.set_physics_process(false)
 	me.set_physics_process(false)
 	var seen := {}
+	var expected := 0
 	for k: Vector2i in city.cells:
 		var cell: Dictionary = city.cell_at(k)
 		var block := str(cell.get("block_id", ""))
 		if not block.begins_with("base:oxgate_"):
+			continue
+		if not cell["block"].has("scene"):
+			_say(false, "missing scene for %s" % block)
 			continue
 		var scene: PackedScene = load(cell["block"]["scene"])
 		var state := scene.get_state()
@@ -81,7 +89,7 @@ func scan() -> void:
 			var instance := state.get_node_instance(i)
 			if instance != null and instance.resource_path.get_file().get_basename() in samples:
 				wanted = true
-				break
+				expected += 1
 		if not wanted:
 			continue
 		if cell["root"] == null:
@@ -108,7 +116,7 @@ func scan() -> void:
 	for model in samples:
 		if not seen.has(model):
 			_say(false, "missing %s" % model)
-	_say(tested > 0, "%s models, %s placements, %s capsule sweeps" % [seen.size(), places, tested])
+	_say(tested > 0 and places >= expected, "%s models, %s of %s placements, %s capsule sweeps" % [seen.size(), places, expected, tested])
 
 
 func probe(model: String, edge: Vector3, way: Vector3) -> void:
