@@ -18,7 +18,7 @@ title = "Mega Mart"
 ground_color = Color(0.25, 0.25, 0.26, 1)
 street_fill = 0.2
 street_kinds = {"base:sign": 1, "base:trolley_bay": 1, "base:bin": 1}
-more = {"street_things": [["base:hedge", 37.0, -38.4, 0], ["base:hedge", 42.0, -38.4, 0], ["base:hedge", 47.0, -38.4, 0], ["base:hedge", 42.3, -3.2, 90], ["base:hedge", 42.3, 3.6, 90], ["base:hedge", 42.3, 24.0, 90], ["base:hedge", 42.3, 29.0, 90], ["base:hedge", 42.3, 34.0, 90]]}
+more = {"street_things": [["base:hedge", 36.0, -38.4, 0], ["base:hedge", 41.0, -38.4, 0], ["base:hedge", 46.0, -38.4, 0], ["base:hedge", 42.3, -3.2, 90], ["base:hedge", 42.3, 3.6, 90], ["base:hedge", 42.3, 24.0, 90], ["base:hedge", 42.3, 29.0, 90], ["base:hedge", 42.3, 34.0, 90]]}
 
 [node name="Buildings" type="Node3D" parent="."]
 
@@ -223,6 +223,12 @@ script = ExtResource("paint")
 size = Vector2(33.6, 5.4)
 stripes = 2.8
 stripe_width = 0.12
+
+[node name="GateBed" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.1, 0, -38.4)
+script = ExtResource("paint")
+size = Vector2(5.8, 1.2)
+color = Color(0.373, 0.431, 0.282, 1)
 
 [node name="Driveways" type="Node3D" parent="."]
 

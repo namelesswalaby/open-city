@@ -57,7 +57,8 @@ DRIVEWAYS = [("East", 43.0, 13.0, 8.0, True), ("Yard", 43.0, -22.0, 28.0, False)
 # The road's far end: a gate for the trucks (5.2 m), and the hedges along the store's edge, 5 m each: (x, z, turned a quarter).
 # The gaps, by the store's back corner and the gate's east post, are for people on foot and too narrow for a car at the gate.
 TRUCK_GATE = (52.5, 0, -38.4)
-HEDGES = [(37.0, -38.4, 0), (42.0, -38.4, 0), (47.0, -38.4, 0), (42.3, -3.2, 1), (42.3, 3.6, 1), (42.3, 24.0, 1), (42.3, 29.0, 1), (42.3, 34.0, 1)]
+GATE_BED = (36.1, -38.4, 5.8, 1.2)                       # the grass they stand on inside the lot (x, z, size); past its edge the ground is grass already
+HEDGES = [(36.0, -38.4, 0), (41.0, -38.4, 0), (46.0, -38.4, 0), (42.3, -3.2, 1), (42.3, 3.6, 1), (42.3, 24.0, 1), (42.3, 29.0, 1), (42.3, 34.0, 1)]
 WALK = (-3.0, 3.0)                                      # the walk from the street to the door, left clear
 MART_LAMPS = [(-40.5, 6), (-40.5, 22), (40.5, 6), (40.5, 22), (-18, 33), (18, 33)]
 MART_CARS = [  # (row index, bay number counted from the west, kind, colour)
@@ -253,6 +254,11 @@ def mega_mart():
                 w('size = Vector2(%s, 5.4)' % round(wide, 2) + ('' if striped else '\n'))
                 if striped:
                     w('stripes = %s\nstripe_width = %s\n' % (BAY, LINE))
+    w('[node name="GateBed" type="Node3D" parent="Paint"]')
+    w('transform = ' + ID % (GATE_BED[0], 0, GATE_BED[1]))
+    w('script = ExtResource("paint")')
+    w('size = Vector2(%s, %s)' % GATE_BED[2:])
+    w('color = Color(0.373, 0.431, 0.282, 1)\n')             # the map's verge_color, #5f6e48
     driveways(w, DRIVEWAYS)
     w('[node name="Vehicles" type="Node3D" parent="."]\n')
     for i, (row, bay, kind, colour) in enumerate(MART_CARS):
