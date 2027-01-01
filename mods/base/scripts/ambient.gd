@@ -398,6 +398,13 @@ func _took_to_the_street(info: Dictionary) -> void:
 	on_foot.append(person)
 
 
+## Whether a street is broken takes a millisecond or so to find out the first time, and a step that put cars on new streets
+## asked about up to twelve: 15 ms of it (NAM-180). Those a car may soon be put on or turn into are asked about ahead, one a step.
+const ROADS_AHEAD := 200.0       # metres past where cars are put on
+var _roads_due: Array = []
+var _roads_late := OS.get_cmdline_user_args().has("--putwalkers-break=roads")     # made fault: none asked about ahead, as before (tools/put_walkers.gd)
+
+
 func _physics_process(delta: float) -> void:
 	var main := get_tree().current_scene
 	if main == null or not multiplayer.is_server() or not main.get("in_game"):
@@ -411,6 +418,9 @@ func _physics_process(delta: float) -> void:
 		var kept_began := Time.get_ticks_usec()
 		_keep_population(main)
 		stats["keep_ms"] = float(stats.get("keep_ms", 0.0)) + (Time.get_ticks_usec() - kept_began) / 1000.0      # what keeping the street full costs, for the tests (tools/longdrive.gd)
+	elif not _roads_due.is_empty() and is_instance_valid(main.get("city")):
+		var due: Array = _roads_due.pop_back()
+		main.city.road_broken(due[0], due[1])
 	if _owed > 0:
 		_put_owed(main)
 	var began := Time.get_ticks_usec()
@@ -612,6 +622,8 @@ func _keep_population(main: Node) -> void:
 				taken_cars += 1
 		stats["cars_taken_off"] = int(stats.get("cars_taken_off", 0)) + taken_cars
 	var segments: Array = city.road_segments_near(anchors, _r("far") + city.cell_size * 0.5)
+	if not _roads_late:
+		_roads_due = city.road_segments_near(anchors, _r("far") + float(reach["ahead_far"]) + ROADS_AHEAD).filter(func(s: Array) -> bool: return not city.road_known(s[0], s[1]))
 	var car_kinds := _ids("vehicle")
 	var room := 0.0                # metres of road nearby (a street of the squares is a square long; a stretch of a way is as long as it is)
 	for s: Array in segments:
@@ -3433,10 +3445,10 @@ func _road_at(city: Node, p: Vector3, dir: Vector3) -> Array:
 			pa = pb
 			pb = tp
 		var along := (pb - pa).normalized()
-		if along.dot(dir) < 0.9 or not city.roads.get(a, []).has(b) or city.traffic_closed(a, b) or city.road_broken(a, b):
+		if along.dot(dir) < 0.9 or not city.roads.get(a, []).has(b) or city.traffic_closed(a, b):
 			continue
 		var off := flat.distance_to(Geometry3D.get_closest_point_to_segment(flat, pa, pb))
-		if off >= best:
+		if off >= best or city.road_broken(a, b):      # (asked last: see _roads_due)
 			continue
 		var lane := 0
 		var way = city.way_of(a, b)

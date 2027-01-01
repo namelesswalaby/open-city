@@ -8,7 +8,12 @@ extends Node
 ##      --putwalkers-break=whole (mods/base/scripts/ambient.gd, the old way): PW1 must FAIL.
 ## PW2: the same throw of the dice gives the same answer, place, line and next step as the old way, decks included.
 ##      --putwalkers-break=dice (this tool: the old way thrown one different): PW2 must FAIL.
+## PW3: driven along a street at FAST m/s, no step finds out about more than ROADS_MOST streets (whether each is broken: a
+##      millisecond or more apiece; a step that put cars on new ones asked about twelve).
+##      --putwalkers-break=roads (mods/base/scripts/ambient.gd, none asked about ahead): PW3 must FAIL.
 
+const FAST := 20.0
+const ROADS_MOST := 2
 const TRIES := 400
 const SETTLE := 6.0
 
@@ -32,6 +37,7 @@ func run(m: Node) -> void:
 		me.global_position = (route[0] as Vector3) + Vector3.UP * 1.5
 		await _wait(SETTLE)
 		decks = await _at("a bridge", me)
+	await _along(me)
 	if decks == 0:
 		failed.append("PW2")
 		print("PUTWALKERS nobody was put on a deck, so the decks are not shown")
@@ -41,6 +47,28 @@ func run(m: Node) -> void:
 
 func _wait(secs: float) -> void:
 	await get_tree().create_timer(secs).timeout
+
+
+## PW3, 15 s along a street that nobody has been near. (Two in one step: one asked ahead, and one a car turns into.)
+func _along(me: Node3D) -> void:
+	me.set_physics_process(false)
+	me.global_position = Vector3(-1350.0, main.city.height(-1350.0, -450.0) + 1.5, -450.0)
+	main.city.refresh(true)
+	await _wait(SETTLE)
+	var from := Engine.get_physics_frames()
+	for i in 15 * Engine.physics_ticks_per_second:
+		me.global_position.x += FAST / Engine.physics_ticks_per_second
+		me.global_position.y = main.city.height(me.global_position.x, -450.0) + 1.5
+		await get_tree().physics_frame
+	var most := 0
+	var all := 0
+	for step: int in main.city.roads_found:
+		if step >= from:
+			most = maxi(most, main.city.roads_found[step])
+			all += main.city.roads_found[step]
+	print("PUTWALKERS PW3 %d streets found out about on the way, %d at most in one step (%d)" % [all, most, ROADS_MOST])
+	if most > ROADS_MOST or all == 0:
+		failed.append("PW3")
 
 
 ## TRIES places tried around `me`, each both ways in the same step. Returns how many were put on a deck.
