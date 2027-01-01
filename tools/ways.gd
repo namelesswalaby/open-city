@@ -262,12 +262,12 @@ func run(m: Node) -> void:
 		var w: Dictionary = ways.list[ways.seg_way[id]]
 		var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
 		var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
-		var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized() * (float(w["width"]) * 0.5 + Ways.VERGE)
+		var side := _ground_side(w, a, b)
 		for n in range(2, 9):        # (the middle of each stretch: at its ends another stretch has a say)
 			var p := a.lerp(b, n / 10.0)
 			var mid: float = city.height(p.x, p.z)
 			var across := maxf(absf(city.height(p.x - side.x, p.z - side.z) - mid), absf(city.height(p.x + side.x, p.z + side.z) - mid))
-			if _beside_another(ways, id, Vector2(p.x, p.z)):
+			if _beside_another(ways, id, Vector2(p.x, p.z), Vector2(side.x, side.z)):
 				beside_another += 1
 				worst_beside = maxf(worst_beside, maxf(across, absf(mid - p.y)))
 				continue
@@ -451,7 +451,7 @@ func _junction_mouths() -> void:
 	var paved := {}
 	for d: Dictionary in defs:
 		var look: Dictionary = w.look_of(str(d["kind"]))
-		paved[d["name"]] = int(d["lanes"]) * Ways.LANE * 0.5 + (float(look.get("shoulder", Ways.VERGE)) if not look.is_empty() else Ways.VERGE)
+		paved[d["name"]] = int(d["lanes"]) * Ways.lane_width(d) * 0.5 + Ways.shoulder_of(d, look)
 	# Worked out here by brute force, not by core/ways.gd's sum: across the arm every 5 mm, the
 	# furthest along it a point still lies in the neighbour's carriageway (between its two edges,
 	# and past the junction's middle). Up to 90 degrees this is J3's corner point.
@@ -649,12 +649,12 @@ func _any_map(ways: RefCounted) -> void:
 		var w: Dictionary = ways.list[ways.seg_way[id]]
 		var a: Vector3 = city.corner_pos(ways.seg_keys[id][0])
 		var b: Vector3 = city.corner_pos(ways.seg_keys[id][1])
-		var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized() * (float(w["width"]) * 0.5 + Ways.VERGE)
+		var side := _ground_side(w, a, b)
 		for n in range(2, 9):
 			var p := a.lerp(b, n / 10.0)
 			var mid: float = city.height(p.x, p.z)
 			var across := maxf(absf(city.height(p.x - side.x, p.z - side.z) - mid), absf(city.height(p.x + side.x, p.z + side.z) - mid))
-			if _beside_another(ways, id, Vector2(p.x, p.z)):
+			if _beside_another(ways, id, Vector2(p.x, p.z), Vector2(side.x, side.z)):
 				beside_another += 1
 				worst_beside = maxf(worst_beside, maxf(across, absf(mid - p.y)))
 				continue
@@ -909,7 +909,7 @@ func _any_map(ways: RefCounted) -> void:
 		var side := Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized() * (float(w["width"]) * 0.5)
 		for n in range(2, 9):
 			var c := a.lerp(b, n / 10.0)
-			if _beside_another(ways, id, Vector2(c.x, c.z)):
+			if _beside_another(ways, id, Vector2(c.x, c.z), Vector2(side.x, side.z)):
 				continue
 			for s: float in [-1.0, 0.0, 1.0]:
 				var p := c + side * s
@@ -1408,9 +1408,24 @@ func _ray_named(x: float, z: float, top: float, bottom: float, name: String) -> 
 	return {}
 
 
-# Does a stretch of another way run close enough to this place (on stretch `id`) to shape the same ground?
-func _beside_another(ways: RefCounted, id: int, p: Vector2) -> bool:
+func _ground_side(w: Dictionary, a: Vector3, b: Vector3) -> Vector3:
+	var reach := float(w["width"]) * 0.5 + maxf(Ways.VERGE, float(w.get("shoulder", Ways.VERGE)))
+	return Vector3(-(b.z - a.z), 0.0, b.x - a.x).normalized() * reach
+
+
+# Keep the old exclusion for ordinary roads. A wider road's extra reach only matters
+# where it can shape one of the three places actually measured.
+func _default_level(ways: RefCounted, id: int) -> float:
+	var w: Dictionary = ways.list[ways.seg_way[id]]
+	if not w.has("shoulder") and Ways.lane_width(w) == Ways.LANE:
+		return ways.seg[id][6]
+	var half := (int(w["lanes"]) * Ways.LANE + float(w["median"])) * 0.5 + float(w["parking"])
+	return half + ways.outside(str(w["kind"])) + Ways.LEVEL
+
+
+func _beside_another(ways: RefCounted, id: int, p: Vector2, side: Vector2) -> bool:
 	var k := Vector2i(roundi(p.x / 100.0), roundi(p.y / 100.0))
+	var own := _default_level(ways, id)
 	for j in range(-1, 2):
 		for i in range(-1, 2):
 			for other in ways.in_cell.get(k + Vector2i(i, j), PackedInt32Array()):
@@ -1418,9 +1433,17 @@ func _beside_another(ways: RefCounted, id: int, p: Vector2) -> bool:
 					continue
 				var a := Vector2(ways.seg[other][0], ways.seg[other][1])
 				var d := Vector2(ways.seg[other][2], ways.seg[other][3]) - a
+				var other_level := _default_level(ways, other)
 				var t := clampf((p - a).dot(d) / d.length_squared(), 0.0, 1.0)
-				if p.distance_to(a + d * t) < ways.seg[other][6] + ways.BLEND + ways.seg[id][6]:
+				if p.distance_to(a + d * t) < other_level + ways.BLEND + own:
 					return true
+				if own == ways.seg[id][6] and other_level == ways.seg[other][6]:
+					continue
+				var reach: float = ways.seg[other][6] + ways.seg[other][9]
+				for probe: Vector2 in [p, p - side, p + side]:
+					t = clampf((probe - a).dot(d) / d.length_squared(), 0.0, 1.0)
+					if probe.distance_to(a + d * t) < reach:
+						return true
 	return false
 
 

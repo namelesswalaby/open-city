@@ -3061,11 +3061,11 @@ func _road_edges(c: Dictionary, city: Node, hw: float) -> Vector2:
 	if w != null:
 		var each: int = int(w["lanes"]) if w["one_way"] else maxi(1, int(w["lanes"]) / 2)
 		if w["one_way"]:
-			hi = each * city.LANE * 0.5 - hw - 0.2
+			hi = each * city.ways.lane_width(w) * 0.5 - hw - 0.2
 			lo = -hi
 		else:
 			var med: float = float(w["median"]) * 0.5
-			hi = med + each * city.LANE - hw - 0.2
+			hi = med + each * city.ways.lane_width(w) - hw - 0.2
 			lo = med + hw + 0.2 if med > 0.4 else -hi      # a median is not driven over
 	return Vector2(lo, hi)
 
