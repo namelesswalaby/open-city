@@ -415,7 +415,7 @@ func _rails(way: Dictionary) -> void:
 					d_c = cum + t * l
 				cum += city.ways.length(keys[i], keys[i + 1])
 			where = [[maxf(d_c - reach + RAIL_END, 0.0), -1.0, "start"], [d_c - reach * 0.5, -1.0, "quarter"], [d_c, 1.0, "middle"], [d_c + reach * 0.5, 1.0, "three-quarter"], [minf(d_c + reach - RAIL_END, total), 1.0, "end"]]
-	var half: float = float(way["width"]) * 0.5 + city.ways.outside(str(way["kind"]))
+	var half: float = float(way["width"]) * 0.5 + city.ways.outside_of(way, str(way["kind"]))
 	var kept: Array = []
 	var held := {-1.0: 0, 1.0: 0}      # crashes the rail itself stopped, over a drop, on each side
 	var bad := 0

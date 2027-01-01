@@ -170,7 +170,7 @@ func _beside(job: Dictionary, p: Dictionary, span: Vector2) -> Vector2:
 	var from: float = float(p["t"][0]) * whole
 	var to: float = float(p["t"][1]) * whole
 	var d := (b - a).normalized()
-	var wide: float = float(p["width"]) * 0.5 + ways.outside(city.districts.look_name(p) if city.districts != null else str(p["kind"]))
+	var wide: float = float(p["width"]) * 0.5 + ways.outside_of(p, city.districts.look_name(p) if city.districts != null else str(p["kind"]))
 	var green := 0
 	for name in ["mesh", "pmesh"]:
 		var vs: PackedVector3Array = job[name]["v"]
@@ -196,7 +196,7 @@ func _look_at(job: Dictionary, p: Dictionary, look: Dictionary) -> Dictionary:
 	var d := run / maxf(long, 0.001)
 	var right := Vector2(-d.y, d.x)
 	var kerb = look.get("kerb")
-	var paved: float = float(p["width"]) * 0.5 + float(look.get("shoulder", 1.0))
+	var paved: float = float(p["width"]) * 0.5 + ways.shoulder_of(p, look, 1.0)
 	var outer := paved
 	if kerb is Dictionary:
 		outer += float(kerb.get("width", 0.3)) + float(kerb.get("pavement", 0.0))
