@@ -347,6 +347,8 @@ A village building may be a model (`"model"`, `"yaw"`, `"lights"`), walked into 
 A block on open country takes a square of it, and the `land` check fails on one lost by mistake. When your change to
 the map builds on open squares or gives some back, run `python3 tools/built_squares.py --approve "NAM-90: why"` (your
 issue, your reason) and commit `tools/built_squares.json` with the map.
+To see which squares inside the Collar are still empty, run `python3 tools/empty_squares.py` (the page is
+`docs/empty_squares.md`).
 
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.
