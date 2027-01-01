@@ -27,7 +27,7 @@
     python tools/make_oxgate_river.py --write         writes the stair's block scene (mods/base/blocks/oxgate_gorge_stair.tscn)
 
 tools/make_region.py reads it: lower() sets the gorge's corners in the map's "heights", earthworks() goes into
-the map's "earthworks", and bridge() turns the places of `row_5_1` over the gorge into a deck with a height of
+the map's "earthworks", and bridge() turns the places of `row_5_1` over the gorge (`west_ox_bridge` once tools/make_west_ox.py has split it off) into a deck with a height of
 its own at every place, level from end to end, wearing Main's own look there: its kerbs and its two walks, 3.7 m
 wide (the stair and the lift meet the south one). The river is in no list of rivers or waters: the sea lies at 0 everywhere (core/city.gd),
 so ground below 0 is the river, and the map tool's own rules for a river (a valley 900 m wide, roads refused
@@ -89,7 +89,7 @@ IN_THE_MAP = True       # The gorge, Main's bridge and the bluff stair, put in t
                         # water is being joined to the river; it lands on main only when it is.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 
-MAIN = 7950.0                                   # Main Street's middle line (row_5_1)
+MAIN = 7950.0                                   # Main Street's middle line (row_5_1, and west_ox_bridge over the river)
 WAY = "row_5_1"
 CROSSING = "west_ox_bridge"
 CELL = 100.0
@@ -610,7 +610,8 @@ def earthworks(road, land):
 
 
 def bridge(ways, land, way=WAY):
-    """Main Street over the gorge: the places of row_5_1 between Water Street and the west bank become a deck.
+    """Main Street over the gorge: the places of row_5_1 between Water Street and the west bank become a deck
+    (tools/make_west_ox.py then splits them off as west_ox_bridge).
     `land(p)` is the map's land at p. Its two ends are corners of the squares the gorge leaves alone, and carry
     the land's own height there (core/ways.gd)."""
     w = next(v for v in ways if v["name"] == way)

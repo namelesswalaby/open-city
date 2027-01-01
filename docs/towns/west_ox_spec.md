@@ -84,7 +84,7 @@ West Ox was **already a weathered Midwest river-bottoms slum** before the 2030 P
 
 | Routine | What happens |
 |---|---|
-| Standing post | The four-lane bridgehead on `row_5_1`, and the Perimeter's watchtowers |
+| Standing post | The four-lane bridgehead on `west_ox_bridge`, and the Perimeter's watchtowers |
 | Strip patrol | A straight line along the Perimeter strip, x = -10050 |
 | Shift change | 06:00, 14:00 and 22:00: an army truck (`base:army_truck`) to the bridgehead and back |
 | The compound | A loop of barracks, motor pool and helipad |

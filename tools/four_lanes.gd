@@ -3,14 +3,16 @@ extends Node
 ## bridge is four lanes wide"). On region.json, Main Street over the river, x -8550 to -8050 at z 7950.
 ##     -- --host --fourlanes --map=base:region            (no window; a guest beside it: --fourlanes=guest)
 ##     ... --fourlanes-break=two                          the bridge back to two lanes: must FAIL, the guest's log too
+##     ... --fourlanes-break=touch                        a third car put down with its nose in the first one's tail: must FAIL
 ##     ... --fourlanes-break=paint                        the lines between the lanes left out: must FAIL
 ## It asks:
 ##   road     the bridge's way has four lanes of 3.5 m from kerb to kerb with no shoulder left, a line painted
 ##            between the two lanes each way, a sidewalk each side, and at its west end its lanes run on into
 ##            West Ox's Main Street without a step to the side;
 ##   east, west   two cars side by side are driven over the whole bridge by the town's own drivers while two more
-##            come the other way: both of the pair get PAST m past the far end within SECS, each in its own lane on
-##            the deck (LANE_OFF at most from its middle), at the deck's height, and no two cars touch;
+##            come the other way: the pair get PAST m past the far end and the other two to the bridge's end within SECS, each in its own lane on
+##            the deck (LANE_OFF at most from its middle), at the deck's height, and no two cars' outlines meet, on the
+##            deck or where the two lanes become one past Water Street;
 ##   town     the town's own traffic, put on by the game, uses each of the four lanes of the deck, and nobody stands
 ##            STUCK s on it;
 ##   guest    (the guest's log) a guest on the bridge's sidewalk sees cars moving along each of the four lanes at the
@@ -21,7 +23,7 @@ const WAY := "west_ox_bridge"
 const MAIN_STREET := "west_ox_main"
 const LANES := 4
 const MID := Vector3(-8250.0, 29.5, 7959.3)     # on the south sidewalk, over the river
-const PAST := 30.0
+const PAST := 60.0               # past Water Street, where the two lanes each way become one
 const SECS := 150.0
 const LANE_OFF := 1.0             # a sedan is 1.8 m wide in a lane of 3.5: this far off it still does not reach the next lane
 const HEIGHT := 1.5
@@ -182,53 +184,65 @@ func _pair(name: String, keys: Array) -> void:
 	var pair: Array = []
 	for lane in LANES / 2:
 		pair.append(_put(route, 15.0, lane, "#c04030"))
+	var tail: Array = [_put(route, 12.0, 0, "#40a040")] if fault == "touch" else []       # (its nose 1.2 m inside the first car's tail)
 	var others: Array = []
 	for lane in LANES / 2:
 		others.append(_put(back, length - ONCOMING, lane, "#3050c0"))
 	if pair.has({}) or others.has({}):
 		_say(name, false, "a car could not be put down")
 		return
-	# These four and no more, and no fewer: the town's count is the mean of what every player's district asks for, so a guest standing in a
-	# quiet one took a car off the bridge in the middle of this.
+	# These four and no more, and no fewer: the town's count is the mean of what every player's district asks for, and a guest may stand in a quiet one.
 	var crowd_was: bool = ambient.crowd_old
 	var hours_was: bool = ambient.hours_flat
 	ambient.crowd_old = true
 	ambient.hours_flat = true
-	Rules.set_value("base:traffic", 4)
+	# The pairs part: nobody is taken off for being far from the player.
+	var gone_was: float = ambient.reach["gone"]
+	ambient.reach["gone"] = 600.0
+	# And none of the far crowd's drawn cars is made a real one: the town lets those go over its count, then takes off any car to be right again.
+	var extra_was = ambient.reach.get("hand_extra", 4)
+	ambient.reach["hand_extra"] = -100
+	Rules.set_value("base:traffic", 4 + tail.size())
+	var handed: int = int(ambient.stats.get("handed_over", 0))
 	var done := {}
 	var worst := 0.0
 	var off_deck := ""
-	var nearest := INF
+	var nearest := INF                # between two cars' outlines, seen from above: below 0 they are in one another
+	var nearest_at := Vector3.ZERO
+	var back_over := {}
 	var looks := 0
 	var lanes_seen := {}
 	var lost := ""
 	var t0 := clock
-	while clock - t0 < SECS and done.size() < pair.size() and lost == "":
+	while clock - t0 < SECS and (done.size() < pair.size() or back_over.size() < others.size()) and lost == "":
 		await get_tree().physics_frame
-		var middle := Vector2.ZERO
-		for i in pair.size():
-			var c: Dictionary = pair[i]
-			if not is_instance_valid(c["node"]) or not ambient.cars.has(c):
-				if not done.has(i):
-					lost = "the car in lane %d was taken off the road %.0f s after (the last taken: %s; the town wanted %s cars)" % [i, clock - t0, ambient.gone_log.back(), ambient.stats.get("cars_wanted")]
-				continue
-			_steer(c, route)
-			var p: Vector3 = c["node"].global_position
-			var f := Vector2(p.x, p.z)
-			middle += f / pair.size()
-			if (f - start).dot(along) > length + PAST and not done.has(i):
-				done[i] = clock - t0
-		for c: Dictionary in others:
-			if is_instance_valid(c["node"]) and ambient.cars.has(c):
-				_steer(c, back)
-		if lost == "" and middle != Vector2.ZERO and done.is_empty():
-			_hold_over(middle + side * 25.0)
+		var least := INF          # the first and the last of the cars still on their way: the player stays half way between, as a car goes
+		var most := -INF          # with its square when that is put away, some 200 m from every player
+		for half: Array in [[pair, route, done, "the car"], [others, back, back_over, "the oncoming car"]]:
+			for i in half[0].size():
+				var c: Dictionary = half[0][i]
+				if not is_instance_valid(c["node"]) or not ambient.cars.has(c):
+					if not half[2].has(i):
+						lost = "%s in lane %d was taken off the road %.0f s after at %s, %s (the last taken: %s; the player over %s; the town had %d cars of the %s it wanted, %d made real from afar)" % [half[3], i, clock - t0, c.get("was"), "its body gone" if not is_instance_valid(c["node"]) else "a wreck" if c["node"].wrecked else "its body still there, driver %s" % c["node"].driver_id, ambient.gone_log.slice(-3), _hold.round(), ambient.cars.size(), ambient.stats.get("cars_wanted"), int(ambient.stats.get("handed_over", 0)) - handed]
+					continue
+				_steer(c, half[1])
+				var p: Vector3 = c["node"].global_position
+				c["was"] = p.round()
+				var f := Vector2(p.x, p.z)
+				var gone := (f - start).dot(along)
+				if not half[2].has(i) and (gone > length + PAST if half[0] == pair else gone < NEAR_ENDS):
+					half[2][i] = clock - t0
+				if not half[2].has(i):
+					least = minf(least, gone)
+					most = maxf(most, gone)
+		if least <= most:
+			_hold_over(start + along * (least + most) / 2.0 + side * 25.0)
 		var bodies: Array = []
-		for c: Dictionary in pair + others:
+		for c: Dictionary in pair + others + tail:
 			if not is_instance_valid(c["node"]):
 				continue
 			var v: Node3D = c["node"]
-			bodies.append(v.global_position)
+			bodies.append(v)
 			if c["a"] == c["b"] or not city.ways.is_deck(c["a"], c["b"]):
 				continue
 			var fa: Vector2 = city.corner_flat(c["a"])
@@ -248,12 +262,35 @@ func _pair(name: String, keys: Array) -> void:
 				looks += 1
 		for i in bodies.size():
 			for j in range(i + 1, bodies.size()):
-				nearest = minf(nearest, bodies[i].distance_to(bodies[j]))
+				var gap := _gap(bodies[i], bodies[j])
+				if gap < nearest:
+					nearest = gap
+					nearest_at = bodies[i].global_position
 	Rules.set_value("base:traffic", 0)
 	ambient.crowd_old = crowd_was
 	ambient.hours_flat = hours_was
-	_say(name, lost == "" and done.size() == pair.size() and looks > 0 and worst <= LANE_OFF and off_deck == "" and nearest > 2.0 and lanes_seen.size() == LANES,
-		"%d of 2 cars side by side got %.0f m past the far end (%s)%s; %d looks on the deck, %d of its 4 lanes driven, at most %.2f m from a lane's middle; %s; the nearest two cars came %.1f m, middle to middle" % [done.size(), PAST, ", ".join(done.values().map(func(s): return "%.0f s" % s)), "" if lost == "" else "; " + lost, looks, lanes_seen.size(), worst, "always at its height" if off_deck == "" else off_deck, nearest])
+	ambient.reach["gone"] = gone_was
+	ambient.reach["hand_extra"] = extra_was
+	_say(name, lost == "" and done.size() == pair.size() and back_over.size() == others.size() and looks > 0 and worst <= LANE_OFF and off_deck == "" and nearest > 0.0 and lanes_seen.size() == LANES,
+		"%d of 2 cars side by side got %.0f m past the far end (%s)%s; %d of the 2 coming the other way got to the bridge's end; %d looks on the deck, %d of its 4 lanes driven, at most %.2f m from a lane's middle; %s; the nearest two cars came %.2f m, side to side, at %s" % [done.size(), PAST, ", ".join(done.values().map(func(s): return "%.0f s" % s)), "" if lost == "" else "; " + lost, back_over.size(), looks, lanes_seen.size(), worst, "always at its height" if off_deck == "" else off_deck, nearest, nearest_at.round()])
+
+
+## The room between two cars' outlines on the ground, metres; below 0, how deep one is in the other.
+func _gap(a: Node3D, b: Node3D) -> float:
+	var size: Array = Mods.defs["base:sedan"]["body"]
+	var half := Vector2(float(size[0]) / 2.0, float(size[2]) / 2.0)
+	var apart := Vector2(b.global_position.x - a.global_position.x, b.global_position.z - a.global_position.z)
+	var most := -INF
+	var axes: Array = []
+	for v: Node3D in [a, b]:
+		axes.append(Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized())
+		axes.append(Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized())
+	for axis: Vector2 in axes:
+		var reach := 0.0
+		for k in 2:
+			reach += half.x * absf(axis.dot(axes[2 * k])) + half.y * absf(axis.dot(axes[2 * k + 1]))
+		most = maxf(most, absf(apart.dot(axis)) - reach)
+	return most
 
 
 ## Keep a car to its route: ambient.gd chooses the road after next only at the junction before.
