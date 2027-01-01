@@ -93985,7 +93985,7 @@ No version: nothing in the game changes.
 **What changed.**
 - `tools/ci_checks.py` (new) reads a line in the newest commit's message, `Checks: heavy, windows, heavy!`, and shares the names over up to five of GitHub's free machines. The names, commands, time limits and judge are the sweep's own (`tools/sweep.json`, `tools/sweep.py`). `heavy!` runs the check with its made fault and is good only when the check prints words of its own and is then judged a FAIL.
 - `.github/workflows/load-check.yml`: two jobs more, `own-plan` and `own`. `load-check`, the one a merge waits for, now needs them too. A red check, a name that is not in the list, is off, or wants the Windows PC turns it red. A pull request that asks for nothing is judged as before. Stricter; nothing is looser, and the two older jobs are as they were.
-- `tools/sweep.json` runs the self-test as `ci_checks`; `docs/testing_catalog.md` says how to ask.
+- `docs/testing_catalog.md` says how to ask. The self-test has no row in `tools/sweep.json`, which is locked to agents: walaby can add one.
 
 **Verified.**
 - Eight made checks judged right, four names refused, the message read, each check given to one machine: CI_CHECKS: PASS (run 7aa2f156c2)
