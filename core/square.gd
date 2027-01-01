@@ -430,7 +430,18 @@ func base_height(x: float, z: float) -> float:
 	return _block_height(k, x - k.x * cell_size, z - k.y * cell_size)
 
 
-func _block_height(k: Vector2i, u: float, v: float) -> float:
+## The same land without the open country's roll: what a road is graded to. A way took its places' heights from the
+## rolled land, so a road across a square's middle went up and down 2 m from place to place (walaby, 2027-01-01, of the
+## road to Walaby's: "on a really bumpy road"). tools/way_smooth.gd; its --smooth-break is the old road.
+func graded_height(x: float, z: float) -> float:
+	var k := Vector2i(roundi(x / cell_size), roundi(z / cell_size))
+	return _block_height(k, x - k.x * cell_size, z - k.y * cell_size, fault_rolling_ways)
+
+
+var fault_rolling_ways: bool = "--smooth-break" in OS.get_cmdline_user_args()
+
+
+func _block_height(k: Vector2i, u: float, v: float, rolls := true) -> float:
 	var plan: Array = []
 	if earth != null and earth.touch.has(k):     # the earthworks after the blocks, before the ways (core/earthworks.gd)
 		plan = earth.plan(k)
@@ -445,17 +456,24 @@ func _block_height(k: Vector2i, u: float, v: float) -> float:
 	if cell != null and not cell["level"] and not cell.has("pads") and maxf(absf(u), absf(v)) < PAD_EDGE_END:
 		_make_pads(k)
 	if plan.is_empty():
-		return _block_of(cell_size, u, v, cell, _land(k, u, v))
+		return _block_of(cell_size, u, v, cell, _land(k, u, v) if rolls else _plain_land(k, u, v))
 	var x := k.x * cell_size + u
 	var z := k.y * cell_size + v
 	var tb: float = Earthworks.bare_t(plan, x, z)
 	var h: float
-	if tb > 0.0 and cell != null and cell["rough"] > 0.0:      # rule 6: no roll inside a bare earthwork's first line
-		var plain := _block_of(cell_size, u, v, cell, _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), null, water_of(k), _noise, _lake_banks.get(k)))
+	if not rolls:
+		h = _block_of(cell_size, u, v, cell, _plain_land(k, u, v))
+	elif tb > 0.0 and cell != null and cell["rough"] > 0.0:      # rule 6: no roll inside a bare earthwork's first line
+		var plain := _block_of(cell_size, u, v, cell, _plain_land(k, u, v))
 		h = plain if tb >= 1.0 else lerpf(_block_of(cell_size, u, v, cell, _land(k, u, v)), plain, tb)
 	else:
 		h = _block_of(cell_size, u, v, cell, _land(k, u, v))
 	return Earthworks.shape_from(plan, x, z, h)
+
+
+# _land with no roll.
+func _plain_land(k: Vector2i, u: float, v: float) -> float:
+	return _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), null, water_of(k), _noise, _lake_banks.get(k))
 
 
 # --- the shape of the land as arithmetic alone (item 23) ---
