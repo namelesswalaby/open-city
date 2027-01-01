@@ -25,6 +25,7 @@ const LANES := 4
 const MID := Vector3(-8250.0, 29.5, 7959.3)     # on the south sidewalk, over the river
 const PAST := 60.0               # past Water Street, where the two lanes each way become one
 const SECS := 150.0
+const TOUCH := 0.2                # metres between two outlines: two cars that bump come to rest a centimetre or so apart
 const LANE_OFF := 1.0             # a sedan is 1.8 m wide in a lane of 3.5: this far off it still does not reach the next lane
 const HEIGHT := 1.5
 const NEAR_ENDS := 12.0           # a stretch's first and last metres are not looked at (bridges.gd's own rule)
@@ -271,7 +272,7 @@ func _pair(name: String, keys: Array) -> void:
 	ambient.hours_flat = hours_was
 	ambient.reach["gone"] = gone_was
 	ambient.reach["hand_extra"] = extra_was
-	_say(name, lost == "" and done.size() == pair.size() and back_over.size() == others.size() and looks > 0 and worst <= LANE_OFF and off_deck == "" and nearest > 0.0 and lanes_seen.size() == LANES,
+	_say(name, lost == "" and done.size() == pair.size() and back_over.size() == others.size() and looks > 0 and worst <= LANE_OFF and off_deck == "" and nearest > TOUCH and lanes_seen.size() == LANES,
 		"%d of 2 cars side by side got %.0f m past the far end (%s)%s; %d of the 2 coming the other way got to the bridge's end; %d looks on the deck, %d of its 4 lanes driven, at most %.2f m from a lane's middle; %s; the nearest two cars came %.2f m, side to side, at %s" % [done.size(), PAST, ", ".join(done.values().map(func(s): return "%.0f s" % s)), "" if lost == "" else "; " + lost, back_over.size(), looks, lanes_seen.size(), worst, "always at its height" if off_deck == "" else off_deck, nearest, nearest_at.round()])
 
 
