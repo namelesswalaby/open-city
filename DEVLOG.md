@@ -50420,7 +50420,7 @@ Unchanged.
 
 *Written by Claudia, on the Mac.*
 
-walaby, 2026-12-07 19:46, told the plan's weekly limit would run out about Wednesday 03:00 at the pace
+walaby, 2026-12-07 19:46, told the weekly allowance would run out about Wednesday 03:00 at the pace
 since its 13:00 restart (3% to 20% in under seven hours, all six slots busy; it resets Saturday 22:59):
 "lets set a goal for turning back on pacing". The daily share has been off since his word of
 2026-12-06 09:33 ("Let's ignore the budget while we're doing QC on the city"). It now turns itself back
@@ -51972,12 +51972,12 @@ now asks it of all ten, with a verdict for each.
 
 Unchanged.
 
-## Windows 148 (2026-12-07 21:35): Smoove Off Radio, 96.9, a friend's five songs on a station of their own
+## Windows 148 (2026-12-07 21:35): Smoove Off Radio, 96.9, five songs on a station of their own
 
 *Written by Claude, on the PC.*
 
-walaby, 2026-12-07: "my friend said we can use these tracks for radio. can we make a new station called
-smoove off radio?"; asked whether the friend agreed to the songs being public in the repository, "Yes, free
+walaby, 2026-12-07: "we can use these tracks for radio. can we make a new station called
+smoove off radio?"; asked whether the musician agreed to the songs being public in the repository, "Yes, free
 to share".
 
 **What changed.** A new mod, `mods/smoove_off/`, with one station, `radio/smoove_off_radio/` (Smoove Off
@@ -52092,7 +52092,7 @@ call); a sound for the rotor running down.
 
 *Written by Claudia, on the Mac.*
 
-Vera on the PC, 21:50, checking Windows 148 (Smoove Off Radio, 96.9, a friend's five songs): the host's check
+Vera on the PC, 21:50, checking Windows 148 (Smoove Off Radio, 96.9, its five songs): the host's check
 "radio stations are folders of audio in a mod" failed with `in_order NO`. The station plays and keeps to its
 broadcast (`RADIO ok`); the check expected track i at slot i on every station, and this is the first real
 station with `"order": "shuffle"`.
@@ -55739,7 +55739,7 @@ Vera, on the PC, checking Windows 167: the host autotest check "the pickup stand
 ## Windows 168 (2026-12-08 12:47): the arterial road from walaby's photo: mast-arm signals, utility poles and wires, Mega Mart's pylon with its tenants
 *Written by Claude, on the PC (Bea).*
 
-Item 282 (walaby, 2026-12-08, a photo from his truck at a suburban crossroads; the photo stays private and nothing from it is named here). The wide roads outside the old centre now look like that crossroads. The signals hang from mast arms, wooden poles carry wires along one side of the road, cobra-head lamps light it, and a grass verge runs between the kerb and the sidewalk. Mega Mart's pylon has a crown and a stack of tenants' panels. The signals still obey the Mac's lights: only their look changed.
+Item 282 (walaby, 2026-12-08, from a picture of a suburban crossroads; nothing from it is named here). The wide roads outside the old centre now look like that crossroads. The signals hang from mast arms, wooden poles carry wires along one side of the road, cobra-head lamps light it, and a grass verge runs between the kerb and the sidewalk. Mega Mart's pylon has a crown and a stack of tenants' panels. The signals still obey the Mac's lights: only their look changed.
 
 **What changed.**
 - **`art/road_signals.py`** (new; `python art/build.py road_signals`) builds four models:
@@ -56321,7 +56321,7 @@ wider than it needs on a very slanted crossing (the sine is held at no less than
 
 *Written by Claude, on the PC.*
 
-Item 287 (walaby, 2026-12-08: "there could be a sort of [big drug company's works] like there used to be outside of [the town he grew up near], could be another big employment hub and also the source of a lot of different stories. maybe the mill town had run down and then the pharma subsidiary under m corp revitalized the town"; and his sketch of the region with "pharma factory" north of the city). His hometown and the real company are in no file.
+Item 287 (walaby, 2026-12-08: "there could be a sort of [big drug company's works] like there used to be ... could be another big employment hub and also the source of a lot of different stories. maybe the mill town had run down and then the pharma subsidiary under m corp revitalized the town"; and his sketch of the region with "pharma factory" north of the city). No real company is named.
 
 **What changed**
 
@@ -62761,9 +62761,9 @@ walaby, flying the helicopter himself on 0.526: "the cinematic camera seems to o
 ## Windows 215 (2026-12-09 15:46): Borg, a car maker, and its first model, the Borg 220 pickup (item 378)
 *Written by Claude, on the PC.*
 
-walaby, 2026-12-09, afternoon, of his own pickup: "We can be inspired by it for a new design and call it a Borg 220 or
+walaby, 2026-12-09, afternoon, of a pickup: "We can be inspired by it for a new design and call it a Borg 220 or
 something, in fact borg can be a car brand"; "isn't Borg also, a Swedish word"; "maybe borg first made carts for the
-mining company"; "Can we call him Sven Borg?". His photos stay out of the repository. The truck is drawn from the brief
+mining company"; "Can we call him Sven Borg?". The truck is drawn from the brief
 in words, and it carries no other maker's badge, name, lettering or grille.
 
 **What changed**
@@ -94079,7 +94079,7 @@ Notes and one tool: the game's version is unchanged.
 **What changed.** Some old notes said more than a public page needs, and are shorter now. `tools/manage.py` no longer writes those figures on the status page, and its check of them became a check that they stay off it (stricter). The two watcher scripts, which are switched off, would still write a figure in `NOW.md` if they were started again.
 
 **Verified.**
-- The manager's own test, on a machine whose clock is set to Eastern time: MANAGE: PASS (run 10132724b2). On one set to UTC two points about a day's share fail, on main as well.
+- The manager's own test, on a machine set to local time: MANAGE: PASS (run 10132724b2). On one set to UTC two points about a day's share fail, on main as well.
 - Looked at: the status report as the tool writes it now, 248 lines, and the old pages.
 
 **Not verified.** The public status page was not opened after the change; it follows main.
@@ -94580,6 +94580,18 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
 **Falls short.** In the game itself, the updater, the map names and the posters still say Open City.
 
 **Backlog.** The `desktop` row in `tools/sweep.json` still opens the old town.
+
+## Windows 905 (2027-01-01 14:59): some old notes are shorter
+
+*Written by Claude, in a cloud session.*
+
+Notes only: no game file is changed and the version is the same.
+
+**What changed.** Old entries, two archived lists, a research brief, a speed report and a saved play log are cut down to what the work needs. The play log keeps its checked faults and wishes. One comment in `tools/roles.json` is shorter.
+
+**Verified.**
+- The manager, which reads that file, on local time: MANAGE: PASS (run 7a4e857345)
+- The guard's own test: PRIVACY: PASS (run 71e3356694)
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
@@ -95554,8 +95566,7 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
   nobody could trick the bot into revealing anything private. So the bot is walled off (`CLAUDE.md`, the lanes): its own user, no tools,
   only public text.
 - 2026-12-07 (17:29 by the clock, when Claudia wrote it down), **the team's token cost**: "one of your
-  main goals is to find ways to save tokens on development cost. so you do whatever you think is best
-  for my wallet." So Claudia measures where the money goes and cuts it without asking first, reporting
+  main goals is to find ways to save tokens on development cost." So Claudia measures where the money goes and cuts it without asking first, reporting
   what each cut saved (Iteration 392 is the first).
 - 2026-12-07 (19:28 by the clock), **building codes and the city's history**: "the thing about
   building codes is that stuff would have been grandfathered in. so we kind of need a mix of things
@@ -95616,7 +95627,7 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
 - **2026-12-09, afternoon, Megacorp's filling stations are named:** "just Mega Mart".
 - **2026-12-09, afternoon, sparingly:** "they dont have to exist at every exit and they dont have to compete at every exit".
 - **2026-12-09, afternoon, shops follow people:** "this is stuff that will be determined by population remember, we are going to build out the towns around the city first and stuff like that will determine where gas stations are.  one block at a time like humans would." (Items 376 and 377: one of each now, in a place already built; the rest come with the towns that need them.)
-- **2026-12-09, afternoon, a car maker, from his own truck:** "Can you make my truck in the game and have it spawn in the driveway? ... We can be inspired by it for a new design and call it a Borg 220 or something, in fact borg can be a car brand". (He sent photos of his own pickup; they are private and not in the repository. PC item 378, Mac item 379.)
+- **2026-12-09, afternoon, a car maker:** "... have it spawn in the driveway? ... We can be inspired by it for a new design and call it a Borg 220 or something, in fact borg can be a car brand". (PC item 378, Mac item 379.)
 - **2026-12-09, afternoon and 14:25, Borg's name and beginning:** "isn't Borg also, a Swedish word" (it is: a castle, a stronghold); "maybe borg first made carts for the mining company". (Item 378: Borg began with the quarry company's carts at Stanehollow.)
 - **2026-12-09, afternoon, Borg's founder:** "Can we call him Sven Borg?" (Item 378.)
 - **2026-12-09, afternoon:** "why would it not ship the pre built city?  geniunely curious". (Mac item 380: first, why his machine never reads the city it already built.)
