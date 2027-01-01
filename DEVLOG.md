@@ -93503,6 +93503,47 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** NAM-179, and the police car of such a chase still being put down about 26 m behind somebody whether or not a player is looking.
 
+## Windows 866 (2027-01-01 06:06): a car that scrapes along a bridge's rail no longer catches on it and flips
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1107.
+
+**What a player now has.** On the four bridges with a rail on their curb (the west, the north-west, the east and the south), a car that slides along the rail keeps sliding. Before, it could stop dead at 20 m/s, and sometimes it was thrown on its side and left leaning. Nothing looks different.
+
+**What was wrong.** What a car touches there was a row of square boxes, each up to 4 m long, end to end. Their faces were level, but a car's corner pressed a little into one box met the end of the next. It has been so since those rails were put in (Windows 836).
+
+**What changed.**
+- `core/ways.gd`: each piece of a deck's curb rail runs on 0.5 m into the next, its faces drawn in and its top brought down on the way, so no corner stands at a joint. The piece that slopes down at a bridge's end does the same.
+- `tools/bridges.gd`: cars scrape along that rail and off the bridge, twelve a bridge, at 20 m/s and 10 degrees. One fails that stops on the rail, loses more than 4 m/s in one step, climbs, goes over the side, rests off its wheels or cannot drive away. One of those four bridges with no rail fails too. Stricter: every run of the bridge check now has them. Made fault `--bridges-break=seams`.
+- `tools/bridge_edges.gd`: reads the new pieces as they are, sloping top and all. Neither stricter nor looser.
+- `tools/sweep.json`, `docs/testing_catalog.md`: the scrapes by themselves; more time for the far part of the north-west bridge.
+
+**Verified.**
+- Forty-eight cars scrape along the four bridges' rails, `--bridges-scrape-only`: BRIDGES: PASS (4 verdicts) (run 7cf94ea548, on main 30fa3c94d)
+- The square boxes put back: BRIDGES: FAIL : west_bridge scrapes; north_west_bridge scrapes; east_bridge scrapes; south_bridge scrapes (run 42e2ce89ab, made fault --bridges-break=seams)
+- A traffic car over each of the four bridges, six cars sent into the rail of each at 30 degrees, and the scrapes, `--bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge`: BRIDGES: PASS (12 verdicts) (run bb0d9a65d5, with --bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge, on main 30fa3c94d)
+- The same on the far part of the north-west bridge: BRIDGES: PASS (3 verdicts) (run 292e0d4f3b, on main 30fa3c94d)
+- The old highway's bridge: BRIDGES: PASS (2 verdicts) (run a2b7eef147, on main 30fa3c94d)
+- Every bridge and ramp, the rail whole, drawn and solid, and not past the bridge's end: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run b8b3078304, on main 30fa3c94d)
+- The rail's solids with gaps at the joints: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run a922c594e1, made fault --bridgeedges-break=gaps)
+- The rail's solids upright where the rail turns down: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 481c242d87, made fault --bridgeedges-break=ends)
+- The grass put back, as it was: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run b5d2eb4fa7, made fault --bridgeedges-break=grass)
+- The lamps left where they were: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 7f963afc2c, made fault --bridgeedges-break=lamps)
+- No rail: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 5e5adb7b41, made fault --bridgeedges-break=barrier)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run dae86d0ab9, with --fixed-fps 60, on main 30fa3c94d)
+- The rails of the other bridges: RAIL_LOOK: PASS (run 655e4a76f4, on main 30fa3c94d)
+- The roads on land with the same look: ARTERIAL: PASS (run aa4af2c75f, on main 30fa3c94d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dbdc0f9c7d)
+
+**Not verified.** Windows, for this piece by itself. Cars that scrape along coming onto a bridge, or over its crest. Any car but the sedan. What a guest sees of a car against the rail: the host decides it. Frame time; there are as many pieces as before.
+
+**Known.** From a bend of about 7 degrees between two pieces the tip of one would start to show on the inner side, and a piece beside an opening would run on into it. The four bridges are straight and have no such opening.
+
+**Falls short.** A car driven dead straight at the sloped tip of the rail can still climb it and hang there. That is the next piece (Windows 860).
+
+**Backlog.** Windows 860. The other rails laid as square boxes, on land and on the highways (Windows 871). The driver who is put on the ground under a bridge (Windows 836).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
