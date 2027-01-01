@@ -534,27 +534,31 @@ func _split(mesh: ArrayMesh, cut: float) -> Array:
 	var halves := [[[], [], []], [[], [], []]]
 	var ring: Array = []
 	var bark := Color.WHITE
+	# A triangle over the cut is clipped to it: an imported mesh is packed, so its ring is not at the cut exactly.
 	for i in range(0, indices.size(), 3):
-		var side := -1
-		for j in 3:
-			var index := indices[i + j]
-			var v := verts[index]
-			if is_equal_approx(v.y, cut):
-				if not ring.has(v):
-					ring.append(v)
-				bark = colors[index]
-			else:
-				var half := 0 if v.y < cut else 1
-				if side != -1 and side != half:
-					return []
-				side = half
-		if side < 0:
-			continue
-		for j in 3:
-			var index := indices[i + j]
-			halves[side][0].append(verts[index])
-			halves[side][1].append(normals[index])
-			halves[side][2].append(colors[index])
+		for side in 2:
+			var poly: Array = []
+			for j in 3:
+				var a := indices[i + j]
+				var b := indices[i + (j + 1) % 3]
+				var ha := verts[a].y - cut
+				var hb := verts[b].y - cut
+				if (ha <= 0.0) == (side == 0) or is_zero_approx(ha):
+					poly.append([verts[a], normals[a], colors[a]])
+				if is_zero_approx(ha) and side == 0 and not ring.any(func(r: Vector3) -> bool: return r.distance_to(verts[a]) < 0.002):
+					ring.append(verts[a])
+					bark = colors[a]
+				if ha * hb < 0.0:
+					var t := ha / (ha - hb)
+					var v := verts[a].lerp(verts[b], t)
+					poly.append([v, normals[a].lerp(normals[b], t).normalized(), colors[a].lerp(colors[b], t)])
+					if side == 0 and not ring.any(func(r: Vector3) -> bool: return r.distance_to(v) < 0.002):
+						ring.append(v)
+						bark = colors[a]
+			for j in range(1, poly.size() - 1):
+				for corner: Array in [poly[0], poly[j], poly[j + 1]]:
+					for k in 3:
+						halves[side][k].append(corner[k])
 	if ring.size() < 3:
 		return []
 	ring.sort_custom(func(a: Vector3, b: Vector3): return atan2(a.z, a.x) < atan2(b.z, b.x))
