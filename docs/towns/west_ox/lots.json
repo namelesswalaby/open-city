@@ -799,7 +799,7 @@
   "frontage": "First part faces the named road. Other parts share its lot. Perimeter is linear infrastructure.",
   "roads": "Grid IDs give axis and world coordinate. Named ways follow the ground audit.",
   "road_half_widths": {
-    "row_5_1": 12,
+    "west_ox_bridge": 12,
     "z7550": 8,
     "z7650": 8,
     "z7750": 8,
@@ -9867,7 +9867,7 @@
     },
     {
       "zone": "Checkpoint",
-      "road": "row_5_1",
+      "road": "west_ox_bridge",
       "parts": [
         {
           "kind": "Checkpoint booth",
