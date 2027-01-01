@@ -143,9 +143,9 @@ func _physics_process(delta: float) -> void:
 		var path := str(main.get_path_to(who))
 		for e in near:
 			if int(e[0]) == me:
-				_show(who, line)
+				_show(who, line, str(o["event"]))
 			else:
-				heard.rpc_id(int(e[0]), path, line)
+				heard.rpc_id(int(e[0]), path, line, str(o["event"]))
 		Hooks.emit("npc_barked", {"entity": who, "event": o["event"], "line": line})
 
 
@@ -248,17 +248,20 @@ func _look_for_greetings(now: float) -> void:
 
 ## On a guest: a bark the host says its player hears.
 @rpc("authority", "call_remote", "reliable")
-func heard(path: String, line: String) -> void:
-	if path.contains("..") or line.length() > 160:
+func heard(path: String, line: String, event: String = "") -> void:
+	if path.contains("..") or line.length() > 160 or event.length() > 40:
 		return
 	var who := main.get_node_or_null(NodePath(path)) if main != null else null
 	if who is Node3D and who.is_in_group("npcs"):
-		_show(who, line)
+		_show(who, line, event)
 		Hooks.emit("npc_barked", {"entity": who, "event": "", "line": line})
 
 
-## The words over the head, on this machine, for "shown_for" seconds.
-func _show(who: Node3D, line: String) -> void:
+## The words over the head, on this machine, for "shown_for" seconds, and the move that goes with them (a wave with a greeting).
+func _show(who: Node3D, line: String, event: String = "") -> void:
+	var figure = who.get("figure")
+	if figure != null and is_instance_valid(figure) and figure.get("human") != null:
+		figure.human.moves.said(event)
 	var label := who.get_node_or_null("Bark") as Label3D
 	if label == null:
 		label = Label3D.new()

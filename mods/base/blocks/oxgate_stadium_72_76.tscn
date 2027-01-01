@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_coal_pile.glb" id="oxgate_coal_pile"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_heating_plant_painted.glb" id="oxgate_heating_plant_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
+
+[node name="oxgate_stadium_72_76" type="Node3D"]
+script = ExtResource("block")
+title = "The university's stadium, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [45.9, -38.1, 46.1, -37.9], "gap": 0.5, "seed": 3100, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [46.9, -22.1, 47.1, -21.9], "gap": 0.5, "seed": 3101, "clear": [], "anywhere": true}], "paths": {"pavement": [[34, 0, 41], [-41, 0, 41], [-41, 0, -4], [34, 0, -4]]}}
+metadata/_about = "A square of Oxgate University (tools/plan_oxgate_university.py). Written by tools/make_oxgate_stadium.py: do not edit by hand."
+metadata/holds = 1
+metadata/drives = [[[25, -32], [-19, -32]], [[31, 46], [31, -11]], [[25, -11], [-19, -11]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(93, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Kerb" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 42.85)
+script = ExtResource("paint")
+size = Vector2(93, 0.3)
+color = Color(0.675, 0.675, 0.65, 1)
+
+[node name="ShiftWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0, 0, 16.5)
+script = ExtResource("paint")
+size = Vector2(4, 45)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="CoalYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 0, -22.0)
+script = ExtResource("paint")
+size = Vector2(65.5, 44)
+color = Color(0.23, 0.22, 0.21, 1)
+
+[node name="CoalGate" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, -22.0)
+script = ExtResource("paint")
+size = Vector2(9, 44)
+color = Color(0.23, 0.22, 0.21, 1)
+
+[node name="CoalDrive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, 21.5)
+script = ExtResource("paint")
+size = Vector2(9, 43)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CoalMouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(18, 4)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="PlantStep" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 38.8)
+script = ExtResource("paint")
+size = Vector2(24, 0.4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="HeatingPlant" parent="Buildings" instance=ExtResource("oxgate_heating_plant_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, 19.0)
+metadata/pad = "heatingplant"
+metadata/height = 14.0
+metadata/walk_in = true
+metadata/about = "the night stoker and two fitters; steam to every hall on the campus"
+metadata/front = 19.6
+metadata/half = 29.5
+metadata/deep = 6.0
+metadata/back = 19.6
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.86, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.79, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.71, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.64, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.43, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.51, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop7" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.58, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop8" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.66, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop9" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.73, 0, -47.0)
+metadata/pad = false
+
+[node name="Prop10" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.9, 0, -42.0)
+metadata/pad = false
+
+[node name="Prop11" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.9, 0, -32.0)
+metadata/pad = false
+
+[node name="Prop12" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.9, 0, -22.0)
+metadata/pad = false
+
+[node name="Prop13" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.9, 0, -12.0)
+metadata/pad = false
+
+[node name="Prop14" parent="Buildings" instance=ExtResource("oxgate_coal_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, -35.0)
+metadata/pad = false
+
+[node name="Prop15" parent="Buildings" instance=ExtResource("oxgate_coal_pile")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32.5, 0, -14.0)
+metadata/pad = false
+
+[node name="Prop16" parent="Buildings" instance=ExtResource("oxgate_coal_pile")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.0, 0, -21.0)
+metadata/pad = false
+
+[node name="Prop17" parent="Buildings" instance=ExtResource("oxgate_coal_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0, -21.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.0, 0, -1.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -42.5)
+script = ExtResource("lamp")

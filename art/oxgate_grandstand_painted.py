@@ -321,7 +321,7 @@ def outside(t, p, far):
 def inside(t, p):
     t.flat_up(W + 0.45, E - 0.45, N + 0.3, S - 0.42, 0.07, p["floor"])
     for x0, x1 in [(W + 0.45 + i * BAY_W, min(E - 0.45, W + 0.45 + (i + 1) * BAY_W)) for i in range(BAYS)]:
-        sh.shape(t, p["under"], [(x0, 0.16, -5.0), (x1, 0.16, -5.0), (x1, 5.02, 3.82), (x0, 5.02, 3.82)],
+        sh.shape(t, p["under"], [(x0, 0.07, -5.0), (x1, 0.07, -5.0), (x1, 5.02, 3.82), (x0, 5.02, 3.82)],
                  [(0, 0), (x1 - x0, 0), (x1 - x0, 10.1), (0, 10.1)], 0.55)
     zi = S - 0.42
     for i in range(BAYS):

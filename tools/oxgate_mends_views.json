@@ -1,0 +1,212 @@
+[
+ {
+  "name": "stand_east_end",
+  "from": [
+   -6852,
+   3,
+   7646
+  ],
+  "at": [
+   -6868,
+   1,
+   7633
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "under_stand_east",
+  "from": [
+   -6863,
+   2,
+   7634
+  ],
+  "at": [
+   -6900,
+   1,
+   7634
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "under_stand_west",
+  "from": [
+   -7036,
+   2,
+   7634
+  ],
+  "at": [
+   -7000,
+   1,
+   7634
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "field_and_goalpost",
+  "from": [
+   -6990,
+   3,
+   7575
+  ],
+  "at": [
+   -7005,
+   3,
+   7589
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "library_corner_second",
+  "from": [
+   -7842,
+   5,
+   7762
+  ],
+  "at": [
+   -7860,
+   0,
+   7742
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "library_corner_across",
+  "from": [
+   -7860,
+   5,
+   7738
+  ],
+  "at": [
+   -7842,
+   0,
+   7760
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "fresh_eggs",
+  "from": [
+   -7952,
+   3,
+   7806
+  ],
+  "at": [
+   -7939,
+   4,
+   7800
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "lunch_pails",
+  "from": [
+   -7848,
+   3,
+   7806
+  ],
+  "at": [
+   -7861,
+   4,
+   7799
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "canning_jars",
+  "from": [
+   -7852,
+   3,
+   7704
+  ],
+  "at": [
+   -7839,
+   4,
+   7697
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "polka_lessons",
+  "from": [
+   -7748,
+   3,
+   7706
+  ],
+  "at": [
+   -7761,
+   5,
+   7700
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "pipe_meets_stack",
+  "from": [
+   -7352,
+   6,
+   7376
+  ],
+  "at": [
+   -7345,
+   10,
+   7401
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "staff_lot_ground",
+  "from": [
+   -7362,
+   4,
+   7248
+  ],
+  "at": [
+   -7350,
+   0,
+   7290
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "works_gate_lamps",
+  "from": [
+   -7462,
+   3,
+   7252
+  ],
+  "at": [
+   -7485,
+   3,
+   7243
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "works_gate_lamps_night",
+  "from": [
+   -7462,
+   3,
+   7252
+  ],
+  "at": [
+   -7485,
+   3,
+   7243
+  ],
+  "hour": 23.0,
+  "settle": 12.0
+ }
+]

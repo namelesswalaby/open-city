@@ -3,6 +3,18 @@
   "model": "models/person.glb",
   "stride": 0.75,
   "human_rig": {"folder": "models/people", "count": 45, "distance": 15.0, "step": 0.635,
+    "painted_about": "street designs whose place a painted person has taken (core/painted_rig.gd): models/<name>.glb and models/people_painted/<name>.json; tall is their height against the model",
+    "painted": {
+      "02": {"name": "town_road_worker", "tall": 1.0},
+      "03": {"name": "town_man", "tall": 0.99},
+      "06": {"name": "town_student", "tall": 0.975},
+      "11": {"name": "town_clerk", "tall": 0.925},
+      "12": {"name": "town_nurse", "tall": 0.95},
+      "14": {"name": "town_grandfather", "tall": 0.96},
+      "16": {"name": "town_woman", "tall": 0.94},
+      "23": {"name": "town_cook", "tall": 0.97},
+      "24": {"name": "town_older_woman", "tall": 0.905}
+    },
     "keep_shapes": 120, "keep_shapes_about": "how many worked out bodies are kept for the next person of the same shape: about 1.1 MB on the card each, so 120 are 135 MB; the longest unused goes first, never one being worn",
     "builds": {
       "01": [[0.04, 0.1], [0.22, 0.94], [0.42, 0.16], [1.0, 0.15]],
@@ -69,11 +81,13 @@
     "walk": { "move": "walk", "share": [0.6, 1.0], "until": 2.6 },
     "poses": {
       "phone": { "moves": ["phone_call"], "walking": true, "right_hand": true },
-      "talk": { "moves": ["talking"], "bouts": [4.5, 3.0] },
+      "talk": { "moves": ["talking"], "bouts": [4.5, 3.0], "gestures": { "shrug": "lr", "point_way": "r" }, "gesture_every": 3 },
       "lean": { "moves": ["fold_arms"], "both_hands": true, "sleeve": 0.145, "share": 0.6 }
     },
     "stand": { "moves": ["fold_arms"], "both_hands": true, "sleeve": 0.145, "share": 0.35, "after": 3.0 },
-    "phone": { "hand": { "phone_call": "r" }, "ear": [0.135, 0.08, 0.05], "lean": 0.45, "wrist": [0.195, -0.045, 0.1] }
+    "glance": { "moves": { "check_watch": "l", "scratch_head": "r", "stretch": "lr" }, "every": 30.0, "share": 0.5, "after": 2.0 },
+    "said": { "greeting": { "move": "wave", "hands": "r" } },
+    "phone": { "hand": { "phone_call": "r" }, "cases": ["d94f4a", "f2efe6", "35a6a0", "e8b33c", "202833", "c77fb0"], "ear": [0.135, 0.08, 0.05], "lean": 0.45, "wrist": [0.195, -0.045, 0.1] }
   },
   "swing": { "thigh_l": 0.55, "thigh_r": -0.55, "upper_arm_l": -0.45, "upper_arm_r": 0.45 },
   "knees": { "shin_l": -0.9, "shin_r": 0.9 },

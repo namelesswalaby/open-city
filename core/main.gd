@@ -206,6 +206,7 @@ func _ready() -> void:
 	entity_spawner = _spawner("EntitySpawner", "../Entities", _spawn_entity)
 
 	_build_environment()
+	load("res://core/figure.gd").warm()      # the painted people are read before anybody meets one
 	city = City.new()
 	city.name = "City"
 	add_child(city)
@@ -484,7 +485,7 @@ func _ready() -> void:
 			Net.no_capture = true
 		elif arg == "--bigriver" or arg == "--opening":
 			Net.no_capture = true
-		elif arg == "--farwater" or arg.begins_with("--firstrain") or arg.begins_with("--fistcharge"):
+		elif arg == "--farwater" or arg.begins_with("--firstrain") or arg.begins_with("--fistcharge") or arg.begins_with("--shopglass"):
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--lyingroad" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg.begins_with("--knock") or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -1627,6 +1628,11 @@ func _ready() -> void:
 			var panes: Node = load("res://tools/windows.gd").new()
 			add_child(panes)
 			panes.run(self)
+		elif arg.begins_with("--shopglass"):      # check: a shop front's glass breaks, for the host and a guest (tools/shop_glass.gd), then quit
+			var shop_glass: Node = load("res://tools/shop_glass.gd").new()
+			shop_glass.name = "ShopGlass"
+			add_child(shop_glass)
+			shop_glass.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--helimix":     # check: in the helicopter the rotor and turbine sit over the radio, measured at the listener (tools/heli_mix.gd; item 267), then quit
 			Net.no_capture = true
 			var helimix: Node = load("res://tools/heli_mix.gd").new()
@@ -3651,7 +3657,7 @@ func _autotest() -> void:
 	Rules.set_value("base:traffic", 0)
 	# Combat. Damage with nobody to blame, so the police stay out of it.
 	var victim: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), ground(Vector3(40, 1, 36))), "transient": true})
-	combat_test["npc_has_figure"] = victim.figure != null and victim.figure.parts.size() >= 11 and victim.figure.roles.has("trousers")
+	combat_test["npc_has_figure"] = victim.figure != null and victim.figure.parts.size() >= 11 and (victim.figure.roles.has("trousers") if victim.figure.painted.is_empty() else load("res://core/painted_rig.gd").image_of(victim.figure._model) != null)      # (a painted person wears their picture: no role to colour)
 	combat.damage(victim, 40.0)
 	combat_test["npc_hurt"] = is_equal_approx(victim.health, 60.0) and not victim.dead
 	combat.damage(victim, 100.0)
@@ -4825,6 +4831,7 @@ func _take_car_test() -> void:
 	var info: Dictionary = combat_test.get("put_out_info", {})
 	var person: Node3D = info.get("driver")
 	var out := {"found": person != null, "by": info.get("by", -1), "at_wheel": car.driver_seen()["who"], "before": before, "now": _person_colours(person)}
+	out["same"] = _same_driver(person, car, out["now"], before)
 	if person:
 		Net.share("test_put_out", str(person.name))
 		var from_car: Vector3 = person.global_position - car.global_position
@@ -4881,6 +4888,14 @@ func _watch_put_out(info: Dictionary) -> void:
 		seen["health"] = person.health
 		seen["dead"] = person.dead
 	combat_test["bot_put_out"] = seen
+
+
+## Is this person on the road the driver who sat in that car? By what they wear, role by role. A painted person wears their own
+## picture (docs/people_painted.md), so they are asked for who they are: the car's own number, which picked the driver.
+func _same_driver(person: Node, car: Node, wears: Dictionary, wore: Dictionary) -> bool:
+	if person != null and is_instance_valid(person) and person.get("figure") != null and not person.figure.painted.is_empty():
+		return person.figure.pick == car._pick and wears.is_empty()
+	return wears.size() == 3 and ["shirt", "skin", "hair"].all(func(r): return wears[r] == wore.get(r))
 
 
 ## The colours someone on foot is wearing, by role, as a driver's are reported.
@@ -5471,7 +5486,7 @@ func _checks() -> void:
 	var po: Dictionary = combat_test.get("put_out", {})
 	_check("taking a car the game is driving puts its driver out on the road: the same person (at the wheel %s, on the road %s), %.1f m from the car on the driver's side, down and limp, then up and %.1f m away, with a pavement of %d corners to walk once calm; the taker is at the wheel (%s)" % [
 			po.get("before", "?"), po.get("now", "?"), po.get("beside", -1.0), po.get("ran", -1.0), po.get("path", 0), po.get("at_wheel", "?")],
-		po.get("found", false) and int(po["by"]) == 1 and int(po["at_wheel"]) == 1 and po["now"].size() == 3 and ["shirt", "skin", "hair"].all(func(r): return po["now"][r] == po["before"].get(r))
+		po.get("found", false) and int(po["by"]) == 1 and int(po["at_wheel"]) == 1 and po["same"]
 		and po["beside"] < 2.6 and po["side"] > 0.8 and po["down"] and po["limp"] and po["up"] and po["ran"] > 6.0 and int(po["path"]) >= 3)
 	var bpo: Dictionary = combat_test.get("bot_put_out", {})
 	_check("a guest standing at the driver's door takes a driven car, and the driver lands there unhurt and is not flung: put out by player %s, %.1f m from the car on the driver's side, never faster than %.1f m/s or higher than %.1f m, health %s" % [
@@ -5751,9 +5766,11 @@ func _people_differ() -> Dictionary:
 			if hair.has(str(n.name)):
 				pieces += 1
 		var kept := str(fig.look.get("hair", ""))
-		out["one_piece"] = pieces == (0 if kept == "" else 1)
+		out["one_piece"] = pieces == (0 if kept == "" or not fig.painted.is_empty() else 1)      # (a painted person's hair is their own, no piece)
 		out["not_a_part"] = fig.parts.size() == 11 and not fig.parts.has(kept)
-		out["sized"] = fig.size.y >= float(build["height"][0]) - 0.001 and fig.size.y <= float(build["height"][1]) + 0.001 and is_equal_approx(fig.size.y, fig.size.z)
+		var own: float = float(fig.painted.get("tall", 1.0))             # (painted: their own height, and four tenths of what a pick adds or takes: core/figure.gd)
+		var part := 1.0 if fig.painted.is_empty() else 0.4
+		out["sized"] = fig.size.y >= own * lerpf(1.0, float(build["height"][0]), part) - 0.001 and fig.size.y <= own * lerpf(1.0, float(build["height"][1]), part) + 0.001 and is_equal_approx(fig.size.y, fig.size.z)
 	return out
 
 
