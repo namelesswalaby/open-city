@@ -412,6 +412,12 @@ def anchor_inside(t, p, a):
     t.wall("south", -54.56, ix0, ix1, F, 5.16, wall, Y0=0)
     t.wall("north", 54.56, ix0, ix1, F, 5.16, wall, Y0=0)
     t.wall(inward, out - sgn * 0.44, -54.56, 54.56, F, 5.16, wall, [(0.0, 10.0, F, F + 4.4)], Y0=0)
+    # the vestibule stands in the room as a box up to the ceiling: its doors' wall and its two sides, from in here
+    vx = out - sgn * 2.8
+    lo, hi = min(out - sgn * 0.44, vx - sgn * 0.11), max(out - sgn * 0.44, vx - sgn * 0.11)
+    t.wall(inward, vx - sgn * 0.11, -5.11, 5.11, F, 5.16, p["bronze"], [(0.0, 4.2, F, F + 3.2)], Y0=0)
+    t.face("north", lo, hi, F, 5.16, -5.11, p["plaster"])
+    t.face("south", lo, hi, F, 5.16, 5.11, p["plaster"])
     jambs(t, p["steel"], "z", -5.0, 5.0, F + 4.6, min(inner, inner + sgn * 0.44), max(inner, inner + sgn * 0.44))
     for sz in (-1, 1):
         t.box((cx, F + 0.55, sz * 10.5), (8.2, 1.1, 2.4), p["oak"], per={"U": p["counter top"]})
@@ -470,8 +476,8 @@ def middle(t, p, far):
             t.flat_up(a0, a1, min(z, z - sgn * 0.44), max(z, z - sgn * 0.44), H, p["counter top"], whole=True)
             t.face(back, a0, a1, H - 0.12, H, z - sgn * 0.44, p["counter top"], whole=True, ground=False)
         for cx in (-56.0, 56.0):
-            t.wall(way, z, cx - 7, cx + 7, 0, H, p["dock"], [(cx - sgn * 2.2, 4.6, 0.0, F + 4.2)])
-            bay = cx - sgn * 2.2
+            t.wall(way, z, cx - 7, cx + 7, 0, H, p["dock"], [(cx - 2.2, 4.6, 0.0, F + 4.2)])
+            bay = cx - 2.2              # (the west half on both sides, as the solid is)
             jambs(t, p["steel"], "x", bay - 2.3, bay + 2.3, F + 4.2, min(z, z - sgn * 0.44), max(z, z - sgn * 0.44))
             for s in (-1, 1):
                 t.box((bay + s * 2.58, F + 0.52, z + sgn * 0.14), (0.20, 1.04, 0.20), p["yellow"], sides=("S" if sgn > 0 else "N") + "EW")
@@ -521,7 +527,7 @@ def docks_inside(t, p):
         t.face("east", za, zb, F, 4.6, cx - 6.82, p["concrete"])
         t.face("west", za, zb, F, 4.6, cx + 6.82, p["concrete"])
         t.face(way, cx - 6.82, cx + 6.82, F, 4.6, back, p["concrete"])
-        t.wall(rev, z - sgn * 0.44, cx - 6.82, cx + 6.82, F, 4.6, p["concrete"], [(cx - sgn * 2.2, 4.6, F, F + 4.2)])
+        t.wall(rev, z - sgn * 0.44, cx - 6.82, cx + 6.82, F, 4.6, p["concrete"], [(cx - 2.2, 4.6, F, F + 4.2)])
         t.flat_up(cx - 6.82, cx + 6.82, za, zb, 4.6, p["steel"], down=True, whole=True)
         plat = cx + 4.2
         pz = back + sgn * 3.0
@@ -560,6 +566,11 @@ def inside(t, p):
             t.face(way, x0, x1, 4.6, H, sz * 20.0, p["gallery"], Y0=4.6, ground=False)
             t.flat_up(x0, x1, min(sz * 20.0, sz * 23.9), max(sz * 20.0, sz * 23.9), 4.6, p["counter top"], down=True, whole=True)
             t.face(way, x0, x1, F, 4.6, sz * 23.9, p["court low"], whole=True)
+            za, zb = min(sz * 20.0, sz * 23.9), max(sz * 20.0, sz * 23.9)               # the two ends of the kitchens' recess
+            x = 6.0 if sx > 0 else -6.12
+            t.face(way, x, x + 0.12, F, 4.6, sz * 20.0, p["plaster"], whole=True)
+            t.face("east", za, zb, F, 4.6, x0 + (0.12 if sx > 0 else 0), p["plaster"])
+            t.face("west", za, zb, F, 4.6, x1 - (0.12 if sx < 0 else 0), p["plaster"])
     # ---- the shops
     for n, x0, x1, sgn in shops():
         i, w, cx = n % 5, x1 - x0, (x0 + x1) / 2
@@ -569,8 +580,9 @@ def inside(t, p):
         za, zb = sgn * 8.28, sgn * 25.72
         lo, hi = min(za, zb), max(za, zb)
         a, b = x0 + 0.12, x1 - 0.12
-        for x, way in ((cx - 1.6, "east"), (cx + 1.6, "west")):          # the doorway's sides (its head is in shade)
+        for x, way in ((cx - 1.6, "east"), (cx + 1.6, "west")):          # the doorway's sides and its head
             t.face(way, min(sgn * 8.0, za), max(sgn * 8.0, za), F, F + 2.8, x, p["dark wood"], whole=True)
+        t.flat_up(cx - 1.6, cx + 1.6, min(sgn * 8.0, za), max(sgn * 8.0, za), F + 2.8, p["dark wood"], down=True, whole=True)
         if i == 0:                                            # one back wall and one front wall for a row of five
             end = x0 + 47.88
             t.face(front, a, end, F, 4.6, zb, p["shop wall"], Y0=0)
@@ -600,7 +612,7 @@ def inside(t, p):
             front = "N" if sgn > 0 else "S"
             colour = p["table%d" % i]
             t.box((x, F + 0.55, z + sgn * 0.45), (4.4, 1.1, 0.9), colour, per={"U": p["counter top"]})
-            t.box((x, F + 3.45, z + sgn * 0.20), (4.8, 1.3, 0.35), colour, sides=front + "EWD", per={front: p["menu%d" % i]})
+            t.box((x, F + 3.45, z + sgn * 0.20), (4.8, 1.3, 0.35), colour, sides="SNEWD", per={front: p["menu%d" % i]})
             face = z + sgn * 3.27
             t.face(way, x - 2.4, x + 2.4, F + 0.5, F + 4.6, face, p["kitchen"], whole=True)
     # ---- tables, planter, benches

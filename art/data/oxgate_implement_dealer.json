@@ -1,10 +1,10 @@
 {
   "model": "oxgate_implement_dealer",
   "file": "mods/base/models/oxgate_implement_dealer.glb",
-  "bytes": 78352,
-  "blender": "5.3.0",
-  "built": "2026-12-15",
-  "build_seconds": 0.08,
+  "bytes": 78368,
+  "blender": "5.3.1",
+  "built": "2027-01-01",
+  "build_seconds": 0.06,
   "triangles": 1260,
   "size_m": [
     33.42,

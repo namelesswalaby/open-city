@@ -14,6 +14,7 @@ import oc_public as cv
 import oc_painter as op
 import oc_shape as sh
 import oc_trade as ot
+from oc_game import wall_pieces
 
 CREAM, LIGHT, SHADOWED, BRICK, TEAL, GOLD, CRIMSON = "#d9ceb6", "#ebe3d0", "#b7ab93", "#86453a", "#2a5a5e", "#cfa344", "#7c232b"
 PANEL, CARPET = "#f2ecdc", "#7e2128"
@@ -522,7 +523,9 @@ def inside(t, p):
     t.face("south", a, b, FLOOR, CEIL, BACK, p["back wall"], whole=True)
     t.face("east", BACK, S - T, FLOOR, CEIL, a, p["side wall"], whole=True)
     t.face("west", BACK, S - T, FLOOR, CEIL, b, p["side wall"], whole=True)
-    t.wall("north", VES - 0.18, -7.6, 7.6, FLOOR, CEIL, p["front wall"], DOORS)
+    mid = 7.6 + T / 2
+    for x0, x1, y0, y1 in wall_pieces(-mid, mid, FLOOR, CEIL, DOORS):
+        t.face("north", x0, x1, y0, y1, VES - 0.18, p["front wall"], a, b, FLOOR)
     # the front wall is one picture across the lobby: the part over the doors and the two wings
     for x0, x1 in ((a, -7.6 - T / 2), (7.6 + T / 2, b)):
         t.face("north", x0, x1, FLOOR, CEIL, S - T, p["front wall"], a, b, FLOOR)

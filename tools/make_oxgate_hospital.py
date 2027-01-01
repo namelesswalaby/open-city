@@ -17,6 +17,7 @@ and run it.
 """
 import collections
 import json
+import math
 import os
 import random
 import re
@@ -426,9 +427,11 @@ def lamps_inside(text, i, j, builds):
 
 # Lamps inside, lit day and night (RoomLight: core/city.gd _light_rooms): name, metres from the building's middle, height, energy, reach.
 # The mall's hall and stores were dark behind lit shop windows (Windows, 2027-01-01). No reach goes past an outside wall but at the doors.
-ROOM_LAMPS = {"oxgate_mall": [("WingWestOut", -58, 6.0, 0, 2.0, 17.0), ("WingWestIn", -34, 6.0, 0, 2.0, 17.0), ("WingEastIn", 34, 6.0, 0, 2.0, 17.0), ("WingEastOut", 58, 6.0, 0, 2.0, 17.0),
-                              ("CourtWest", -10, 6.5, 0, 2.0, 19.0), ("CourtEast", 10, 6.5, 0, 2.0, 19.0), ("EntryNorth", 0, 6.0, -36, 1.8, 16.0), ("EntrySouth", 0, 6.0, 36, 1.8, 16.0),
-                              ("StoreWestNorth", -95, 4.6, -24, 2.0, 24.0), ("StoreWestSouth", -95, 4.6, 24, 2.0, 24.0), ("StoreEastNorth", 95, 4.6, -24, 2.0, 24.0), ("StoreEastSouth", 95, 4.6, 24, 2.0, 24.0)]}
+ROOM_LAMPS = {"oxgate_mall": [("WingWestOut", -58, 6.0, 0, 3.0, 19.0), ("WingWestIn", -34, 6.0, 0, 3.0, 19.0), ("WingEastIn", 34, 6.0, 0, 3.0, 19.0), ("WingEastOut", 58, 6.0, 0, 3.0, 19.0),
+                              ("CourtWest", -10, 6.5, 0, 3.0, 19.0), ("CourtEast", 10, 6.5, 0, 3.0, 19.0), ("EntryNorth", 0, 6.0, -36, 2.5, 16.0), ("EntrySouth", 0, 6.0, 36, 2.5, 16.0)]
+              # the two big stores, each 50 by 110 m under a 5 m ceiling: two weak lamps left the floor and shelves dark (Windows, 2027-01-01)
+              + [("Store%s%s%s" % (side, row, col), x, 3.7, z, 4.0, 26.0) for side, xs in (("West", (-107, -83)), ("East", (83, 107))) for col, x in zip("AB", xs) for row, z in (("North", -36), ("Middle", 0), ("South", 36))]}
+STORE_REACH = 24.0                                            # m: no spot on a big store's floor is farther than this from a lamp, on the ground
 
 
 def room_lamps(builds):
@@ -622,6 +625,10 @@ def night_lit():
     dark = sorted(n[0] for kit in ROOM_LAMPS for n in ROOM_LAMPS[kit] if hung.count(n[0]) != 1)
     if dark:
         bad.append("no lamp inside at %s" % ", ".join(dark))
+    lamps = [n for n in ROOM_LAMPS["oxgate_mall"] if n[0].startswith("Store")] if BREAK != "stores" else [("Store", x, 4.6, z, 2.0, 24.0) for x in (-95, 95) for z in (-24, 24)]      # (--break=stores: the two each that left them dark)
+    far = [(x, z) for s in (-1, 1) for x in range(72 * s, 120 * s, 4 * s) for z in range(-52, 53, 4) if min(math.hypot(x - n[1], z - n[3]) for n in lamps) > STORE_REACH]
+    if far:
+        bad.append("%d spots in the big stores over %.0f m from a lamp, %s" % (len(far), STORE_REACH, far[0]))
     strip = _painted_sign_power()
     for g, lights in NIGHT_LIT.items():
         for node, role, _, power in lights:

@@ -10,11 +10,12 @@ extends "res://tools/oxgate_freight_row.gd"
 ##      an aisle between the seats;
 ##   F5 every painted building's windows are ready to light at night, close by and in its far version.
 ##   F6 the ground under the grandstand is level from end to end: no grass over its floor, and no gap under it;
-##   F7 a ball meets the goalpost's crossbar.
+##   F7 a ball meets each goalpost's crossbar;
+##   F8 each goalpost stands behind its end line, and not in the field.
 ##     godot --headless --path . tools/oxgate_stadium.tscn -- --solo --map=base:region
 ## Ends with OXGATE_STADIUM_GAME: PASS or FAIL. To see it fail: --break=post (a post on the sidewalk, F1), --break=lane (a crate in
 ## the coal drive, F2 and F3), --break=gone (a building read as missing, F0), --break=stair (a box across the rear stair, F4).
-## --only=walk or --only=drive for half of it; --only=small for F6 and F7 (--break=slope, --break=bar must fail).
+## --only=walk or --only=drive for half of it; --only=small for F6, F7 and F8 (--break=slope, --break=bar must fail).
 
 const WAYS := "res://tools/oxgate_stadium_routes.json"
 const AISLE := -7011.03          # the middle of the stair aisle climbed, and of the one come down, 22.37 m east of it
@@ -74,6 +75,9 @@ func _small() -> void:
 		await get_tree().create_timer(0.5).timeout
 		waited += 0.5
 	await get_tree().create_timer(1.0).timeout
+	if not squares.all(func(k): return city.is_loaded(k) and city.cells[k].get("root") != null):
+		_say(false, "F6 the field's squares did not load in 90 s")
+		return
 	var found: Array = (city.cells[squares[1]]["root"] as Node).find_children("Grandstand*", "Node3D", true, false)
 	if found.is_empty():
 		_say(false, "F6 no grandstand")
@@ -92,7 +96,17 @@ func _small() -> void:
 	for x: float in [-7004.85, -6895.15]:
 		var bar: Vector3 = main.ground(Vector3(x, 0, 7588.4)) + Vector3.UP * 3.05
 		var q := PhysicsRayQueryParameters3D.create(bar + Vector3(4, 0, 1.5), bar + Vector3(-4, 0, 1.5))
-		_say(not space.intersect_ray(q).is_empty() and broke != "bar", "F7 the goalpost at %.0f: a ball meets its crossbar" % x)
+		if broke == "bar":                                     # (the made fault: a ball goes through both goals)
+			for s: Vector2i in squares:
+				for g: Node in (city.cells[s]["root"] as Node).find_children("*", "StaticBody3D", true, false):
+					if "goalpost" in str(g.get_path()).to_lower() or "goalpost" in str(g.owner.scene_file_path if g.owner else ""):
+						q.exclude += [(g as StaticBody3D).get_rid()]
+		_say(not space.intersect_ray(q).is_empty(), "F7 the goalpost at %.0f: a ball meets its crossbar" % x)
+		var out := signf(x + 6950.0)                         # (1.4 m behind the crossbar, off the field)
+		var feet := main.ground(Vector3(x, 0, 7588.4)) as Vector3
+		var post := PhysicsRayQueryParameters3D.create(feet + Vector3(out * 4, 1, 0), feet + Vector3(out * 0.5, 1, 0))
+		var turned := PhysicsRayQueryParameters3D.create(feet + Vector3(-out * 4, 1, 0), feet + Vector3(-out * 0.5, 1, 0))
+		_say(not space.intersect_ray(post).is_empty() and space.intersect_ray(turned).is_empty(), "F8 the goalpost at %.0f: its post stands behind the end line, and nothing stands in the field" % x)
 
 
 func _stand() -> void:
