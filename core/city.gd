@@ -760,12 +760,15 @@ const BROKEN_STEP := 2.0
 const BROKEN_DROP := 1.5
 var break_cutlip := OS.get_cmdline_user_args().has("--cutlip-break=lip")
 var _broken: Dictionary = {}         # _road_key -> true or false
+var roads_found := {}                # physics step -> how many streets were worked out in it (tools/put_walkers.gd)
 func road_broken(a: Vector2i, b: Vector2i) -> bool:
 	if break_cutlip:
 		return false
 	var key := _road_key(a, b)
 	if not _broken.has(key):
 		_broken[key] = _find_drop(a, b) != Vector3.INF
+		var step := Engine.get_physics_frames()
+		roads_found[step] = int(roads_found.get(step, 0)) + 1
 	return _broken[key]
 
 
