@@ -4,6 +4,7 @@
 A change asks for checks by name, from tools/sweep.json, in a line of its newest commit's message:
   Checks: bulletmarks, heavy, pistolaim_guest, heavy!
 `name!` runs that check with its made fault, and is good only when the check then says FAIL. A commit with no such line asks for none.
+The first run (2027-01-01): eight checks, 11.5 minutes one after another, were through inside the load check's own 9.5 minutes.
 
   python3 tools/ci_checks.py plan <message file>             the machines, as JSON: each a list of checks. A name that is not in the list,
                                                              is off, wants Windows (lane PC) or has no fault to make ends with exit 1
