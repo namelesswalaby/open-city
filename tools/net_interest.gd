@@ -25,7 +25,7 @@ extends Node
 ##   N5  loose: two people by the host are moved CARRIED metres while the guest is away, one lying down before
 ##       that ("carried") and one knocked down after it ("knocked"). When the guest comes back and their bodies
 ##       jump to where they are, no limb hangs more than LIMB from its body in any step, and no limb flies
-##       faster than WHIP (made fault, the guest's: --limp-break=left, the limbs stay where they were, and =sweep, the body is swept there, must FAIL)
+##       faster than WHIP; all LIMBS of them are there as it jumps (made fault, the guest's: --limp-break=left, the limbs stay where they were, and =sweep, the body is swept there, must FAIL)
 ## The guest prints NETINTEREST far: kB/s received, far and near. Ends with NETINTEREST: PASS or FAIL.
 
 const FAR := 600.0
@@ -38,6 +38,7 @@ const AFTER := 1.0
 const READ := 60.0
 const OFF := 1.0
 const CARRIED := 25.0
+const LIMBS := 9               # the head, arms and legs of a person, each a body of its own when loose
 const LIMB := 1.3              # metres from the middle of a body to the joint of a limb, lying any way (a hand or a foot is under 1.2)
 const WHIP := 12.0             # metres a second (a fall from standing is under 5)
 const GLIDE_MOST := 5          # physics frames: a twelfth of a second (a gap under core/net_body.gd SNAP closes in about 3)
@@ -50,7 +51,7 @@ var _follow := false                 # guest: counting glides, from just before 
 var _streak := {}                    # guest: person -> physics frames in a row drawn more than OFF from where the host says
 var _longest := {}                   # guest: person -> the longest such run
 var _loose := {}                     # guest: name -> which of N5's two
-var _hung := {}                      # guest: which -> [steps seen loose, the furthest a limb hung, its fastest, steps over LIMB or WHIP, metres its body jumped]
+var _hung := {}                      # guest: which -> [steps seen loose, the furthest a limb hung, its fastest, steps over LIMB or WHIP, metres its body jumped, limbs loose the step before that, and after it, and last seen]
 var _was_at := {}
 var _kbs_from := 0                   # guest: msec the byte count began
 
@@ -131,8 +132,14 @@ func _physics_process(_delta: float) -> void:
 		if not _loose.has(k):
 			continue
 		var at: Vector3 = (n as Node3D).global_position
-		var h: Array = _hung.get_or_add(_loose[k], [0, 0.0, 0.0, 0, 0.0])
-		h[4] = maxf(h[4], at.distance_to(_was_at.get(k, at)))
+		var h: Array = _hung.get_or_add(_loose[k], [0, 0.0, 0.0, 0, 0.0, 0, 0, 0])
+		var limbs: int = n._limp.bodies.size() if n._limp != null else 0
+		var jump: float = at.distance_to(_was_at.get(k, at))
+		if jump > h[4]:
+			h[4] = jump
+			h[5] = h[7]
+			h[6] = limbs
+		h[7] = limbs
 		_was_at[k] = at
 		if n._limp != null and not n._limp.bodies.is_empty():
 			var far := 0.0
@@ -305,9 +312,10 @@ func _host() -> void:
 	var n5 := true
 	var lines := []
 	for which in ["carried", "knocked"]:
-		var h: Array = near.get("hung", {}).get(which, [0, 0.0, 0.0, 0, 0.0])
-		n5 = n5 and int(h[0]) >= 30 and float(h[4]) > CARRIED * 0.5 and int(h[3]) == 0
-		lines.append("%s: %d steps loose, the body jumped %.1f m, a limb at most %.2f m from it and %.1f m/s, %d steps over" % [which, h[0], h[4], h[1], h[2], h[3]])
+		var h: Array = near.get("hung", {}).get(which, [0, 0.0, 0.0, 0, 0.0, 0, 0, 0])
+		n5 = n5 and int(h[0]) >= 30 and float(h[4]) > CARRIED * 0.5 and int(h[3]) == 0 \
+				and int(h[6]) == LIMBS and int(h[7]) == LIMBS and (which == "knocked" or int(h[5]) == LIMBS)     # (one knocked down far off: the guest hears of the fall and the place at once)
+		lines.append("%s: %d steps loose, the body jumped %.1f m with %d limbs loose the step before and %d after, a limb at most %.2f m from it and %.1f m/s, %d steps over" % [which, h[0], h[4], h[5], h[6], h[1], h[2], h[3]])
 	print("NETINTEREST N5: %s (%s; at most %.1f m and %.0f m/s)" % ["PASS" if n5 else "FAIL", "; ".join(lines), LIMB, WHIP])
 	failed += 0 if n5 else 1
 	print("NETINTEREST: PASS" if failed == 0 else "NETINTEREST: FAIL (%d)" % failed)

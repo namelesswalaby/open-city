@@ -3610,18 +3610,50 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 	if now < _next_strike:
 		return
 	var from: Vector3 = global_position + Vector3.UP * 0.5
-	var aim: Vector3 = who.global_position + Vector3.UP * (0.6 if who.get("in_car") == true else 0.4)
-	var q := PhysicsRayQueryParameters3D.create(from, aim)
-	q.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit and hit.collider != who and (foe == 0 or (hit.collider.get("driver_id") != foe and not (hit.collider.has_method("seat_of") and hit.collider.seat_of(foe) >= 0))):
+	var aim := _aim_at(who)
+	if not _clear_shot(who):
 		_no_view = 0.8                # something in the way: move up
 		_next_strike = now + 0.2
 		return
+	if foe != 0 and is_officer():
+		var cops: Node = Hooks.get_node_or_null("base_police")
+		if cops != null and cops.has_method("fire_turn") and not cops.fire_turn(self, foe):
+			_next_strike = now + 0.2  # as many as may are firing (police.gd "fire_at_once"): they keep their gun on them where they stand and ask again
+			return
 	_next_strike = now + strike_every * randf_range(0.8, 1.3)
 	shots += 1
 	var hits: int = get_tree().current_scene.combat.shoot(with, from + way * 0.4, aim, 0, [get_rid()], aim_spread / hand_cap(), aim_damage, 0, "", _blame())
 	Hooks.emit("npc_fired", {"entity": self, "at": foe, "hits": hits})
+
+
+## Of the police: sent by them (meta police_unit), or of a kind with "officer" in its name or "roster": "police" in
+## its file (whoever a metro line names as its own).
+func is_officer() -> bool:
+	return has_meta("police_unit") or str(def_id).contains("officer") or str(Mods.defs.get(str(def_id), {}).get("roster", "")) == "police"
+
+
+## Where they aim at somebody, and whether nothing is in the way of it (the one they are after, or the vehicle
+## that one is in, is not).
+func _aim_at(who: Node3D) -> Vector3:
+	return who.global_position + Vector3.UP * (0.6 if who.get("in_car") == true else 0.4)
+
+
+func _clear_shot(who: Node3D) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, _aim_at(who))
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit or hit.collider == who or (foe != 0 and (hit.collider.get("driver_id") == foe or (hit.collider.has_method("seat_of") and hit.collider.seat_of(foe) >= 0)))
+
+
+## Host: whether they could fire at this player now: after them with a gun, on their feet, in range, in a clear line
+## (police.gd fire_turn asks it of everyone who has a turn, so that one who cannot use it gives it up).
+func could_fire(who: Node3D) -> bool:
+	if who == null or dead or downed or legless or limp or knocked > 0.0 or _rise_left > 0.0 or holder != 0 or _stun > 0.0 or angry <= 0.0 or foe_body != null \
+			or str(foe) != str(who.name) or hold_fire or drawn == "" or has_lost_hand() or _routed:
+		return false
+	var off := who.global_position - global_position
+	var gap := Vector2(off.x, off.z).length()
+	return gap <= shoots_from and (_no_view <= 0.0 or gap <= 2.5) and _clear_shot(who)
 
 
 ## Thrown down by something that is not a blow (put out of a car): on the ground, limp,

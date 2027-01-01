@@ -93052,32 +93052,131 @@ No version: nothing in the game changes.
 
 **Backlog.** The three gaps above. Two passengers and one wheel. The line in `core/lore.gd` (a mend is saved on `save/1227/sherry-fixes`).
 
-## Windows 841 (2027-01-01 02:31): for a second player, somebody's arms and legs stay with them when they have been moved
+## Windows 859 (2027-01-01 01:58): a police car against a wall gets clear of it
 
-*Written by Claude, in a cloud session. The change was begun on the Mac; it did not work as saved, and is mended and checked here.*
+*Written by Claude, in a cloud session.*
 
-**What a player now has.** A guest is not told where far people go. When the guest came back near somebody who was lying loose and had been moved meanwhile, or who had walked on and then been knocked down, the body jumped to its right place and the head, arms and legs did not: they hung up to 28 m away, flew at 500 m/s, and took about half a second to come back. Now the limbs go with the body.
+**Version.** 0.1.1095.
+
+**What a player now has.** A police car that comes round a corner too close no longer grinds on the building beside it. It steers off the wall and comes on. At the street corner where it was seen, in the old town near (-33, -37), it took more than 8 seconds to get clear, and now takes about 2.
+
+**What was wrong.** The car turned toward its route with the corner of a building against that same side. Turning on only pressed it there. When it counted as stuck it backed up with the wheel the other way, which presses the same side, so it went back and forth in one place. In `wanted` a unit now and then never reached the player.
 
 **What changed.**
-- `core/net_body.gd`: the body is held still while it is put at its new place. It was swept there, and in that one step the joints felt the sweep and flung the limbs.
-- `core/limp.gd`, `follow_snap`: each limb is put where it was relative to the body. The saved work had this half alone, and the limbs still flew.
-- `tools/net_interest.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: N5, and made faults `--limp-break=left` and `=sweep` on the guest. Stricter. N3 no longer picks somebody riding a bus to stand still: the bus carried them on for the guest alone, and the check failed by chance, on main too.
+- `mods/base/scripts/police.gd`: below 3 m/s, a unit that touches something upright on the side it is turning to steers a little away from it, until half a second after it last touched. One that is stuck all the same backs out with its nose coming off the wall.
+- `tools/wedged_unit.gd`: a new check, in the sweep. The street corner, in two headings, and the corner of a block on a pad, on the left and on the right. Made fault `--unit-break=wedged`.
 
 **Verified.**
-- A host and a guest, every case: NETINTEREST: PASS (run b35df3d06e) and once more NETINTEREST: PASS (run e2ca268f9f)
-- The game before this change: NETINTEREST: FAIL (1) (run 275bdff8ed, core/ as on main before this entry). The one is N5.
-- The limbs left where they were: NETINTEREST: FAIL (1) (run 6635a267b7, made fault --limp-break=left)
-- The body swept to its place: NETINTEREST: FAIL (1) (run 13f92f38e2, made fault --limp-break=sweep)
-- Going limp and getting up on the host: LIMP: PASS (run ba9450463a)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4e83def45b)
+- The corner and the pad: WEDGED_UNIT: PASS (run 8595f9f485)
+- The same the old way, 7.9 to 8.7 s to get clear where 4 are allowed: WEDGED_UNIT: FAIL (4) (run 50dd6d7677, made fault --unit-break=wedged)
+- Chases by car: PURSUIT: PASS (run 0944690bb0, on main e4e638354)
+- The climb to six stars: WANTED: PASS (run ec862d3d69, on main e4e638354)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2bcee3f6d1)
+- Counted: twenty climbs up the wanted ladder were counted with this and with the police taking turns (Windows 846, the next entry, which also has the other police checks), each stopped once its first line was judged: a unit reached the player in time at every level in all 20. With the turns and without this mend, 5 of 17 failed; on main, 1 of 20.
 
-**Not verified.** Windows. How it looks: the numbers are the limbs' own places, in a run with no window. Only people are covered; a guest's copy of another player who is down and far off was not tried.
+**Not verified.** Windows. Every corner of every town: two headings at one corner, and a block. A unit squeezed between two walls.
 
-**Falls short.** Limbs put into a wall or a slope at the new place are left to the physics to push out.
+**Known.** `pursuit` failed 1 of 4 runs here (run 33852a24df), on two lines about the helicopter, with no police car in either: its rotor shot off, it came down on something after 7.5 m and was wrecked before the 3 seconds were up, and it took a fifth of a second to find the player, and the heat fell 0.34 where 0.3 is allowed. It passed in the one run made on the game without this change. This change steers cars only.
 
-**Left out.** The saved work also dropped an old get-up blend when a powered stagger begins. No fault was shown for it, so it is not here.
+**Falls short.** All from a second reading of the code, none seen in play.
+- There is no limit to it: along a long wall, or between two walls, a car can touch, steer off and touch again. After a few tries it should take another way or let its crew out.
+- It steers off anything upright it touches, another car or the chased car among them, and does not look whether the other side is free.
+- Backing out with the nose coming off the wall is right for a wall beside the front. One beside the tail can still catch a long car.
+- The made fault takes both halves away together, so nothing proves the backing out alone.
 
-**Backlog.** Show that blend's fault, or let it go.
+**Backlog.** Those four. The patrol car in a chase that the player is no part of (`mods/base/scripts/chases.gd`) backs out the old way, and traffic has a way of its own.
+
+## Windows 846 (2027-01-01 02:00): the police take turns shooting
+
+*Written by Claude, in a cloud session. It began on the Mac (`save/1227/sherry-fire-turns`); it is finished, checked and landed here.*
+
+**Version.** 0.1.1096.
+
+**What a player now has.** Only some of the police fire at you at once: two up to three stars, then 3 at four, 4 at five, 6 at six and 8 at seven. The rest keep their guns on you and wait for a turn. walaby chose this (2027-01-01: "Build up with the heat"). Four stars is now deadlier than three, which walaby also asked for: county deputies hit harder.
+
+**What changed.**
+- `mods/base/police/response.json`: `fire_at_once` for each level, and `fire_turn`, 3 s, how long a turn lasts while somebody else waits.
+- `mods/base/scripts/police.gd`: `fire_turn` hands out the turns. Officers on foot, shots from police vehicles and the metro's officers share one count for each wanted player. A turn goes back at once when its holder cannot fire: down, out of range, no clear line, or a vehicle that is pulling up or shot to pieces. A free one goes to whoever had theirs longest ago.
+- `core/npc.gd`: an officer asks for a turn before firing. `could_fire` and `is_officer` are new.
+- `mods/base/npcs/county_deputy.json`: `aim_damage` 0.135 to 0.25. Only the police's ladder at four stars uses this kind.
+- `tools/fire_turns.gd`: a new check, in the sweep three times: alone, in the street with the game sending its own police, and with a guest.
+
+Most of the police firing at one player at once, in the street:
+
+| Stars | Before | Now | Allowed |
+|---|---|---|---|
+| 2, a gun out | 4 | 2 | 2 |
+| 3 | 8 to 12 | 2 | 2 |
+| 4 | 12 | 3 | 3 |
+| 5 | 13 | 4 | 4 |
+| 6 | 21 | 6 | 6 |
+| 7 | 5 | 5 | 8 |
+
+How long a player lives standing still, full health to dead:
+
+| Stars | Before | Now | walaby's target |
+|---|---|---|---|
+| 3 | 2.4 s | 10.0 and 10.7 s | 12 s |
+| 4 | 4.4 s | 8.0 s (the middle of ten runs, 4.9 to 9.2 s) | 8 s |
+| 5 | 2.0 s | 7.2 s | 5 s |
+| 6 | 0.8 s | 3.4 s | 3 s |
+| 7 | 1.5 and 3.1 s | 3.1 and 3.8 s | 1.5 s |
+
+**Verified.**
+- The turns, on a test floor: FIRE_TURNS: PASS (run 9a5fc0cc6e, on main e4e638354)
+- In the street at four stars, the game sending its own police, never more than three firing at once: FIRE_TURNS: PASS (run 4b9ef1db09, on main e4e638354)
+- The same with no limit, as before this change: FIRE_TURNS: FAIL (1) (run 9521c9a352, made fault --turns-break=off)
+- With a guest, a second copy of the game with `--fire-turns-guest`, both players wanted, four officers after each: FIRE_TURNS: PASS (run c65b5f4295, with ..., on main e4e638354)
+- The other police checks: POLICE: PASS (run 0cd7f912de, on main e4e638354), ARREST: PASS (run f5d86e13ec, on main e4e638354)
+- The climb to six stars: WANTED: PASS (run d27407607f, on main e4e638354)
+- A police car against a wall gets clear: WEDGED_UNIT: PASS (run 5c465ec96a)
+- Standing still at four stars, 5.8 s in this run; the ten run from 4.9 s, with deputies 2 to 5 m from the player, to 9.2 s, with most 8 to 11 m off: HARMLADDER: FAIL (12) (run 29f5108f85, with --harmladder-only=4 --harmladder-secs=150, on main e4e638354). Red, and landed all the same: it is a part of the harm ladder, which is red on main, asked for level four alone
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6be48c822b)
+
+**Not verified.** Windows, and how it feels in play. Most lives in the table are one run each, so they are rough. No check covers a level that changes in the middle of a fight, a chase by car, or a vehicle that pulls up while it holds a turn.
+
+**Falls short.**
+- At seven stars only about five androids come, so the eight allowed holds nobody back.
+- The `harm_ladder` check is red on main and stays red. Five and seven stars are further from their targets than the 20% it allows.
+- Each wanted player has their own count: two wanted friends in one car at three stars can draw four shooters, two for each.
+
+**Known.**
+- Police cars wedged at a street corner more often with this change, 5 of 17 runs of `wanted` against 1 of 20 on main. Nothing in it steers a vehicle; why it was more often is not known. The mend is the entry before this one (Windows 859), and with both in, none wedged in 20 climbs up the ladder.
+- `policeguns` fails now and then: 1 of 6 runs on main and 1 of 3 with this change, where an officer had been knocked down.
+
+**Backlog.** Five and seven stars nearer their targets.
+
+## Windows 840 (2027-01-01 02:43): the spawn menu no longer sets a car past a low wall, or a helicopter on a rail
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it is checked and brought here.*
+
+**Version.** 0.1.1097.
+
+**What a player now has.** When there is no room where they aim, the menu finds the nearest clear ground round them. It looked for a wall with one line 1.2 m up, so a wall or a rail lower than that did not count, and the car could appear on the far side of it. Now anything higher than a person steps over counts. A helicopter asked for over a rail is no longer let down on top of it.
+
+**What changed.**
+- `core/vehicle.gd`: `find_near` looks along the way with a thin upright sheet, from just over the step height to 1.3 m, in place of the one line, measured from the ground under the player, so sitting in a car does not lift it over a wall. `find_spot` judges what an aircraft comes down on as it does for a car.
+- `core/main.gd`: the step height comes from `movement/on_foot.json`.
+- `tools/spawn_spot.gd`, `tools/guest_spot.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: cases with low walls and rails, two of them asked for by a guest, on foot and at the wheel. Made faults `--spawn-break=ray`, `=onrail` and `=seat`. Stricter.
+
+**Verified.**
+- One player, every case: SPAWNSPOT: PASS (run e9947973a6)
+- A host and a guest: GUESTSPOT: PASS (run d4ef3a7136)
+- One player, the game before this change: SPAWNSPOT: FAIL (run 2a2ca19813, core/ as on main before this entry)
+- A host and a guest, the game before this change: GUESTSPOT: FAIL (4) (run b20c729e19, core/ as on main before this entry). The four are in the two new cases, where the sedan stands past the wall on both copies.
+- The one line put back, one player: SPAWNSPOT: FAIL (run fcec1baf5c, made fault --spawn-break=ray)
+- The one line put back, a host and a guest: GUESTSPOT: FAIL (4) (run 37f77521dc, made fault --spawn-break=ray)
+- Measured from the seat, a host and a guest: GUESTSPOT: FAIL (2) (run 6f9bc714a3, made fault --spawn-break=seat)
+- What an aircraft comes down on not looked at: SPAWNSPOT: FAIL (run aaf8feb4ad, made fault --spawn-break=onrail)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 77c491a1fb)
+
+**Not verified.** Windows. A low wall in a real street: the walls are the checks' own. A helicopter over a rail asked for by a guest: only the host's own asking is checked, and the host decides both by the same code.
+
+**Falls short.** Aimed at plainly, a place beyond a low wall is still where the car goes: that is where they aimed. The sheet is thin, so a single narrow post beside the way does not count as a wall. A wall up to 5 cm higher than the step is let pass. A crest or a ledge more than about half a metre over the straight line counts as a wall, though a person could walk round it. The ground under a player is looked for 1.5 m down; from a higher seat the way is measured from the seat.
+
+**Put right.** In Windows 839 the second line under Verified (the way out check alone, run 54983523b9) lost its result. That run passed.
+
+**Backlog.** A guest's helicopter over a rail. From 839: the way out of a wreck in solid ground can be a roof nobody looked at; better to keep the seat and say there is no room.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
