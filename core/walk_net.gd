@@ -14,6 +14,10 @@ var loop_first := PackedInt32Array()   # loop -> its first point (and one more: 
 var adj: Array = []                    # point -> PackedInt32Array of neighbours
 var loops_n := 0
 var crossings := 0                     # joins made between loops (for the check)
+var _ends := {}                        # ends of open sidewalks, where a crossing can start
+var way_crossings: Array = []          # [crossing ends, junction, original sidewalk ends] for the check
+var follow_paint := not OS.get_cmdline_user_args().has("--walknet-off-stripes")
+var way_crossings_on := not OS.get_cmdline_user_args().has("--walknet-no-ways")
 var _grid := {}                        # Vector2i -> PackedInt32Array, buckets of `join` metres
 var _bucket := 26.0
 var done := false                      # the build finished (a spread build is not, until its last slice)
@@ -67,6 +71,9 @@ func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
 			for k in range(1, cuts):
 				_add(p.lerp(q, float(k) / cuts), li)
 		var made := points.size() - first
+		if n == 2:
+			_ends[first] = true
+			_ends[first + made - 1] = true
 		for i in made:
 			if made == 1:
 				break
@@ -80,6 +87,10 @@ func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
 			_grid[key] = PackedInt32Array()
 		_grid[key].append(i)
 	await _join(city, join, {})
+	# A crossing between sidewalk ends belongs to the junction. Which other
+	# blocks are awake must not decide whether the crossing is there.
+	if city != null and way_crossings_on:
+		await _join_ends(city, join, float(c["lane_most"]), float(c.get("sidewalk_crossing_speed", 11.0)))
 	# A second, longer reach for loops still nearly alone.
 	var reach := float(c.get("reach_alone", 50.0))
 	if reach > join:
@@ -94,7 +105,7 @@ func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
 		if not only.is_empty():
 			_bucket = reach
 			_grid.clear()
-			for i in points.size():
+			for i in loop_first[-1]:
 				var key := _key(points[i])
 				if not _grid.has(key):
 					_grid[key] = PackedInt32Array()
@@ -115,7 +126,9 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 	var lane_most := float(c["lane_most"])
 	var apart := float(c.get("second_apart", 40.0))
 	var pairs := {}                         # Vector2i(loop, loop) -> [[distance, i, j], ...]
-	for i in points.size():
+	# The two points on a painted crossing belong only to its sidewalk
+	# approaches. Don't offer them as new starts for the longer joins.
+	for i in loop_first[-1]:
 		if _budget > 0 and i % 64 == 0:
 			await _pause(city)
 		var li := loop_of[i]
@@ -156,6 +169,45 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 			crossings += 1
 
 
+func _join_ends(city: Node, join: float, lane_most: float, speed_limit: float) -> void:
+	for i: int in _ends:
+		if _budget > 0:
+			await _pause(city)
+		if _city_gone:
+			return
+		var a := points[i]
+		for j in _near(a):
+			if j <= i or not _ends.has(j) or loop_of[i] == loop_of[j] or adj[i].has(j):
+				continue
+			var b := points[j]
+			if a.distance_to(b) > join or _can_cross(city, a, b, lane_most):
+				continue
+			var line: Array = []
+			var junction = city.sidewalk_crossing(a, b, speed_limit, line)
+			if junction == null:
+				continue
+			var first := i
+			var last := j
+			if follow_paint and not line.is_empty():
+				if not _wall_clear(city, a, line[0]) or not _wall_clear(city, line[0], line[1]) or not _wall_clear(city, line[1], b):
+					continue
+				# Keep the existing sidewalk ends and their other joins. Only
+				# the stretch across the street changes loops on an errand.
+				first = points.size()
+				_add(line[0], loop_of[i])
+				last = points.size()
+				_add(line[1], loop_of[j])
+				_link(i, first)
+				_link(last, j)
+			elif not _wall_clear(city, a, b):
+				continue
+			_link(first, last)
+			if walls:
+				city.mark_sidewalk_crossing(points[first], points[last])
+			way_crossings.append([first, last, junction, i, j])
+			crossings += 1
+
+
 ## A spread build's slice is over when it has spent its budget: the rest waits for the next physics step.
 func _pause(city: Node) -> void:
 	if Time.get_ticks_usec() - _slice < _budget:
@@ -181,15 +233,20 @@ static func _can_cross(city: Node, a: Vector3, b: Vector3, lane_most: float) -> 
 		got = not city.no_foot_between(a, b) and not city.lanes_between(a, b, lane_most)
 		# (and no wall or fence across it, where the blocks are built: a join through a building had
 		# people pressed against it, the walkabout's "stuck". The whole-map check has no blocks built.)
-		if got and walls and city.is_inside_tree():
-			var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.2, b + Vector3.UP * 1.2, 1)
-			var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(q)
-			if not hit.is_empty() and hit.collider is StaticBody3D:
-				got = false
+		if got:
+			got = _wall_clear(city, a, b)
 		if _crossable.size() > 200000:
 			_crossable.clear()
 		_crossable[key] = got
 	return got
+
+
+static func _wall_clear(city: Node, a: Vector3, b: Vector3) -> bool:
+	if not walls or not city.is_inside_tree():
+		return true
+	var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.2, b + Vector3.UP * 1.2, 1)
+	var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or not hit.collider is StaticBody3D
 
 
 func _link(a: int, b: int) -> void:

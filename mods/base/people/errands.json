@@ -3,6 +3,7 @@
   "errands": {
     "join": 26.0,
     "lane_most": 1.0,
+    "sidewalk_crossing_speed": 11.0,
     "near": 120.0,
     "far": 450.0,
     "stay": [4, 30],
