@@ -1740,7 +1740,7 @@ func _ready() -> void:
 			var knocks: Node = load("res://tools/kerb_knocks.gd").new()
 			add_child(knocks)
 			knocks.run(self)
-		elif arg.begins_with("--carfire"):      # development tool: a wrecked vehicle burns and bursts (tools/carfire.gd), then quit; --carfire=street does only the traffic driver
+		elif arg == "--carfire" or arg.begins_with("--carfire="):      # development tool: a wrecked vehicle burns and bursts (tools/carfire.gd), then quit; --carfire=street does only the traffic driver
 			var carfire: Node = load("res://tools/carfire.gd").new()
 			carfire.only = arg.get_slice("=", 1) if arg.contains("=") else ""
 			add_child(carfire)

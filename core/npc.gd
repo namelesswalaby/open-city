@@ -3998,34 +3998,66 @@ func _slide_down(delta: float) -> void:
 func _standing_y() -> float:
 	if _break == "lift":
 		return global_position.y + 0.4
-	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.2, global_position + Vector3.DOWN * 1.6, collision_mask, [get_rid()])
+	var y := _stand_y_at(global_position)
+	return global_position.y + 0.4 if _break == "float" and is_nan(y) else y      # (made fault: as before, the middle 0.4 m up where there is no ground)
+
+
+## The height their middle has standing on the ground under `p` (a ray from just over `p` down), or NAN: there is no ground there
+## (they lie across a gap, or over the edge of a roof). Was +0.40 m on a miss, which stood them up on nothing.
+func _stand_y_at(p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.2, p + Vector3.DOWN * 1.6, collision_mask, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
-		return global_position.y + 0.4
+		return NAN
 	return float(hit["position"].y) + _half + _round * (1.0 / maxf(hit["normal"].y, 0.5) - 1.0)      # (a round end on a slope touches beside its middle)
 
 
 ## Host: where they stand up: over where they lie, or as near as there is room for them on their feet. A ray under
 ## their middle finds the ground, but not the next step of a stair, the wall or the car they lie against, and they
-## stood up inside it. A little higher (a stair's next step) is tried first, then to each side where there is ground
-## to stand on. INF: no room, they stay down and try again every half second, as long as it takes (they used to get up regardless after
+## stood up inside it. A little higher is tried first, only where there is ground within 8 cm under their feet (so never
+## up on the edge of a stair's next step: _ground_at), then to each side where there is ground to stand on. INF: no room, they stay down and try again every half second, as long as it takes (they used to get up regardless after
 ## NO_ROOM_MOST tries, 1.70 m tall inside a shelf 0.9 m up: Codex on Iteration 973). The count stays for the checks.
 const NO_ROOM_MOST := 12
+const FAR_TRIES := 3              # tries with no room (half a second apart) before they look further off than 0.75 m
 const NO_ROOM_KG := 20.0          # a loose thing from this weight (a crate, a bench) is in the way of getting up; under it, it is stood up through and pushed aside
 func _standing_spot() -> Vector3:
-	var at := Vector3(global_position.x, _standing_y(), global_position.z)
+	var y := _standing_y()
+	var under := not is_nan(y)
+	var at := Vector3(global_position.x, y if under else global_position.y + 0.55, global_position.z)      # (no ground under them: about where a middle stands, lying 0.3 over it)
 	if _break == "lift" or _break == "room":
 		return at
-	for lift in [0.0, 0.1, 0.2, 0.3]:
-		if _room_at(at + Vector3.UP * lift):
-			return at + Vector3.UP * lift
-	for off in [0.25, 0.5, 0.75]:      # (0.75: out from under a shelf or a table as deep as they are)
+	if under:
+		# (a little higher, if there is ground under their feet there; the next step of a stair is found to the side, below)
+		for lift in [0.0, 0.1, 0.2, 0.3]:
+			var up: Vector3 = at + Vector3.UP * lift
+			if _room_at(up) and (lift == 0.0 or _ground_at(up)):
+				return up
+	# 0.75: out from under a shelf or a table as deep as they are. After a few tries with no room, further: a body 1.7 m
+	# long can lie across a hole too wide for 0.75 m to reach firm ground ("near", the made fault: never further).
+	for off in ([0.25, 0.5, 0.75] if _no_room < FAR_TRIES or _break == "near" else [0.25, 0.5, 0.75, 1.0, 1.25]):
 		for i in 8:
 			var to := at + Vector3(off, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 8.0)
-			for lift in [0.0, 0.2]:
-				if _room_at(to + Vector3.UP * lift) and _clear_way(to + Vector3.UP * lift) and _ground_at(to):
-					return to + Vector3.UP * lift
+			# Their middle where THAT ground is (a step down or up beside them), not where they lie: feet on it, never above it.
+			var gy := _stand_y_at(Vector3(to.x, at.y, to.z))
+			if is_nan(gy):
+				if _break != "edge":
+					continue
+				gy = at.y
+			elif _break != "edge" and (gy < at.y - 0.6 or gy > at.y + 0.4):      # (a drop of more than a step is an edge; a rise, a wall)
+				continue
+			to.y = at.y if _break == "float" else gy          # ("float": as before, where they lay and not where the ground is)
+			if _room_at(to) and _clear_way(to) and (_break == "edge" or _held_up(to)):
+				return to
 	return Vector3.INF
+
+
+## Ground under both sides of their feet with their middle at `at` (not half over the edge of a hole or a roof: they would slide in).
+func _held_up(at: Vector3) -> bool:
+	for d in [Vector3(0.2, 0, 0), Vector3(-0.2, 0, 0), Vector3(0, 0, 0.2), Vector3(0, 0, -0.2)]:
+		var y := _stand_y_at(at + d)
+		if is_nan(y) or absf(y - at.y) > 0.3:
+			return false
+	return true
 
 
 ## Is there room for them on their feet with their middle at `at`? People do not count: they push each other aside.
@@ -4047,10 +4079,11 @@ func _room_at(at: Vector3) -> bool:
 	return true
 
 
-## Ground under their feet with their middle at `at`, a step up or down from it at most (not over the edge of a roof).
+## Ground under their feet with their middle at `at`: within 8 cm of the feet (a ray from 10 cm over to 8 cm under them; at 10 cm
+## somebody lifted 0.1 m still found the step they lay on, and stood with their feet off it, on the edge of the next).
 func _ground_at(at: Vector3) -> bool:
 	var feet := at + Vector3.DOWN * _half
-	var q := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.3, feet + Vector3.DOWN * 0.3, collision_mask, [get_rid()])
+	var q := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.1, feet + Vector3.DOWN * 0.08, collision_mask, [get_rid()])
 	return _break == "edge" or not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 

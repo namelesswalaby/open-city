@@ -92833,6 +92833,36 @@ No version: nothing in the game changes.
 
 **Backlog.** Let each guest decide for itself whether a rider's body can wait. People aboard for a guest who is far from the host. The cause of `metropeople`'s drift of the riders on the host. The first rain's freeze in the same report.
 
+## Windows 833 (2026-12-31 23:41): somebody who falls across a gap gets up on firm ground
+
+*Written by Claude, in a cloud session. The change was made on the Mac; it is checked, added to and landed here.*
+
+**Version.** 0.1.1090.
+
+**What a player now has.** Somebody who falls across a hole, or beside a step, gets up with their feet on the ground next to it. Before, they stood up on nothing over the hole, or 0.25 m above the lower floor, and dropped. A player meets it rarely: at the edge of a platform, a stairwell, a dock or a roof.
+
+**What changed.**
+- `core/npc.gd`: where a person stands up is worked out from the ground under that place, not from where they lay. No ground under it, or a drop of more than a step, and they look for another place beside them, with ground under both sides of their feet. After three tries with no room they look 1.0 and 1.25 m away as well as 0.75 m.
+- `core/npc.gd`: on steep stairs somebody could get up 0.1 m over the step they lay on, resting on the edge of the next. It happened on the game before this change too, to 1 of 15 people. Nobody did in 30 falls after the mend.
+- `tools/fall_cases.gd`: three new cases, `gap`, `step` and `wide` (a hole 1.4 m across), and two made faults, `--npc-break=float` and `--npc-break=near`.
+- `tools/carfire.gd`: `--carfire=twiceguest` is the guest's half of the second blast's check (Windows 832), which was landed without it. `core/main.gd`: a made fault's switch, `--carfire-break=`, no longer starts a second car fire test beside the first.
+- `tools/sweep.json` and `docs/testing_catalog.md` name them.
+
+**Verified.**
+- A gap and a step on the game before this change: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 966dcc2ab8, core/npc.gd as before this entry)
+- Standing up where they lay, as before: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 30efc1e440, made fault --npc-break=float)
+- The wide hole when they never look further than 0.75 m: FALL_CASES: FAIL (1) (rule off, 15 verdicts) (run f322624873, made fault --npc-break=near)
+- Every way of falling, the three new cases among them, with the active ragdoll off and on, and each made fault: FALL_CASES: PASS (rule off, then on, 536 verdicts) (run 1968e86946)
+- What a guest sees of the second blast, all six people thrown: CARFIRE (twice only): PASS: PASS (run e1f21bc9c2)
+- The same with only the blast that floors them counted: carfire_twice_guest: FAIL (run 2d35a24697, made fault --carfire-break=once)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run bfe30ee708)
+
+**Not verified.** Windows, and a fall at a real hole, platform or dock in the city: the cases are built on a test floor. What a guest sees of somebody getting up: the host decides where they stand.
+
+**Falls short.** On a narrow lower floor between a raised strip and a wall somebody can still stay down, where none of the places they try fits. Somebody can rise right at the lip of an edge. On a car's bonnet they can stay down until the car moves. A narrow trench (about 0.5 m wide, 0.4 to 1.3 m deep) still leaves them lying, as before. The way to a new place is looked along as one thin line, so after three tries with no room somebody can, rarely, be moved over a barrier lower than about 0.6 m, through a gap in a railing, or past a car.
+
+**Backlog.** Those five. A case with a low wall between the person and clear ground, and one with the trench. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
