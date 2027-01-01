@@ -34,6 +34,7 @@ var time := 0.0                   # seconds since it began
 var _pose := ""                   # the pose they were last drawn in
 var still := 0.0                  # seconds they have stood with nothing to do
 var phone: MeshInstance3D
+var _holder = null           # the rig whose hand is closed round the phone
 var _config: Dictionary
 var _dir := ""
 var _own := 0.0                   # 0 to 1, their own, the same on every machine
@@ -513,9 +514,18 @@ func case() -> Color:
 	return Color.html(str(cases[int(_own * 9973.0) % cases.size()])) if not cases.is_empty() else Color("202833")
 
 
+## Close a hand ("l" or "r") round a phone, or open both (""). Only a painted person has a hand that closes (core/human_rig.gd, closed()).
+static func grip(rig, hand: String) -> void:
+	if rig.has_method("closed"):
+		rig.closed("phone" if hand == "l" else "", "phone" if hand == "r" else "")
+
+
 ## The phone at the ear, the one core/person_motion.gd draws for a look at a screen: its long side leans from ear to mouth.
 func _show_phone(rig, on: bool, hand := "") -> void:
 	if not on:
+		if is_instance_valid(_holder):
+			grip(_holder, "")
+		_holder = null
 		if is_instance_valid(phone):
 			phone.visible = false
 		return
@@ -523,6 +533,8 @@ func _show_phone(rig, on: bool, hand := "") -> void:
 		phone = load("res://core/person_motion.gd").handset(case())
 		rig.add_child(phone)
 	phone.visible = true
+	_holder = rig
+	grip(rig, hand)
 	var out := 1.0 if hand == "l" else -1.0
 	var ear: Array = _config.phone.get("ear", [0.135, 0.08, 0.05])
 	var lean := float(_config.phone.get("lean", 0.45))
