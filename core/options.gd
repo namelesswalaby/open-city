@@ -167,6 +167,7 @@ var on_title := false                    # opened from the title screen: no game
 var _resume: Button
 var _game_only: Array = []               # the buttons that mean nothing on the title screen
 var report_bug: Callable                 # called when "Report a bug" is pressed (core/bug_report.gd)
+var copy_drive: Callable
 var copy_lag: Callable                   # called when "Copy lag report" is pressed (core/lag_recorder.gd): the text copied
 var copy_harm: Callable                  # called when "Copy harm report" is pressed (core/harm_recorder.gd, item 621): the text copied
 var copy_log: Callable                   # called when "Copy log" is pressed (core/watchdog.gd): the text copied
@@ -860,6 +861,15 @@ func _ready() -> void:
 		if copy_lag.is_valid():
 			copy_lag.call())
 	quit_row.add_child(lag_btn)
+	var drive_btn := Button.new()
+	drive_btn.name = "CopyDrive"
+	drive_btn.text = "Copy self-drive report"
+	drive_btn.tooltip_text = "Save the last minute locally and copy a short summary."
+	_game_only.append(drive_btn)
+	drive_btn.pressed.connect(func():
+		if copy_drive.is_valid():
+			copy_drive.call())
+	quit_row.add_child(drive_btn)
 	var harm_btn := Button.new()
 	harm_btn.name = "CopyHarm"
 	harm_btn.text = "Copy harm report"

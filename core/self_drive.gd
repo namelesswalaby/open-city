@@ -15,6 +15,11 @@ var index := 0
 var line_passed := false
 var waited := 0.0
 var state := ""
+var aim := Vector3.ZERO
+var decision := ""
+var reason := ""
+var obstacle := ""
+const Recorder := preload("res://core/drive_recorder.gd")
 var ended := ""
 var way_name := ""
 var releasing_throttle := false
@@ -276,6 +281,7 @@ func _preview(nose: float, reach: float) -> float:
 				if gap < _room:
 					_room = maxf(0, gap)
 					var other = hit.collider
+					obstacle = Recorder.kind(other) if other is Node else "obstacle"
 					_ahead = other if other is VehicleBody3D else null
 					_leader = maxf(0, other.linear_velocity.dot(fwd)) if other is RigidBody3D else 0.0
 			along = to
@@ -330,6 +336,7 @@ func _sense(speed: float, nose: float) -> void:
 		if gap < _room:
 			_room = gap
 			var other = hit.collider
+			obstacle = Recorder.kind(other) if other is Node else "obstacle"
 			_ahead = other if other is VehicleBody3D else null
 			_leader = maxf(0.0, other.linear_velocity.dot(car.global_basis.z)) if other is RigidBody3D else 0.0
 
@@ -352,6 +359,7 @@ func _sense(speed: float, nose: float) -> void:
 		if gap < _room and gap < reach:
 			_room = gap
 			_ahead = v
+			obstacle = "car"
 			var vel: Vector3 = v.net_vel if v.freeze and not v.multiplayer.is_server() else v.linear_velocity
 			_leader = maxf(0.0,vel.dot(forward))
 	_preview_limit = INF
@@ -528,6 +536,9 @@ func _moving_pass_step(dt: float, fwd: Vector3, off: float, speed: float) -> voi
 
 func step(dt: float, mark, advanced := false) -> Vector3:
 	var pos := car.global_position
+	aim = pos
+	decision = "stop"
+	reason = "route unavailable"
 	# Replan before committing to a turn. Never steer through a closure.
 	if mark != target or (target != null and onward != null and city.traffic_closed(b, onward)):
 		if not start(city, car, mark):
@@ -562,21 +573,27 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	var off := (pos - end).dot(fwd.cross(Vector3.UP)) - lane
 	if absf(off) > 19.0 or car.global_basis.y.y < 0.4 or city.traffic_closed(a, b):
 		ended = "Self-drive lost the road"
+		reason = "off lane, tilted or road closed"
 		return STOP
 	var cruise := _cruise(a, b)
 	var look := clampf(5.0 + speed * 0.62, 6.0, 19.0)
 	if way_name == "" and city.ways != null and city.ways.is_join(a, b):     # (a ramp's named join: its lane where the car aims, item 707)
 		var span := maxf(0.1, ((end - city.corner_pos(a)) * FLAT).length())
 		lane = _lane(a, b, (span - left + look) / span)
-	var aim := end + fwd.cross(Vector3.UP) * lane + fwd * (look - left)
+	aim = end + fwd.cross(Vector3.UP) * lane + fwd * (look - left)
 	var want := cruise
+	reason = "lane cruise"
 	state = "CRUISE" if target == null else "ROUTE"
 	if onward != null:
 		if city.traffic_closed(b, onward):
 			ended = "Road closed ahead"
+			reason = "road closed"
 			return STOP
 		var turn_speed := lerpf(4.5 * _bend, cruise, smoothstep(0.45, 0.99, turn))
+		var before_turn := want
 		want = minf(want, sqrt(turn_speed * turn_speed + 6.0 * maxf(0, left - 9.0)))
+		if want < before_turn:
+			reason = "approaching turn"
 		if left < look + 4.0:
 			var blend := 1.0 - smoothstep(0.0, look + 4.0, left)
 			aim = aim.lerp(exit_point + next * maxf(5.0, look - left), blend)
@@ -584,11 +601,13 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 			state = ("LEFT" if fwd.cross(next).y > 0 else "RIGHT") + " %dm" % maxi(0, roundi(left))
 	else:
 		var remaining := (finish - pos).dot(fwd) if target != null else left - 5.0
+		reason = "approaching destination"
 		want = minf(want, sqrt(6.0 * maxf(0.0, remaining - 1.0)))
 		if remaining <= 1.5:
 			want = 0.0
 			if speed < 0.35:
 				ended = "Waypoint reached" if target != null else "End of road"
+				reason = "destination reached"
 				return STOP
 	var line: String = city.line_at(a, b)
 	if line != "" and not line_passed:
@@ -599,19 +618,23 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 			line_passed = true
 		elif _roll and line == "stop" and light != "red" and light != "amber":
 			# A driver in a hurry comes to the sign at a crawl and goes on (drivers/hurried.json "stop": "roll").
+			reason = "rolling stop"
 			want = minf(want, sqrt(4.0 + 6.0 * maxf(0.0, to_line - 0.6)))
 			line_passed = to_line < 0.5
 		elif line == "stop" or light == "red" or light == "amber":
 			if line == "stop" and to_line < 1.5 and speed < 0.4:
 				waited += dt
 				line_passed = waited >= _pause
+			reason = "stop sign" if line == "stop" else "signal " + light
 			want = minf(want, sqrt(6.0 * maxf(0.0, to_line - 0.6)))
 			if want < 0.5:
 				state = "STOP"
 		elif line == "give_way" and left < setback + 6.0:
+			reason = "give way"
 			want = minf(want, 5.0)
 	_overtake(dt, fwd, off, lane, left, turn, speed)
 	if _pass_lane != 0:
+		reason = "return to lane" if _returning else "passing car"
 		state = "MERGE" if _returning else "PASS"
 		if _moving_pass:
 			# Over and back gradually at speed: about 1.6 m a second sideways.
@@ -620,6 +643,7 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 		else:
 			want = minf(want, 5.5 if absf(off) < 2.8 else 8.0)
 			if _blocked:
+				reason = "passing lane blocked"
 				state = "WAIT"
 				return STOP
 			if not _returning:
@@ -628,11 +652,15 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	var angle := atan2(local.x, local.z)
 	var steer := clampf(angle * 1.65, -1.0, 1.0)
 	if absf(angle) > 0.45:
+		if want > 5.0:
+			reason = "large steering angle"
 		want = minf(want, 5.0)
 	_sense_in -= dt
 	if _sense_in <= 0:
 		_sense_in = 0.085
 		_sense(speed, nose)
+	if _preview_limit < want:
+		reason = "road ahead"
 	want = minf(want, _preview_limit)
 	if _room < INF:
 		var gap := 2.5 * clampf(_hang, 0.8, 1.6)
@@ -642,9 +670,11 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 				gap = 10.0
 		var limit := minf(sqrt(_leader * _leader + 6.0 * maxf(0.0, _room - gap - 0.5)), maxf(0.0, (_room - gap) / (1.2 * _hang)))
 		if limit < want:
+			reason = "%s ahead %.1f m" % [obstacle, _room]
 			state = "FOLLOW" if limit > 0.3 else "WAIT"
 			want = limit
 	if not city.solid_at(pos + fwd * maxf(10.0, speed * 1.5)):
+		reason = "road not loaded"
 		state = "WAIT"
 		want = 0.0
 	if want < 0.3:
@@ -652,60 +682,5 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	# Near motorway cruise the sedan needs more pedal to balance drag.
 	# Leave the braking controller and lower speed manoeuvres alone.
 	var gain := 2.0 if want > 21.0 and want == cruise else 0.55
+	decision = "brake" if speed > want + 0.25 else ("accelerate" if want > speed else "coast")
 	return Vector3(clampf((want - speed) * gain, 0, 1), steer, clampf((speed - want - 0.25) * 0.75, 0, 1))
-
-
-## One file per activation. Flush at each wall-clock second so the preceding
-## samples survive an engine fault. Use the existing play log's frame clock.
-var _log: FileAccess
-var _epoch := 0
-var _sample_due := 0
-var _metres := 0.0
-var _prev := Vector3.ZERO
-var _moving_at := 0
-
-
-func record(main: Node) -> bool:
-	var folder := "user://logs" if main.plays_only() and DisplayServer.get_name() != "headless" else "user://self_drive_checks"
-	if DirAccess.make_dir_recursive_absolute(folder) != OK:
-		return false
-	_epoch = Time.get_ticks_msec()
-	_moving_at = _epoch
-	_prev = car.global_position
-	var tag := Time.get_datetime_string_from_system(true).replace(":", "-")
-	_log = FileAccess.open("%s/self_drive_%s_%d.csv" % [folder, tag, _epoch], FileAccess.WRITE)
-	if _log == null:
-		return false
-	_log.store_line("utc,seconds,state,road,metres,x,y,z,kmh,stationary_s,hp,weather,hour,fps,worst_ms,draws,static_mb,vram_mb,queued,end")
-	sample(main)
-	return true
-
-
-func sample(main: Node, reason := "") -> void:
-	if _log == null:
-		return
-	var now := Time.get_ticks_msec()
-	if now < _sample_due and reason == "":
-		return
-	_sample_due = now + 1000
-	var live := is_instance_valid(car)
-	var pos := car.global_position if live else _prev
-	var distance := pos.distance_to(_prev)
-	_metres += distance
-	_prev = pos
-	if distance > 0.5:
-		_moving_at = now
-	var info: Node = main.play_info
-	var weather: Dictionary = main.weather_keeper.record if main.weather_keeper else {}
-	_log.store_csv_line(PackedStringArray([Time.get_datetime_string_from_system(true), "%.1f" % ((now - _epoch) * .001),
-		state, way_name, "%.1f" % _metres, "%.1f" % pos.x, "%.1f" % pos.y, "%.1f" % pos.z,
-		"%.1f" % (car.linear_velocity.length() * 3.6 if live else 0.0), str((now - _moving_at) / 1000.0),
-		str(car.health if live else 0), str(weather.get("state", "")), "%.3f" % float(Rules.get_value("base:time_of_day", 0)),
-		"%.1f" % info.fps, "%.1f" % info.worst_ms, str(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))),
-		"%.1f" % (Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0),
-		"%.1f" % (Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
-		str(city._to_build.size() + city._to_wake.size() + city._heights_jobs.size()), reason]))
-	_log.flush()
-	if reason != "":
-		_log.close()
-		_log = null

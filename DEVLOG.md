@@ -94699,6 +94699,30 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** The roundabouts' traffic. The Road Stop itself moves up beside the exit; walaby picked that on 2027-01-01.
 
+## Iteration 1221 (2027-01-01 19:12): record the last minute of self-drive
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1139 (branch based on 291e144b6).
+
+**What a player sees.** Copy self-drive report sits beside Copy lag report. It copies a short summary and saves a JSON file in the game's local self_drive folder. Starting another drive starts a fresh minute. The old continuous CSV is replaced by snapshots on collision, five seconds below 0.5 m/s outside traffic stops or loading waits, or a request. Turning off N or taking the pedals marks a takeover. The last trace stays available after handover.
+
+**What changed.** The recorder takes the actual target, mode, reason and pedals at 10 Hz. It queries a 6 m wide, 30 m long corridor from the nose toward the target. Distances are to actor centres or the nearest point on a wall box. Other shapes use cached local bounds. It tracks new side contacts each physics step, excluding ground normals and the car's own children. The file writer runs on a worker. Only fixed labels and numbers are saved. The controller still chooses the same inputs.
+
+**Verified.**
+- Host load with baking off. LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7996a94bf3, with --audio-driver --bake=off --log-file ... Dummy)
+- Ring, base:region, traffic off, seed 716, sedan, baking off, --recorder. SELFDRIVE RECORDER: PASS (run 0c5324d447)
+- Read: the pedestrian stopped the sedan at (-264.53, 8.92, -3382.82). At 10.0 s it was in WAIT, 0.054 m/s, full brake, zero steering. The driving rays measured 3.0 m to the person. The recorder measured 3.31 m to the centre. The first stuck event was at 10.07 s. The person was removed and the sedan resumed.
+- Read: a solid angled barrier placed 4.5 m ahead at about 10 m/s caused a collision at 12.23 s. At 12.3 s and still at 20 s the car was in WAIT with a zero ray gap, zero steering, zero gas and full brake. The second stuck event was at 17.32 s. The player took over with the brake.
+- Read: the request saved 201 samples in 20 seconds. The separate clock rollover retained 600 samples. The summary was 406 characters. The recorder used 17.988 ms in total over 1,200 physics steps, 0.015 ms per step on average, peak 0.200 ms. File serialization is outside this measurement.
+- Moving car on the ring, baking off. SELFDRIVE PASS: PASS (run 9339f7acd9, with --audio-driver --bake=off --log-file ... Dummy)
+
+**Why it happens.** In self_drive.gd, _sense gives a pedestrian a braking distance but only a VehicleBody3D can become _ahead. Both passing paths require that vehicle. The stationary path also requires a 6.5 to 14 m gap and a clear same-direction lane. At the wall the gap forces the speed limit to zero. step returns STOP before applying its calculated steering. The collision changes the physical car but starts no recovery manoeuvre. The car can only resume when the obstruction clears or the driver intervenes.
+
+**Not verified.** Windowed clipboard and layout, guests, dense traffic cost and contacts that never appear in the local physics state. The incident test used a placed barrier and a stationary pedestrian on the real road. An earlier check mistook the slash in km/h for a path and failed. The privacy check now allows that unit. The moving-car run exposed an unavailable 3D distance call on non-box shapes. The recorder now uses cached shape bounds.
+
+**Backlog.** Pedestrian avoidance and crash recovery remain separate driving decisions.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

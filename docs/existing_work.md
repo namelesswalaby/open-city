@@ -77,6 +77,7 @@ Write a thing where its reader can open it. Point to it by its number or path; d
 | 18 synthesised sounds for NAM-102 | `tools/make_codex_foley.py`, the `synthesised` list in `mods/base/sounds/recordings.json` | Picked with 9 mixes from `tools/make_foley_mixes.py`. All 27 of each set, playing in turn, are on branch `nam-102/both-foley` |
 | A park disc game | branch `save/1227/paul-disc-game` | Unfinished |
 | walaby's own ideas | `docs/org/ideas.md` | Ideas |
+| Local self-drive incident recording and chat report | `core/drive_recorder.gd`, `tools/self_drive_check.gd --recorder` | Branch nam-200/self-drive-recorder |
 | What walaby decided since 2027-01-01, by number | `docs/decisions.md`; a few are only in `DEVLOG.md`, so search both | A daily copy |
 | What walaby decided before that | the decision log in `DEVLOG.md` | The record |
 

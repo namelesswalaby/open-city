@@ -1,5 +1,6 @@
 extends Node
 ## Run tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0
+## Add --recorder to check the local trace, pedestrian, crash, takeover and rolling minute.
 ## Add --profiles to check the ways of driving (J): careful slower, in a hurry faster, as the traffic's drivers.
 ## --selfdrive-break=profiles makes them all drive alike, and --profiles must FAIL.
 ## Add --pass to check passing a slower moving car (item 604): in a hurry gets by and back in, careful stays behind.
@@ -74,6 +75,11 @@ func _run() -> void:
 		get_tree().quit(2)
 		return
 	var drive = me.self_drive
+	if "--recorder" in OS.get_cmdline_user_args():
+		await _recorder(main, me, car, drive, ring)
+		print("SELFDRIVE RECORDER: ", "PASS" if failures == 0 else "FAIL")
+		get_tree().quit(0 if failures == 0 else 2)
+		return
 	var wrong := 0
 	var motorways := {}
 	var other := 0
@@ -371,3 +377,80 @@ func _pass_slower(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) ->
 		_check(car.health >= 300 and lead.health >= 300 and me.self_drive == drive and speed > 15.0, "nobody touched, still driving")
 		lead.queue_free()
 		await get_tree().create_timer(1.0).timeout
+
+
+# Same physical sedan and ring as the cruise check. Hold a real pedestrian
+# in the lane, then introduce a solid barrier inside the braking distance.
+func _recorder(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) -> void:
+	var rec = main.drive_recorder
+	rec.folder = "res://.test/drive_%d" % Time.get_ticks_usec()
+	var spot := _ring_ahead(main, car, drive, ring, 28.0)
+	var person: Node = main.spawn_entity({"id": "base:pedestrian", "xform": spot,
+		"path": [spot.origin], "transient": true, "armed": false})
+	person._stop_left = 90.0
+	for i in 60 * 15:
+		await get_tree().physics_frame
+		if not rec.events.is_empty() or me.self_drive == null:
+			break
+	var saw_person := false
+	var passed := false
+	for frame in rec.frames:
+		passed = passed or frame.mode == "PASS"
+		for item in frame.near:
+			saw_person = saw_person or item.type == "person"
+	print("RECORDER pedestrian ", rec.frames.back(), " events ", rec.events)
+	_check(saw_person and not passed and drive.state == "WAIT", "pedestrian seen, waiting without passing")
+	_check(rec.events.any(func(e): return e.event == "stuck"), "stuck marked")
+	person.queue_free()
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if car.linear_velocity.length() >= 10.0 or me.self_drive == null:
+			break
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(10, 2, 0.4)
+	wall.add_child(shape)
+	main.add_child(wall)
+	wall.global_transform = car.global_transform
+	wall.global_position += car.global_basis.z * 4.5
+	wall.rotate_y(0.25)
+	print("RECORDER before impact ", rec.frames.back())
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if me.self_drive == null:
+			break
+	print("RECORDER after impact ", rec.frames.back(), " events ", rec.events)
+	_check(rec.events.any(func(e): return e.event == "collision"), "collision marked")
+	_check(rec.frames.any(func(f): return f.near.any(func(n): return n.type == "wall")), "wall in corridor")
+	if me.self_drive:
+		Input.action_press("drive_back")
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_release("drive_back")
+	_check(rec.events.back().event == "takeover", "pedal takeover marked")
+	var report: String = rec.copy_report()
+	print(report)
+	rec.reap(true)
+	var triggers := []
+	for file in DirAccess.get_files_at(rec.folder):
+		var data = JSON.parse_string(FileAccess.get_file_as_string(rec.folder.path_join(file)))
+		if data != null:
+			triggers.append(data.trigger)
+			_check(not data.frames.is_empty() and data.frames.back().s - data.frames.front().s <= 60.0,
+				"bounded %s save" % data.trigger)
+	_check("collision" in triggers and "stuck" in triggers and "requested" in triggers, "independent JSON saves")
+	_check(report.length() < 700 and report.replace("km/h", "").find("/") == -1 and report.find("\\") == -1,
+		"short local report (%d characters)" % report.length())
+	_check(rec.frames.size() >= 190 and rec.frames.size() <= 210, "ten samples a second")
+	# Advance the recorder clock in a separate instance to exercise rollover without
+	# waiting for a second trip. Never alter the saved road evidence.
+	var history = preload("res://core/drive_recorder.gd").new()
+	history.folder = rec.folder.path_join("rollover")
+	history.begin()
+	for i in 650:
+		history.tick(drive, Vector3.ZERO, 0.1)
+	history.reap(true)
+	_check(history.frames.size() >= 599 and history.frames.size() <= 601 and history.frames.front().s >= 5.0,
+		"rolling minute (%d samples)" % history.frames.size())
+	print("RECORDER cost ", rec.total_us, " us total, ", rec.peak_us, " us peak over ", rec.clock, " s")
