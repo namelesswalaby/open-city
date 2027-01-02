@@ -1,0 +1,17 @@
+id,x,z,angle_deg,road_a,road_b,kind,speed_mph,radius_for_speed_m,each_side_m,cuts_in_m,radius_30mph_m,radius_20mph_m,in_the_way
+HC001,-9650.0,-9650.0,90,row_-6_1,col_-6_1,country,45,216.71,216.71,89.77,76.2,26.21,"Nothing built within 4 km. The old highway passes 163 m away, farther than the curve cuts in (90 m)."
+HC002,-9650.0,4750.0,90,col_-6_1,row_3_1,country,45,216.71,216.71,89.77,76.2,26.21,field and trees only; nothing built
+HC003,-3250.0,-3250.0,90,col_-2_1,row_-2_1,country,45,216.71,216.71,89.77,76.2,26.21,field only; nothing built
+HC004,-3250.0,9550.0,90,col_-2_2,row_6_1,country,45,216.71,216.71,89.77,76.2,26.21,field and trees only; nothing built
+HC005,-1650.0,6350.0,90,col_-1_2,row_4_1,country,45,216.71,216.71,89.77,76.2,26.21,The raised bank of a bridge (oxgate_arm_row_4_1_fill_east) and the river 334 m off. A full curve does not fit without moving the bridge bank.
+HC006,-50.0,9550.0,90,col_0_2,row_6_2,country,45,216.71,216.71,89.77,76.2,26.21,field and trees only; nothing built
+HC007,3150.0,-3250.0,90,col_2_1,row_-2_2,country,45,216.71,216.71,89.77,76.2,26.21,field only; nothing built
+HC008,3150.0,3150.0,90,row_2_2,col_2_2,country,45,216.71,216.71,89.77,76.2,26.21,open ground; nothing built
+HC009,4750.0,1550.0,90,row_1_2,col_3_2,country,45,216.71,216.71,89.77,76.2,26.21,open ground; nothing built
+HC010,6350.0,-1650.0,90,col_4_2,row_-1_2,country,45,216.71,216.71,89.77,76.2,26.21,field only; nothing built
+HC011,7950.0,-3250.0,90,row_-2_2_east,col_5_1_south,country,45,216.71,216.71,89.77,76.2,26.21,field only; nothing built
+HC012,9550.0,-9650.0,90,row_-6_1,col_6_1,country,45,216.71,216.71,89.77,76.2,26.21,field and trees only; nothing built
+HC013,9550.0,-4850.0,90,col_6_1,row_-3_2,country,45,216.71,216.71,89.77,76.2,26.21,trees only; nothing built
+HC014,9550.0,-1650.0,90,row_-1_2,col_6_2,country,45,216.71,216.71,89.77,76.2,26.21,field and trees only; nothing built
+HC015,9550.0,9550.0,90,col_6_2_south,row_6_2,country,45,216.71,216.71,89.77,76.2,26.21,trees only; nothing built
+HC074,-3350.0,1550.0,90,main_roads[17],row_1_1,street,45,216.71,216.71,89.77,76.2,26.21,"Four lots (squares -33,13; -33,14; -34,13; -34,14) and the next junction 100 m away. Needs a slower, tighter curve."
