@@ -12,6 +12,9 @@ def tangent(a, b):
 def line(run, end):
     start = run[-1]
     length = math.dist(start, end)
+    if length < 1e-6:
+        run[-1] = end
+        return
     count = max(1, round(length / 27))
     assert length / count >= 20, (start, end)
     for i in range(1, count):
@@ -90,3 +93,10 @@ def apply(m):
                           run=[[round(x, 4), round(z, 4)] for x, z in fields],
                           speed=13.4, lane_width=3.5, shoulder=.3))
     column["run"] = column["run"][junction:]
+
+    # Turn into the existing approach 100 m east of the bridge's last corner.
+    river = curve([(-1650, 4750), (-1650, 4900), (-1880, 5120), (-1870, 5390),
+                   (-1525, 5730), (-1525, 6350), (-1650, 6350)], 125)
+    shape(m, river, [(430, 3.3), (1210, -2.2), (1410, -0.8)])
+    ways["col_-1_2"].update(run=[[round(x, 4), round(z, 4)] for x, z in river],
+                            speed=13.4, lane_width=3.5, shoulder=.3)
