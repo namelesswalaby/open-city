@@ -487,6 +487,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--bodyshapes` (`body_shapes`; `tools/body_shapes.gd`): Whether a person's drawn body is ever worked out on the spot; `--draw-bodies --map=base:region`.
 - `--beams` (`beams`; `tools/beams.gd`): Whether one car's broken headlamp stays that car's, and how often a beam's mesh is read back from the card; host and guest.
 - `--shaderplaces` (`shader_places`; `tools/shader_places.gd`): Whether the engine's places for per-instance shader values last over the whole of Oxgate; `--map=base:region`.
+- `python3 tools/shop_goods.py --map=region` or `--map=city` checks the placed displays with the same data as the game check. Generated signs require the game. On the region `--break=wrong` and `--break=default` must flag Strickland Guitars.
 - `--shopgoods` (`tools/shop_goods.gd`, `tools/shop_goods.json`): compare signs and displays in every placed shop on `base:region` and `base:city`. `--shopgoods-break=wrong` and `--shopgoods-break=default` must fail on the region. Use `--shopgoods-play --map=base:region --rule=base:money=1` to check the two guitars, a short purse, the charge and the end of a session. With a guest, add `--shopgoods-guest` on the host and use `--shopgoods-play --map=base:region` on the guest.
 - `--shopfronts` (`shopfronts`, `shopfronts_region`; `tools/shopfronts.gd`): Item 284, a shop's sign follows who runs it, Megacorp's house style or a family's own.
 - `--sitpeople` (`sitpeople`; `tools/sit_people.gd`): People sit, objects job 4 (core/npc.gd, core/seats.gd).
