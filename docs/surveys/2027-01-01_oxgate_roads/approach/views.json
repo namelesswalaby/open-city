@@ -1,0 +1,56 @@
+[
+  {
+    "name": "west_approach",
+    "at": [
+      -8050,
+      1.2,
+      4050
+    ],
+    "hour": 13,
+    "settle": 6,
+    "from": [
+      -8052,
+      1.2,
+      3800
+    ],
+    "rules": {
+      "base:traffic": 0
+    }
+  },
+  {
+    "name": "college",
+    "at": [
+      -4850,
+      1.2,
+      6750
+    ],
+    "hour": 13,
+    "settle": 6,
+    "from": [
+      -4852,
+      1.2,
+      6400
+    ],
+    "rules": {
+      "base:traffic": 0
+    }
+  },
+  {
+    "name": "north_row",
+    "at": [
+      -4250,
+      1.2,
+      6350
+    ],
+    "hour": 13,
+    "settle": 6,
+    "from": [
+      -4400,
+      1.2,
+      6352
+    ],
+    "rules": {
+      "base:traffic": 0
+    }
+  }
+]

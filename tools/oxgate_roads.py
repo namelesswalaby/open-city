@@ -144,6 +144,9 @@ def widen(m):
             elif wide:
                 lane, shoulder = wide
                 piece.update(lane_width=lane, shoulder=shoulder)
+            # Give the through routes priority at the field crossings.
+            if label in ('west_approach', 'north_row'):
+                piece['rank'] = 2
             pieces.append(piece)
             start = stop
         assert start == len(run)-1
@@ -156,6 +159,20 @@ def widen(m):
 
 # The arm's generator also uses these names for its banks and bridge fills.
 WIDE_ROADS = {
+    "col_-6_1": (1, [
+        (850, "col_-6_1", False), (None, "west_boundary", True)]),
+    "col_-5_1": (1, [
+        (750, "west_north", False), (4850, "west_approach", True),
+        (5050, "west_gate", (4.0, 1.1)), (None, "col_-5_1", False)]),
+    "col_-3_1": (1, [
+        (750, "col_-3_1", False), (None, "east_feeder", True)]),
+    "col_-3_2": (1, [
+        (7050, "school_road", True), (7250, "school_gate", (4.0, 1.1)),
+        (7450, "school_verge", (3.75, .7)), (None, "col_-3_2", False)]),
+    "row_4_1": (0, [
+        (-5650, "row_4_1", False), (-5450, "north_verge", (3.75, .7)),
+        (-5250, "north_gate", (4.0, 1.1)), (-2150, "north_row", True),
+        (None, "county_bridge", False)]),
     "col_-4_2": (1, [
         (750, "state_north", False), (4050, "state_fields", True),
         (4550, "state_bridge", False), (5350, "state_south", True),

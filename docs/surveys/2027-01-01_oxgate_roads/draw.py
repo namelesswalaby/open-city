@@ -4,10 +4,15 @@ import cmath
 import json
 import math
 import random
+import subprocess
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-data = json.loads((HERE.parents[2] / "mods/base/maps/region.json").read_text())
+built = "--built" in sys.argv
+map_path = "mods/base/maps/region.json"
+data = json.loads(subprocess.check_output(["git", "show", "291e144b6:"+map_path],
+                                         cwd=HERE.parents[2]))
 ways = {w["name"]: [complex(*p[:2]) for p in w["run"]] for w in data["ways"]}
 grid = data["heights"]["rows"]
 ox, oz = data["heights"]["origin"]
@@ -161,7 +166,7 @@ def map_sheet():
     sheet = Image.new("RGB",(2640,1790),paper)
     pen = ImageDraw.Draw(sheet)
     label(pen,(62,65),"Oxgate  /  Country roads",54,ink,True)
-    label(pen,(2575,65),"SOUTH-WEST     •     1 JAN 2027     /     PLAN",23,gray,True,"rm")
+    label(pen,(2575,65),"SOUTH-WEST     •     1 JAN 2027     /     "+("BUILT" if built else "PLAN"),23,gray,True,"rm")
     scale = .132
     def xy(p):
         return round((p.real+10300)*scale), round((p.imag-100)*scale)
@@ -212,7 +217,34 @@ def map_sheet():
         a = 160 if z in (4750,6350,7950) else 160j
         line([p-a,p+a],paper,13)
         line([p-a,p+a],ink,6)
+    if built:
+        actual = json.loads((HERE.parents[2] / map_path).read_text())
     for proposed,left in [(False,62),(True,1348)]:
+        if built and proposed:
+            panel = base.copy()
+            d = ImageDraw.Draw(panel)
+            for w in actual["ways"]:
+                if w["kind"] != "country":
+                    continue
+                lane = w.get("lane_width",3.5)
+                color = fast if lane==4.25 else "#f0b343" if lane>3.5 else gray
+                if w["speed"]==13.4:
+                    color = slow
+                line([complex(*p[:2]) for p in w["run"]],color,7 if lane>3.5 else 5)
+            for name,p in [("West fields",-8770+2500j),("East fields",-4010+3700j),
+                           ("River fields",-2370+5060j),("Boat launch",-3960+9240j),
+                           ("Truck road",-5620+4460j),("State highway",-6050+2230j),
+                           ("Oxgate",-6940+7410j),("West Ox",-9230+7350j)]:
+                label(d,xy(p),name,24,ink,True,"mm",4)
+            label(d,xy(-5970+2520j),"x = −6450",20,ink,False,"mm",3)
+            d.line([(33,72),(33,26)],ink,4)
+            d.polygon([(33,19),(22,42),(44,42)],ink)
+            label(d,(33,89),"N",20,ink,True,"mm")
+            d.line([(34,1290),(166,1290)],ink,4)
+            label(d,(100,1269),"1 km",21,ink,True,"mm",2)
+            sheet.paste(panel,(left,179))
+            label(pen,(left,139),"Built on the branch",34,slow,True)
+            continue
         panel = base.copy()
         d = ImageDraw.Draw(panel)
         for name in fixed:
@@ -264,6 +296,16 @@ def map_sheet():
         label(d,(x+66,y-21),"1 km",21,ink,True,"mm",2)
         sheet.paste(panel,(left,179))
         label(pen,(left,139),"Today" if not proposed else "Proposed",34,ink if not proposed else slow,True)
+    if built:
+        for x,c,s in [(62,fast,"Fast   4.25 m lanes  +  1.5 m shoulders"),
+                      (785,slow,"Slow   3.5 m lanes  +  0.3 m edges"),
+                      (1430,gray,"Existing widths"),(1970,"#f0b343","Town approach")]:
+            pen.line([(x,1578),(x+52,1578)],c,7)
+            label(pen,(x+68,1578),s,24,ink,True)
+        label(pen,(62,1644),"The truck road stays direct. Both roads still reach the boat ramp at (−3250, 9550).",28,ink,True)
+        label(pen,(62,1714),"Blue sections narrow at bridge approaches. Gold marks the intermediate widths into town.",24,gray)
+        sheet.save(HERE/"as_built.png")
+        return
     for x,c,s in [(62,fast,"Fast   4.25 m lanes  +  1.5 m shoulders"),
                   (785,slow,"Slow   3.5 m lanes  +  0.3 m edges"),
                   (1430,gray,"Town streets"),(1770,"#f0b343","Town taper"),
@@ -393,6 +435,6 @@ def seat(name,station):
     canvas.save(HERE/("seat_fast.png" if wide else "seat_slow.png"))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and not built:
     seat("North shelf",135)
     seat("West fields",2340)
