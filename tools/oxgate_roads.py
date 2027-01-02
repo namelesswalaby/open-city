@@ -78,3 +78,15 @@ def apply(m):
     m["ways"].append(dict(shelf, name="row_1_1_lots", run=shelf["run"][feeder:]))
     shelf.update(run=[[round(x, 4), round(z, 4)] for x, z in west_end]
                  + shelf["run"][join+1:feeder+1], lane_width=4.25, shoulder=1.5)
+
+    # The field end moves to the nearest grid corner. The bridge, college
+    # frontage and the road down to the launch keep their own places.
+    column = ways["col_-2_2"]
+    junction = column["run"].index([-3250, 4750])
+    fields = curve([(-3450, 3050), (-3450, 3240), (-3110, 3550), (-3050, 3840),
+                    (-3310, 4180), (-3250, 4560), (-3250, 4750)], 200)
+    shape(m, fields, [(420, 3.6), (750, -1.0), (900, -1.5), (1080, -3.5), (1640, 3.2)])
+    m["ways"].append(dict(column, name="east_fields", look=[],
+                          run=[[round(x, 4), round(z, 4)] for x, z in fields],
+                          speed=13.4, lane_width=3.5, shoulder=.3))
+    column["run"] = column["run"][junction:]

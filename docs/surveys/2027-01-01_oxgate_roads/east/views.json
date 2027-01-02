@@ -1,0 +1,38 @@
+[
+  {
+    "name": "east_fields",
+    "at": [
+      -3250,
+      0,
+      3800
+    ],
+    "hour": 13,
+    "settle": 6,
+    "from": [
+      -3720,
+      190,
+      3250
+    ],
+    "rules": {
+      "base:traffic": 0
+    }
+  },
+  {
+    "name": "lane",
+    "from": [
+      -3448,
+      1.2,
+      3140
+    ],
+    "at": [
+      -3410,
+      1.2,
+      3350
+    ],
+    "settle": 6,
+    "hour": 13,
+    "rules": {
+      "base:traffic": 0
+    }
+  }
+]
