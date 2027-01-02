@@ -94725,6 +94725,20 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** Continue with the North shelf. Preserve both road ends at the boat launch in the southern piece.
 
+## Iteration 1223 (2027-01-01 21:05): The North shelf takes a broad bend into the fields
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1141.
+
+[North shelf, with pictures and runs](docs/surveys/2027-01-01_oxgate_roads/north/report.md). The first 4,850 m of row_1_1 now have 4.25 m lanes and 1.5 m shoulders. The old narrow road into the lots starts at the feeder at x −4850. The generator keeps the town bend.
+
+**Checked.** WAY_SMOOTH and the quick south-west section passed. Whole-map road, earth and ramp failures match the baseline. The first eastbound drive reached the pin but went 7.53 m off centre after waiting at the west crossing. The first westbound drive stalled on the straight after 23 stretches. Further drives with live traffic covered all 96 stretches in each direction, with a maximum offset of 2.29 m. The lot approach passed eastbound. Both issues remain intermittent. The traffic-free run passed westbound.
+
+**Not verified.** The cause of the two live failures, westbound lot approach, Windows and guest.
+
+**Backlog.** East fields, the river bend and the approach to the boat launch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

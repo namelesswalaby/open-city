@@ -69,7 +69,12 @@ func run() -> void:
 	if drive == null:
 		finish(false, "N did not engage")
 		return
+	car.body_entered.connect(func(other: Node):
+		if other.get("def_id") != null:
+			print("OXGATE_CONTACT ", other.get("def_id"), " at ", car.global_position, " ", drive.state))
 	var seen := {}
+	var peak_at := spawn
+	var wheel_limit: float = road.width * 0.5 + road.get("shoulder", 0.0)
 	var start_health: float = car.health
 	var longest := 0.0
 	var metres := 0.0
@@ -81,15 +86,25 @@ func run() -> void:
 		previous = pos
 		var hit: Dictionary = city.on_road(pos)
 		if not hit.is_empty():
-			longest = maxf(longest, hit.off)
+			if hit.off > longest:
+				longest = hit.off
+				peak_at = pos
+				if longest > wheel_limit:
+					print("OXGATE_EDGE ", frame, " ", pos, " ", drive.state, " ", longest)
 			if keys.has(hit.ends[0]) and keys.has(hit.ends[1]):
 				seen[mini(keys.find(hit.ends[0]), keys.find(hit.ends[1]))] = true
 		if frame % 1800 == 0:
 			print("OXGATE_TRIP ", frame, " ", pos, " ", drive.state, " ", seen.size())
+			if drive.state == "WAIT":
+				var lead = drive.get("_ahead")
+				print("OXGATE_WAIT room ", drive.get("_room"), " solid ", city.solid_at(pos + car.global_basis.z * 10.0),
+					" lead ", lead.get("def_id") if is_instance_valid(lead) else "none",
+					" at ", lead.global_position if is_instance_valid(lead) else Vector3.ZERO)
 		if me.self_drive == null:
 			break
 	var gap := pin.distance_to(car.global_position)
 	var result := "%s %s %.0f m, %d/%d stretches, %.1f m from pin, max offset %.2f m, health %.0f to %.0f" % [
 		name_of_road, drive.ended, metres, seen.size(), keys.size()-1, gap, longest, start_health, car.health]
+	print("OXGATE_PEAK ", peak_at)
 	finish(drive.ended == "Waypoint reached" and gap < 18.0 and seen.size() == keys.size()-1
-		and longest < road.width * 0.5 + road.get("shoulder", 0.0) and car.health >= start_health, result)
+		and longest < wheel_limit and car.health >= start_health, result)

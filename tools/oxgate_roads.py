@@ -68,3 +68,13 @@ def apply(m):
                    (3250, 1.0), (3490, 3.4)])
     ways["row_2_1"].update(run=[[round(x,4),round(z,4)] for x,z in run],
                             speed=13.4,lane_width=3.5,shoulder=.3)
+
+    # Keep the direct line east of the feeder and the turn into the lots.
+    shelf = ways["row_1_1"]
+    west_end = curve([(-9650, 1550), (-9430, 1550), (-9040, 1710),
+                      (-8660, 1710), (-8260, 1550), (-8050, 1550)], 650)
+    join = shelf["run"].index([-8050, 1550])
+    feeder = shelf["run"].index([-4850, 1550])
+    m["ways"].append(dict(shelf, name="row_1_1_lots", run=shelf["run"][feeder:]))
+    shelf.update(run=[[round(x, 4), round(z, 4)] for x, z in west_end]
+                 + shelf["run"][join+1:feeder+1], lane_width=4.25, shoulder=1.5)
