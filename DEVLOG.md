@@ -94823,6 +94823,51 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** Continue the Oxgate country roads in pieces.
 
+## Iteration 1230 (2027-01-01 19:12): record the last minute of self-drive
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1148 (its runs were made on 0.1.1139, on a branch from 291e144b6).
+
+**What a player sees.** Copy self-drive report sits beside Copy lag report. It copies a short summary and saves a JSON file in the game's local self_drive folder. Starting another drive starts a fresh minute. The old continuous CSV is replaced by snapshots on collision, five seconds below 0.5 m/s outside traffic stops or loading waits, or a request. Turning off N or taking the pedals marks a takeover. The last trace stays available after handover.
+
+**What changed.** The recorder takes the actual target, mode, reason and pedals at 10 Hz. It queries a 6 m wide, 30 m long corridor from the nose toward the target. Distances are to actor centres or the nearest point on a wall box. Other shapes use cached local bounds. It tracks new side contacts each physics step, excluding ground normals and the car's own children. The file writer runs on a worker. Only fixed labels and numbers are saved. The controller still chooses the same inputs.
+
+**Verified.**
+- Host load with baking off. LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7996a94bf3, with --audio-driver --bake=off --log-file ... Dummy)
+- Ring, base:region, traffic off, seed 716, sedan, baking off, --recorder. SELFDRIVE RECORDER: PASS (run 0c5324d447)
+- Read: the pedestrian stopped the sedan at (-264.53, 8.92, -3382.82). At 10.0 s it was in WAIT, 0.054 m/s, full brake, zero steering. The driving rays measured 3.0 m to the person. The recorder measured 3.31 m to the centre. The first stuck event was at 10.07 s. The person was removed and the sedan resumed.
+- Read: a solid angled barrier placed 4.5 m ahead at about 10 m/s caused a collision at 12.23 s. At 12.3 s and still at 20 s the car was in WAIT with a zero ray gap, zero steering, zero gas and full brake. The second stuck event was at 17.32 s. The player took over with the brake.
+- Read: the request saved 201 samples in 20 seconds. The separate clock rollover retained 600 samples. The summary was 406 characters. The recorder used 17.988 ms in total over 1,200 physics steps, 0.015 ms per step on average, peak 0.200 ms. File serialization is outside this measurement.
+- Moving car on the ring, baking off. SELFDRIVE PASS: PASS (run 9339f7acd9, with --audio-driver --bake=off --log-file ... Dummy)
+
+**Why it happens.** In self_drive.gd, _sense gives a pedestrian a braking distance but only a VehicleBody3D can become _ahead. Both passing paths require that vehicle. The stationary path also requires a 6.5 to 14 m gap and a clear same-direction lane. At the wall the gap forces the speed limit to zero. step returns STOP before applying its calculated steering. The collision changes the physical car but starts no recovery manoeuvre. The car can only resume when the obstruction clears or the driver intervenes.
+
+**Not verified.** Windowed clipboard and layout, guests, dense traffic cost and contacts that never appear in the local physics state. The incident test used a placed barrier and a stationary pedestrian on the real road. An earlier check mistook the slash in km/h for a path and failed. The privacy check now allows that unit. The moving-car run exposed an unavailable 3D distance call on non-box shapes. The recorder now uses cached shape bounds.
+
+**Backlog.** Pedestrian avoidance and crash recovery remain separate driving decisions.
+
+## Iteration 1231 (2027-01-01 21:58): Fugitive floors the gas below its target speed
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1149 (its runs were made on 0.1.1139, on the recorder at 8b6bac1aa).
+
+**What a player sees.** With self-drive on, J cycles Steady, Fugitive, Careful. Fugitive replaces In a hurry. It floors the gas below the current target speed, even just short of it. The target still accounts for bends, traffic, signals, wet roads and the end of the route.
+
+**What changed.** The self-drive profile overrides the name and opts into full throttle. The shared traffic driver keeps its old settings. The profile test counts partial pedal commands in the recorder over the same 16 seconds on the ring.
+
+**Verified.**
+- Baseline with the new profile check, before the change. SELFDRIVE PROFILES: FAIL (run 8e1fdb505a, with --audio-driver --bake=off --log-file ... Dummy, old name and 117 partial commands in 161 powered samples)
+- Three profiles, real region, seed 716, traffic and baking off. SELFDRIVE PROFILES: PASS (run b9a1540192, with --audio-driver --bake=off --log-file ... Dummy)
+- Read: Fugitive gave full throttle on all 124 powered samples. In the last four seconds it averaged 38.7 m/s, against 30.7 for Steady and 25.2 for Careful. The sedan finished with 300 health.
+- Host load, baking off. LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 97e4e6723c, with --audio-driver --bake=off --log-file ... Dummy)
+- Slower moving car, baking off. SELFDRIVE PASS: PASS (run fb81eafc16, with --audio-driver --bake=off --log-file ... Dummy)
+
+**Not verified.** Windowed display, guest driving or wet road play.
+
+**Backlog.** Pedestrian avoidance and crash recovery remain separate driving decisions.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

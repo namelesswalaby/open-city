@@ -411,7 +411,8 @@ func _slot_of(event: InputEvent) -> int:
 func _stop_drive(reason: String) -> void:
 	if self_drive == null:
 		return
-	self_drive.sample(_main, reason)
+	if reason == "Manual control" or reason == "Self-drive off":
+		_main.drive_recorder.mark("takeover", reason, self_drive.car)
 	self_drive = null
 	if _main and not dead:
 		_main.toast(reason)
@@ -434,7 +435,8 @@ func _toggle_drive() -> void:
 	assist.releasing_throttle = Input.is_action_pressed("drive_fwd")
 	auto_move = false
 	var mode := ("Cruising" if assist.target == null else "Driving to waypoint") + ("  ·  " + assist.profile_name if assist.profile_name != "" else "")
-	_main.toast(mode + ("  ·  recording" if assist.record(_main) else "  ·  log unavailable"))
+	_main.drive_recorder.begin()
+	_main.toast(mode + "  ·  recording")
 
 
 ## The next of self-drive's ways of driving, at once if it is driving, else for the next time.
@@ -960,7 +962,7 @@ func _physics_process(delta: float) -> void:
 					throttle = controls.x
 					steer = controls.y
 					braking = controls.z
-					self_drive.sample(_main)
+					_main.drive_recorder.tick(self_drive, controls, delta)
 					if self_drive.ended == "Waypoint reached":
 						_main.map_view.clear_waypoint(true)
 					if self_drive.ended != "":

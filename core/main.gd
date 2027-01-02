@@ -417,6 +417,9 @@ func _ready() -> void:
 		var t: String = watchdog.copy_text()
 		toast("The game's last %d lines are copied: paste them into your message to us (no folders or names in them)" % Watchdog.KEEP)
 		return t
+	options_panel.copy_drive = func():
+		var report := drive_recorder.copy_report()
+		toast("No self-drive recording yet" if report.is_empty() else "Self-drive report copied and recording requested")
 	options_panel.copy_lag = func() -> String:
 		var t: String = lag_recorder.copy_text()
 		toast("The worst lag moments are copied: paste them into your message to us (no folders or names in them)")
@@ -2812,7 +2815,11 @@ func request_teleport(x: float, z: float) -> void:
 ## the "day length" rule sets, or (both off) stands still. It moves the "time of day" rule,
 ## so everything that reads the hour, and every guest, follows.
 var _clock_owed := 0.0
+var drive_recorder := preload("res://core/drive_recorder.gd").new()
+
+
 func _process(delta: float) -> void:
+	drive_recorder.reap()
 	_sun_frame(delta)
 	if not in_game or not multiplayer.is_server():
 		return
@@ -4391,6 +4398,7 @@ func leave_to_title(note: String = "") -> void:
 
 ## The world is left or the game closes (before anything in it is freed): no body is still being worked out on another thread.
 func _exit_tree() -> void:
+	drive_recorder.reap(true)
 	Bodies.finish()
 
 
