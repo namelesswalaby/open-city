@@ -139,8 +139,11 @@ def widen(m):
                                  if low <= look["within"][axis] <= high]
                 if not piece["look"]:
                     del piece["look"]
-            if wide:
+            if wide is True:
                 piece.update(lane_width=4.25, shoulder=1.5)
+            elif wide:
+                lane, shoulder = wide
+                piece.update(lane_width=lane, shoulder=shoulder)
             pieces.append(piece)
             start = stop
         assert start == len(run)-1
@@ -153,6 +156,11 @@ def widen(m):
 
 # The arm's generator also uses these names for its banks and bridge fills.
 WIDE_ROADS = {
+    "col_-4_2": (1, [
+        (750, "state_north", False), (4050, "state_fields", True),
+        (4550, "state_bridge", False), (5350, "state_south", True),
+        (5550, "state_gate", (4.0, 1.1)), (5750, "state_verge", (3.75, .7)),
+        (None, "col_-4_2", False)]),
     "row_3_1": (0, [
         (-7350, "truck_west", True), (-6750, "truck_long", False),
         (-4350, "truck_middle", True), (-3850, "truck_arch", False),
