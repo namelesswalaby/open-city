@@ -1,0 +1,39 @@
+{
+  "name": "West Ox Utility Truck",
+  "model": "models/west_ox_utility_vehicle.glb",
+  "blood": "",
+  "glass_sound": "sounds/glass.wav", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
+  "debris_time": 40,
+  "debris_mass": 15,
+  "doors": ["door_fl", "door_fr", "door_rl", "door_rr"],
+  "crash": {
+    "front": ["bumper_f", "headlight_l", "headlight_r", "bonnet", "windscreen"],
+    "back":  ["bumper_r", "taillight_l", "taillight_r", "boot", "rear_window"],
+    "left":  ["door_fl", "door_rl", "wheel_fl", "wheel_rl"],
+    "right": ["door_fr", "door_rr", "wheel_fr", "wheel_rr"]
+  },
+  "near": { "headlight_l": 400, "headlight_r": 400, "taillight_l": 400, "taillight_r": 400, "windscreen": 400, "rear_window": 400, "bumper_f": 110, "bumper_r": 110 },
+  "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
+  "parts": {
+    "chassis":     { "scale": 1.0 },
+    "steering_wheel": { "scale": 1.0 },
+    "bonnet":      { "scale": 0.8, "health": 95 },
+    "boot":        { "scale": 0.5, "health": 95 },
+    "door_fl":     { "scale": 0.6, "health": 105 },
+    "door_fr":     { "scale": 0.6, "health": 105 },
+    "door_rl":     { "scale": 0.6, "health": 105 },
+    "door_rr":     { "scale": 0.6, "health": 105 },
+    "bumper_f":    { "scale": 0.3, "health": 45 },
+    "bumper_r":    { "scale": 0.3, "health": 45 },
+    "windscreen":  { "scale": 0.4, "health": 40, "glass": true },
+    "rear_window": { "scale": 0.4, "health": 40, "glass": true },
+    "headlight_l": { "scale": 0.2, "health": 10 },
+    "headlight_r": { "scale": 0.2, "health": 10 },
+    "taillight_l": { "scale": 0.2, "health": 10 },
+    "taillight_r": { "scale": 0.2, "health": 10 },
+    "wheel_fl":    { "scale": 0.3, "health": 125 },
+    "wheel_fr":    { "scale": 0.3, "health": 125 },
+    "wheel_rl":    { "scale": 0.3, "health": 125 },
+    "wheel_rr":    { "scale": 0.3, "health": 125 }
+  }
+}

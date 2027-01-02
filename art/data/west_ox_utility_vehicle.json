@@ -1,0 +1,322 @@
+{
+  "bytes": 162944,
+  "triangles_drawn": 998,
+  "surfaces_drawn": 24,
+  "triangles_solid": 0,
+  "vertices_drawn": 1912,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 57934,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      0.13,
+      0.235,
+      0.301
+    ],
+    "headlight": [
+      1,
+      1,
+      1
+    ],
+    "taillight": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_utility_vehicle",
+  "file": "mods/base/models/west_ox_utility_vehicle.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop supply truck. 3.10 m wheelbase, 1.68 m track, 0.40 m tyres.",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.32
+      ],
+      "triangles": 476,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.84,
+        -1.55,
+        0.4
+      ],
+      "triangles": 80,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.95,
+        -1.05,
+        0.78
+      ],
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.84,
+        1.55,
+        0.4
+      ],
+      "triangles": 80,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "door_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.95,
+        -0.045,
+        0.78
+      ],
+      "triangles": 22,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.84,
+        -1.55,
+        0.4
+      ],
+      "triangles": 80,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.95,
+        -1.05,
+        0.78
+      ],
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.84,
+        1.55,
+        0.4
+      ],
+      "triangles": 80,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "door_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.95,
+        -0.045,
+        0.78
+      ],
+      "triangles": 22,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1.05,
+        1.19
+      ],
+      "triangles": 12,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "boot",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.4,
+        0.57
+      ],
+      "triangles": 14,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.45,
+        0.48
+      ],
+      "triangles": 10,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.45,
+        0.48
+      ],
+      "triangles": 10,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.74,
+        -2.45,
+        0.855
+      ],
+      "triangles": 2,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.8400000000000001,
+        2.45,
+        0.8500000000000001
+      ],
+      "triangles": 2,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.74,
+        -2.45,
+        0.855
+      ],
+      "triangles": 2,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.8400000000000001,
+        2.45,
+        0.8500000000000001
+      ],
+      "triangles": 2,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1.05,
+        1.19
+      ],
+      "triangles": 2,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1,
+        1.19
+      ],
+      "triangles": 2,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "steering_wheel",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.4,
+        -0.55,
+        1.09
+      ],
+      "triangles": 28,
+      "roles": [
+        "paint"
+      ]
+    }
+  ],
+  "size_m": [
+    2.28,
+    5.12,
+    2.12
+  ],
+  "tint_mask": "paint alpha 1 body, 0.5 roof, 0 untinted"
+}
