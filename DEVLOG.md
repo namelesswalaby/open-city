@@ -94699,6 +94699,130 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** The roundabouts' traffic. The Road Stop itself moves up beside the exit; walaby picked that on 2027-01-01.
 
+## Iteration 1221 (2027-01-01 20:01): Oxgate country roads, drawings for review
+
+*Written by Codex, on the Mac.*
+
+[Plan and two driver's views](docs/surveys/2027-01-01_oxgate_roads/plan.md). Five lines in the south-west, with a straight truck route and thirteen proposed changes to the ground. Drawing only. The game map is untouched.
+
+**Checked.** The drawing script passed its join, curve, sampled clearance, grade and slow-road profile checks. The proposed West Ox shortcut crossed the river and was dropped. The river road now curves into the existing bridge approach.
+
+**Not verified.** Game grading, sight lines, site access, traffic, self-drive and map checks await construction.
+
+**Backlog.** Await review. West fields first if approved.
+
+## Iteration 1222 (2027-01-01 20:35): West Fields winds over the rise north of Oxgate
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1140.
+
+[West Fields, before and after](docs/surveys/2027-01-01_oxgate_roads/west/report.md). The map maker moves the crossing at x −8050 south 300 m. The 4,049 m road has two 3.5 m lanes, 0.3 m shoulders and a speed of 13.4 m/s. A lift on the final climb took out two short reversals.
+
+**Checked.** Both directions of the traffic drive passed, 153 stretches each with full health. WAY_SMOOTH passed with five turns on West Fields. FOREST_STREETS and the quick section passed. The full section passed R1 and R3. R2 flagged seven existing town junctions. Whole-map WAYS, EARTH and RAMPS repeated their baseline faults. The city fixture WAYTRAFFIC failed off the ring. See the report for the checks and pictures.
+
+**Not verified.** Windows, guest and physical sight distance.
+
+**Backlog.** Continue with the North shelf. Preserve both road ends at the boat launch in the southern piece.
+
+## Iteration 1223 (2027-01-01 21:05): The North shelf takes a broad bend into the fields
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1141.
+
+[North shelf, with pictures and runs](docs/surveys/2027-01-01_oxgate_roads/north/report.md). The first 4,850 m of row_1_1 now have 4.25 m lanes and 1.5 m shoulders. The old narrow road into the lots starts at the feeder at x −4850. The generator keeps the town bend.
+
+**Checked.** WAY_SMOOTH and the quick south-west section passed. Whole-map road, earth and ramp failures match the baseline. The first eastbound drive reached the pin but went 7.53 m off centre after waiting at the west crossing. The first westbound drive stalled on the straight after 23 stretches. Further drives with live traffic covered all 96 stretches in each direction, with a maximum offset of 2.29 m. The lot approach passed eastbound. Both issues remain intermittent. The traffic-free run passed westbound.
+
+**Not verified.** The cause of the two live failures, westbound lot approach, Windows and guest.
+
+**Backlog.** East fields, the river bend and the approach to the boat launch.
+
+## Iteration 1224 (2027-01-01 21:23): East Fields climbs to the truck road
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1142.
+
+[East Fields climbs to the truck road](docs/surveys/2027-01-01_oxgate_roads/east/report.md). The field end moved to the nearest grid corner. The bridge and college approach keep their alignment. The southbound traffic drive passed all 70 stretches and ARM_BRIDGES passed. Two small cuts on the descent brought the profile from five turns to three.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1225 (2027-01-01 21:37): River Fields curves into County Bridge
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1143.
+
+[River Fields curves into County Bridge](docs/surveys/2027-01-01_oxgate_roads/river/report.md). The slow road curves into the existing approach at (−1650,6350). The arm and bridge checks passed. The southbound sedan drove all 71 stretches with traffic. The final profile has two turns.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1226 (2027-01-01 21:54): The winding lake approach keeps the boat launch
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1144.
+
+[The winding lake approach keeps the boat launch](docs/surveys/2027-01-01_oxgate_roads/launch/report.md). Both road ends still reach the launch. Restoring the last 100 m cleared the bank check. OXGATE_WATER, OXGATE_LAKESIDE, ARM_BRIDGES and OXGATE_COLLEGE_BLOCKS passed. The drive covered all 101 stretches. Six contact events in a queue at z 8357 left the sedan at full health.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1227 (2027-01-01 22:09): The truck road keeps its direct line and widens between bridges
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1145.
+
+[The truck road keeps its direct line and widens between bridges](docs/surveys/2027-01-01_oxgate_roads/truck/report.md). The centreline and bridge decks are unchanged. The new sections use 4.25 m lanes and 1.5 m shoulders. The generator assigns the bridge looks, cut indices and arm references to their sections. The arm and bridge checks passed. Three traffic drives passed all 80 widened stretches.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1228 (2027-01-01 22:17): The state road narrows on the approach to Oxgate
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1146.
+
+[The state road narrows on the approach to Oxgate](docs/surveys/2027-01-01_oxgate_roads/state/report.md). The state road keeps its line and narrows over two 200 m sections. The highway, arm and bridge checks passed. Four southbound traffic drives passed all 45 stretches.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1229 (2027-01-01 22:40): The last five Oxgate approaches and their crossings
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1147.
+
+[The last five Oxgate approaches and their crossings](docs/surveys/2027-01-01_oxgate_roads/approach/report.md). The five road centrelines are unchanged. The open sections are wide, with stepped approaches to town. The west approach and north row now take priority at their crossings. The first drives recorded a collision and a queue timeout. Both reruns passed. The full section still fails R2 at the same seven town junctions. The linked report includes the built map.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

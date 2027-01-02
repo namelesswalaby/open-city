@@ -1,0 +1,38 @@
+[
+  {
+    "name": "shelf_entry",
+    "at": [
+      -9250,
+      1.2,
+      1550
+    ],
+    "hour": 13,
+    "settle": 6,
+    "from": [
+      -9540,
+      1.2,
+      1552
+    ],
+    "rules": {
+      "base:traffic": 0
+    }
+  },
+  {
+    "name": "lane",
+    "from": [
+      -9485,
+      1.2,
+      1556
+    ],
+    "at": [
+      -9380,
+      1.2,
+      1575
+    ],
+    "hour": 13,
+    "settle": 6,
+    "rules": {
+      "base:traffic": 0
+    }
+  }
+]

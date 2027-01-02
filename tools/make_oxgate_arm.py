@@ -48,6 +48,7 @@ MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 RING = os.path.join(ROOT, "docs", "cards", "data", "oxgate_ring.json")
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import oxgate_roads
 import make_oxgate_arm_bridges  # noqa: E402  (which roads a bridge carries over the arm)
 import check_earth as E  # noqa: E402  (the land between corners, as the game makes it, and a line's inside)
 
@@ -320,6 +321,7 @@ def earthworks(H, rivers):
     for name in NATURAL:
         line = closed(name, land)
         mine = [n for r in roads() for n in (r["way"], r["name"])] + [b["way"] for b in make_oxgate_arm_bridges.BRIDGES if make_oxgate_arm_bridges.active(b)]
+        mine += [part for road in mine for part in oxgate_roads.arm_ways(road)[1:]]
         own = {"ways": list(dict.fromkeys(mine))} if name == NORTH and mine else {}      # (the roads that end at its banks, and those a bridge carries over it)
         out.append(dict({"name": works_name(name), "kind": "works", "face": FACES[name], "bare": True, "levels": [{"how": "cut", "y": BED, "line": line}]}, **own))
         out.append(dict({"name": works_name(name) + "_roll", "kind": "works", "face": ROLL_FACE, "bare": True, "levels": [{"how": "cut", "y": ROLL_Y, "line": line}]}, **own))
@@ -380,8 +382,8 @@ def fills(made, land):
             levels.append(step(d, e, FILL_FACE, min(deck(d), deck(e)) - 0.05))
             d = e
         name = "%s_fill_%s" % (b["name"].replace("_bridge", ""), end)
-        out.append({"name": name, "kind": "works", "face": FILL_FACE, "bare": True, "ways": [b["way"]], "levels": levels})
-        out.append({"name": name + "_roll", "kind": "works", "face": ROLL_FACE, "bare": True, "ways": [b["way"]],
+        out.append({"name": name, "kind": "works", "face": FILL_FACE, "bare": True, "ways": oxgate_roads.arm_ways(b["way"]), "levels": levels})
+        out.append({"name": name + "_roll", "kind": "works", "face": ROLL_FACE, "bare": True, "ways": oxgate_roads.arm_ways(b["way"]),
                     "levels": [dict(step(H, far, ROLL_FACE + FILL_FACE, ROLL_Y), how="cut")]})
     return out
 
