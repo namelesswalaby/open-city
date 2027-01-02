@@ -40,10 +40,7 @@ func mod_roots() -> Array:
 	# A build keeps its mods loose beside the program. Its pack may hold a mods/ folder too
 	# (the models that block scenes are assembled from), which is not a place to look for mods.
 	var roots: Array = []
-	if OS.has_feature("editor"):
-		roots.append("res://mods")
-	else:
-		roots.append(OS.get_executable_path().get_base_dir().path_join("mods"))
+	roots.append(preload("res://core/install.gd").mods_dir())
 	roots.append("user://mods")
 	# --mod-root=<folder>: one more place to look, after the others, for this run only (a mod kept
 	# outside the game's folder; tools/mod.py's scratch mod, which no other copy then sees).

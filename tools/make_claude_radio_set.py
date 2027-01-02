@@ -46,8 +46,8 @@ Run:  python tools/make_claude_radio_set.py              render everything to .t
                                                          (off the air since 2026-12-06, when her station merged into this one)
       python tools/make_claude_radio_set.py install      copy what is in .test/radio_set/ into the station and write station.json
 
-The stories Claudia and Claude tell together (tools/make_story.py) take the places of some of the
-host's lines; write_station() puts them in, and checks that talk and song take turns.
+The story tool can replace host lines when stories are enabled. The current programme uses the host lines.
+write_station() checks that talk and song take turns.
 """
 import copy, json, os, shutil, sys
 
@@ -420,7 +420,7 @@ def station_tracks(station=STATION, spoken=None):
     for i, song in enumerate(C.SONGS):                                   # the first edition, its own line before each song but the first
         if i > 0:
             out.append(("host_%02d.ogg" % (i + 1), None, "Claude, between songs", "Claude Radio"))
-        out.append((song["file"] + ".ogg", None, song["title"], "Claude"))
+        out.append((song["file"] + ".ogg", None, song["title"], song.get("by", "Claude")))
     return make_story.place(out, station, spoken or make_story.SPOKEN)
 
 
@@ -449,15 +449,14 @@ def write_station(station=STATION, spoken=None, tag=True):
         print("SET: FAIL, not in the station's folder: %s" % ", ".join(missing))
         return 1
     about = ("A programme that goes round: a set of %d pieces in two acts (tools/make_claude_radio_set.py), then the first edition's %d (tools/make_claude_radio.py), "
-             "all written and played by a machine, with its host between them, and now and then, in a host's place, a story of the making told by Claudia and Claude "
-             "(tools/make_story.py). " % (len(SONGS), len(C.SONGS))) + C.WHO["credit"]
+             "all written and played by a machine, with its host between them. " % (len(SONGS), len(C.SONGS))) + C.WHO["credit"]
     listed = []
     for n, _, t, by in tracks:
         entry = {"file": n, "title": t, "by": by}
         entry.update(make_story.fields(n, spoken) if n.startswith("story_") else {})
         listed.append(entry)
     with open(os.path.join(station, "station.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"name": "Claude Radio", "off_air": True, "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
+        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
         f.write("\n")
     on = {n for n, _, _, _ in tracks}
     with open(os.path.join(station, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:
@@ -465,7 +464,7 @@ def write_station(station=STATION, spoken=None, tag=True):
                 "To use your own voice: record a line dry (16 or 24 bit PCM) to tools/radio_voice/claude_radio/ under the name given here in brackets, then run\n"
                 "python tools/make_claude_radio_set.py host  and  install  (the set's lines), or  python tools/make_claude_radio.py host  (the first edition's).\n"
                 "The words are in tools/make_claude_radio_set.py, tools/make_claude_radio_4.py and tools/make_claude_radio.py (HOST).\n"
-                "The stories told by Claudia and Claude are in tools/radio_talk/stories/; a line below marked (off the air) has a story in its place.\n")
+                "The stories in tools/radio_talk/stories/ are off the air.\n")
         f.write("\nhost_round.ogg (before %s) [set_host_round.wav]\n%s\n" % (SONGS[0]["title"], ROUND))
         for i, song in enumerate(SONGS):
             name = "host_set_%02d.ogg" % (i + 1)

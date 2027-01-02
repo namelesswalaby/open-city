@@ -82,10 +82,10 @@ KEPT = {
     "mods/base/radio/claude_radio/host_01.ogg":
         "the first edition's first host line, off the air since the set's last line leads into First Light "
         "(host_script.txt); tools/make_claude_radio.py writes it again whenever the first edition is made",
-    "mods/base/radio/claude_radio/host_02.ogg":
-        "a host line off the air, a story in its place (host_script.txt); written again by tools/make_claude_radio.py",
-    "mods/base/radio/claude_radio/host_13.ogg":
-        "a host line off the air, a story in its place (host_script.txt); written again by tools/make_claude_radio.py",
+    "mods/base/radio/claude_radio/story_001.ogg":
+        "archived story, off the air because it names a person",
+    "mods/base/radio/claude_radio/story_002.ogg":
+        "archived story, off the air because it mentions development machines",
 }
 
 HOST_VOICE = "the host's voice is Piper's en_US-norman-medium made a robot's (tools/radio_talk/claude.json)"

@@ -4963,19 +4963,33 @@ func _radio_checks() -> Dictionary:
 		if listed and (again.get("index", -1) != 0 or absf(float(again.get("at", -1.0)) - 0.5) > 0.01):
 			out["wraps"] = false
 	out["ms"] = radio.stats["load_ms"]
-	# (walaby, 2026-12-23: Claude Radio is off the dial, "supposed to be removed in favor for the remix tracks".
-	# Until then the check here held the base game to that one station, its host's lines and songs taking turns.)
+	# Claude Radio is back at 103.5. Count the optional music mod separately.
 	var on_air := {"claude": radio.stations.keys().filter(func(id): return "claud" in str(id).to_lower() or "claud" in str(radio.stations[id]["name"]).to_lower()), "songs": 0, "talk": 0}
+	on_air["mod_songs"] = 0
 	for id: String in radio.stations:
 		for t: Dictionary in radio.stations[id]["tracks"]:
 			on_air["talk" if t["kind"] == "hosts" else "songs"] += 1
+			if id.begins_with("namelesswalaby:") and t["kind"] == "music":
+				on_air["mod_songs"] += 1
 	out["on_air"] = on_air
 	# Shuffle, tried on a made-up station of five tracks.
-	radio.stations["test:shuffle"] = {"order": "shuffle", "tracks": [{}, {}, {}, {}, {}]}
+	var test_id := "test:shuffle"
+	var tracks: Array = []
+	for n in 5:
+		tracks.append({"title": str(n)})
+	radio.stations[test_id] = {"order": "shuffle", "tracks": tracks, "gain_db": 0.0}
+	radio._lengths[test_id] = [1.0, 2.0, 3.0, 4.0, 5.0]
+	radio._streams[test_id] = [null, null, null, null, null]
 	var orders: Dictionary = {}
 	var before: Array = []
 	for cycle in 40:
 		var order: Array = radio.order_for("test:shuffle", cycle)
+		var start := 15.0 * cycle
+		for index: int in order:
+			var playing: Dictionary = radio.what_is_on(test_id, start + 0.5)
+			if playing.get("index", -1) != index or playing.get("at", -1.0) != 0.5:
+				out["shuffles"] = false
+			start += float(radio._lengths[test_id][index])
 		var sorted_copy: Array = order.duplicate()
 		sorted_copy.sort()
 		if sorted_copy != [0, 1, 2, 3, 4] or order != radio.order_for("test:shuffle", cycle):
@@ -4986,8 +5000,32 @@ func _radio_checks() -> Dictionary:
 		before = order
 	if orders.size() < 10:
 		out["shuffles"] = false
-	radio.stations.erase("test:shuffle")
+	radio.forget_station(test_id)
+	radio.stations.erase(test_id)
 	return out
+
+
+## Shared by the full autotest and the focused radio drive.
+func check_radio_stations() -> bool:
+	var air := _radio_checks()
+	var timetable: bool = air["stations"] >= 2 and air["tracks"] >= 4 and air["unread"] == 0 and air["shortest"] > 10.0 and air["in_order"] and air["wraps"] and air["shuffles"] and air["no_repeat"]
+	_check("radio stations are folders of audio in a mod: %d stations, %d tracks, %.0f s of music read in %d ms; each plays its tracks round the clock in order, and a shuffled station takes a different order each time round (%s)" % [air["stations"], air["tracks"], air["seconds"], air["ms"],
+			" ".join(["in_order", "wraps", "shuffles", "no_repeat"].map(func(k): return "%s %s" % [k, "yes" if air[k] else "NO"]))],
+		timetable)
+	var on_air: Dictionary = air["on_air"]
+	var claude: Dictionary = radio.stations.get("base:claude_radio", {})
+	var notice: Dictionary = radio.stations.get("example:open_frequency", {})
+	var dial_ok: bool = (on_air["claude"] == ["base:claude_radio"] and "base:claude_radio" in radio.dial and claude.get("dial") == 103.5
+		and claude.get("tracks", []).size() == 70 and on_air["songs"] >= 8
+		and "example:open_frequency" in radio.dial and notice.get("dial") == 88.1 and notice.get("tracks", []).size() == 1
+		and notice["tracks"][0]["kind"] == "hosts")
+	_check("Claude Radio is on the dial at 103.5 and Claudia's station is off it (%s), with %d songs and %d spoken pieces" % [on_air["claude"], on_air["songs"], on_air["talk"]],
+		dial_ok)
+	var mod_ok := true
+	if not Mods.dir_of("namelesswalaby").is_empty():
+		mod_ok = on_air["mod_songs"] >= 8
+		_check("the music mod supplies %d songs of its own" % on_air["mod_songs"], mod_ok)
+	return timetable and dial_ok and mod_ok
 
 
 ## Host-side pass/fail lines that tools/test.ps1 reads.
@@ -5396,13 +5434,7 @@ func _checks() -> void:
 		and at.get("first_set", "") == "base:car" and at.get("keys", false) and int(at.get("parked", 0)) == 3 and at.get("readout_hidden", false)
 		and not glide.is_empty() and float(glide["fell"]) < 20.0 and float(glide["fell"]) > -10.0 and float(glide["went"]) > 100.0 and absf(float(glide["bank"])) < 3.0 and float(glide["lift"]) > 0.7 and not glide["stalled"] and glide["controls"] == Vector3.ZERO
 		and _aircraft_seen().contains("controls=(2.0, 2.0, -1.0) propeller=blur elevator=0.20 aileron_l=-0.09 aileron_r=0.09"))
-	var air := _radio_checks()
-	_check("radio stations are folders of audio in a mod: %d stations, %d tracks, %.0f s of music read in %d ms; each plays its tracks round the clock in order, and a shuffled station takes a different order each time round (%s)" % [air["stations"], air["tracks"], air["seconds"], air["ms"],
-			" ".join(["in_order", "wraps", "shuffles", "no_repeat"].map(func(k): return "%s %s" % [k, "yes" if air[k] else "NO"]))],
-		air["stations"] >= 2 and air["tracks"] >= 4 and air["unread"] == 0 and air["shortest"] > 10.0 and air["in_order"] and air["wraps"] and air["shuffles"] and air["no_repeat"])
-	var on_air: Dictionary = air["on_air"]
-	_check("neither Claude Radio nor Claudia's station is on the dial (%s), and there is music on it: %d songs, %d spoken pieces" % [on_air["claude"], on_air["songs"], on_air["talk"]],
-		on_air["claude"].is_empty() and on_air["songs"] >= 8)
+	check_radio_stations()
 	var bot_radio: Dictionary = combat_test.get("bot_radio", {})
 	_check("a car's radio comes on when a player first gets in, the driver can retune it, and nobody else can (the bot's car: %s; refused %d)" % [bot_radio, radio.stats["refused"]],
 		radio.stations.has(str(bot_radio.get("left_on", ""))) and bot_radio.get("left_on", "") != bot_radio.get("own", "") and radio.stats["tunes"] >= 2 and radio.stats["refused"] >= 1)

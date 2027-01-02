@@ -11,24 +11,30 @@
 # project's own .godot folder, which an open editor is using, is never touched.
 # Needs the export templates for your Godot version (Editor > Manage Export Templates).
 # Then it checks the build: it starts with no window and in a window, the two-copy test
-# passes on it, and a guest run from the project can join a host run from the build.
+# passes on it, and a guest run from the build can join a host run from the build.
 # Usage:  powershell -File tools/build.ps1 [-Zip] [-NoCheck | -HeadlessCheck] [-Port 24565]
 param(
-    [string]$Godot = "G:\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe",
+    [string]$Godot = "godot.windows.opt.tools.64.exe",
     [ValidateRange(1,65535)][int]$Port = 24565,
     [switch]$HeadlessCheck,  # only the two single-copy boots after export
     [string]$RoomScript,     # optional shared Windows slot check for single-copy runs
     [switch]$Zip,        # also write .test/build/OpenCity-windows.zip
+    [string]$Songs,
+    [switch]$NoSongs,
     [switch]$NoCheck     # make the build and stop
 )
+. (Join-Path $PSScriptRoot '_pack_radio.ps1')
+Test-RadioTar
+$songMark = if ($NoSongs) { " no songs" } else { "" }
 . (Join-Path $PSScriptRoot '_platform.ps1')
+if (-not (Test-Path $Godot) -and (Get-Command $Godot -ErrorAction SilentlyContinue)) { $Godot = (Get-Command $Godot).Source }
 if (-not (Test-Path $Godot)) { "Godot was not found at $Godot. Pass yours:  -Godot `"C:\path\to\godot.exe`""; exit 1 }
 if ($NoCheck -and $HeadlessCheck) { throw "Choose either -NoCheck or -HeadlessCheck" }
 if ($RoomScript -and -not ($HeadlessCheck -or $NoCheck)) { throw "Shared slot requires single-copy mode" }
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test"
 $src = Join-Path $out "build_src"
-$dst = Join-Path $out "build\OpenCity"
+$dst = Join-Path $out "build\OpenCity$songMark"
 $logs = Join-Path $out "build_logs"
 foreach ($d in $src, $dst) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
 New-Item -ItemType Directory -Force $src, $dst, $logs | Out-Null
@@ -38,6 +44,7 @@ function Say($ok, $what) {
     "BUILD " + $(if ($ok) { "ok" } else { "FAIL" }) + ": $what"
 }
 function Run($exe, $name, $arguments, $seconds, [switch]$Shown) {
+    if ($arguments -notcontains "--audio-driver") { $arguments = @("--audio-driver", "Dummy") + $arguments }
     $o = Join-Path $logs "$name.log"; $e = Join-Path $logs "$name.err"
     if ($RoomScript) {
         $limit = (Get-Date).AddMinutes(10)
@@ -67,7 +74,7 @@ Copy-Item (Join-Path $proj "project.godot"), (Join-Path $proj "icon.svg"), (Join
 # Loose scenes and scripts also load other scenes, scripts, signs, sounds and models
 # by res:// path. Some paths are assembled at runtime. Import the whole resource tree
 # alongside core/, including its sidecars. Broadcast tracks are played from loose files.
-robocopy (Join-Path $proj "mods") (Join-Path $src "mods") /E /XD radio off_air /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy (Join-Path $proj "mods") (Join-Path $src "mods") /E /XD radio off_air namelesswalaby /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Could not stage mod resources" }
 $preset = Join-Path $src "export_presets.cfg"
 # all_resources covers the imported resources. FileAccess also reads raw JSON.
@@ -89,7 +96,9 @@ if (-not $made) {
 }
 
 # 3. The game's content, loose, beside the program. Without the files the editor makes for itself.
-robocopy (Join-Path $proj "mods") (Join-Path $dst "mods") /E /XF *.import *.uid /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy (Join-Path $proj "mods") (Join-Path $dst "mods") /E /XD namelesswalaby /XF *.import *.uid /NFL /NDL /NJH /NJS /NP | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "Could not copy loose mods" }
+Install-Radio $dst (& git -C $proj rev-parse HEAD)
 $modFiles = @(Get-ChildItem (Join-Path $dst "mods") -Recurse -File)
 Say ($modFiles.Count -gt 50) ("mods/ is beside the program as loose files: {0} files, {1:n0} MB" -f $modFiles.Count, (($modFiles | Measure-Object Length -Sum).Sum / 1MB))
 
@@ -123,7 +132,7 @@ The game's own licence is not settled yet.
 $all = @(Get-ChildItem $dst -Recurse -File)
 "BUILD note: the build is {0} files, {1:n0} MB, in {2}" -f $all.Count, (($all | Measure-Object Length -Sum).Sum / 1MB), $dst
 if ($Zip) {
-    $zipPath = Join-Path $out "build\OpenCity-windows.zip"
+    $zipPath = Join-Path $out "build\OpenCity-windows$songMark.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     Compress-Archive -Path $dst -DestinationPath $zipPath
     "BUILD note: zipped to {0}, {1:n0} MB" -f $zipPath, ((Get-Item $zipPath).Length / 1MB)
@@ -170,14 +179,33 @@ $bad | Select-Object -First 5 | ForEach-Object { "   " + $_.Substring(0, [math]:
 $test | Where-Object { $_ -like 'MISMATCHES*' -or $_ -like 'ERRORS*' } | ForEach-Object { "   $_" }
 
 # 8. Somebody with the build hosts; somebody running the project from the editor joins.
-$h = Start-Process $exe -ArgumentList '--headless','--','--host',"--port=$Port",'--dump=14' -RedirectStandardOutput (Join-Path $logs "mix_host.log") -RedirectStandardError (Join-Path $logs "mix_host.err") -PassThru @hide
-Start-Sleep -Seconds 2
-$g = Start-Process $Godot -ArgumentList '--headless','--path',$proj,'--','--join=127.0.0.1',"--port=$Port",'--dump=9' -RedirectStandardOutput (Join-Path $logs "mix_guest.log") -RedirectStandardError (Join-Path $logs "mix_guest.err") -PassThru @hide
-$h.WaitForExit(40000) | Out-Null; $g.WaitForExit(15000) | Out-Null
-if (-not $h.HasExited) { $h.Kill() }; if (-not $g.HasExited) { $g.Kill() }
-$mm = "" + (Get-Content (Join-Path $logs "mix_guest.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'MODCHECK*' } | Select-Object -First 1)
-$seen = @(Get-Content (Join-Path $logs "mix_guest.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'DUMP *' }).Count
-Say ($mm -like 'MODCHECK ok*' -and $seen -gt 100) "a guest run from the project joins a host run from the build and has the same mods: [$mm], the guest listed $seen objects"
+# The guest writes its lists after nine seconds and stays until the host quits.
+# Allow 200 seconds for loading, then time to write both lists before the host leaves.
+$hostLog = Join-Path $logs "mix_host.log"
+$h = Start-Process $exe -ArgumentList '--headless','--audio-driver','Dummy','--','--host',"--port=$Port",'--map=base:region','--dump=240' -RedirectStandardOutput $hostLog -RedirectStandardError (Join-Path $logs "mix_host.err") -PassThru @hide
+$null = $h.Handle
+$joined = $false
+$mm = ""
+$seen = 0
+try {
+    $deadline = (Get-Date).AddSeconds(200)
+    while (-not $h.HasExited -and (Get-Date) -lt $deadline) {
+        if (Select-String -Path $hostLog -Pattern '^HOSTING ' -Quiet) {
+            # The guest uses the same staged loose mods as the host.
+            $guest = Run $exe "mix_guest" @('--headless','--audio-driver','Dummy','--','--join=127.0.0.1',"--port=$Port",'--map=base:region','--dump=9') 280
+            $mm = "" + ($guest.lines | Where-Object { $_ -like 'MODCHECK*' } | Select-Object -First 1)
+            $seen = @($guest.lines | Where-Object { $_ -like 'DUMP *' }).Count
+            $joined = $guest.done -and $guest.bad.Count -eq 0 -and $h.WaitForExit(30000) -and $h.ExitCode -eq 0
+            break
+        }
+        Start-Sleep -Milliseconds 100
+    }
+} finally {
+    if (-not $h.HasExited) { $h.Kill(); $h.WaitForExit() }
+}
+$hostErrors = @(Select-String -Path $hostLog,(Join-Path $logs "mix_host.err") -Pattern 'ERROR|Parse Error')
+$both = Select-String -Path $hostLog -Pattern '^LOAD .*players=2$' -Quiet
+Say ($joined -and $hostErrors.Count -eq 0 -and $both -and $mm -eq 'MODCHECK ok' -and $seen -gt 100 -and ($guest.lines -match '^LOAD .*players=2$')) "a guest run from the build joins a host run from the build and has the same mods: [$mm], the guest listed $seen objects"
 
 # 9. The build moved somewhere else (a folder with a space in its name), with a new mod
 # dropped into its mods folder: one small JSON file that adds one thing to spawn.
@@ -189,12 +217,16 @@ $new = Join-Path $moved "mods\dropped_in"
 New-Item -ItemType Directory -Force (Join-Path $new "props") | Out-Null
 '{ "id": "dropped_in", "name": "Dropped in by tools/build.ps1", "version": "1" }' | Set-Content (Join-Path $new "mod.json") -Encoding ascii
 '{ "name": "Test Cube", "shape": "box", "size": [1, 1, 1], "color": "#40c0ff", "mass": 5 }' | Set-Content (Join-Path $new "props\test_cube.json") -Encoding ascii
-$before = 0; if ($mods -match '(\d+) spawnable') { $before = [int]$Matches[1] }
-$r = Run (Join-Path $moved "OpenCity.exe") "moved" @('--headless','--','--host',"--port=$Port",'--dump=8') 120
-$m2 = "" + ($r.lines | Where-Object { $_ -like 'Mods:*' } | Select-Object -First 1)
-$after = 0; if ($m2 -match '(\d+) spawnable') { $after = [int]$Matches[1] }
+$r = Run (Join-Path $moved "OpenCity.exe") "moved" @('--headless','--audio-driver','Dummy','--','--host',"--port=$Port",'--map=base:region','--dump=8') 240
+$m2 = "" + ($r.lines | Where-Object { $_ -like 'Mods:* loaded,*' } | Select-Object -First 1)
+$counts = '^Mods: (\d+) loaded, (\d+) spawnable things, \d+ maps, 0 refused, from '
+$before = [regex]::Match($mods, $counts)
+$after = [regex]::Match($m2, $counts)
+$added = $before.Success -and $after.Success -and
+    [int]$after.Groups[1].Value -eq [int]$before.Groups[1].Value + 1 -and
+    [int]$after.Groups[2].Value -eq [int]$before.Groups[2].Value + 1
 $objects = @($r.lines | Where-Object { $_ -like 'DUMP *' }).Count
-Say ($r.done -and $r.bad.Count -eq 0 -and $objects -gt 100 -and $m2 -like 'Mods: 3 loaded*' -and $after -eq $before + 1) "moved to a folder with a space in its name and given a new mod, it loads it: [$m2], $objects objects, $($r.bad.Count) errors"
+Say ($r.done -and $r.bad.Count -eq 0 -and $objects -gt 100 -and $added -and $m2.Contains(($moved -replace '\\','/') + '/mods') -and ($r.lines -contains "MAP base:region")) "moved to a folder with a space in its name and given a new mod, it loads it: [$m2], $objects objects, $($r.bad.Count) errors"
 $r.bad | Select-Object -First 8 | ForEach-Object { "   $_" }
 Remove-Item (Split-Path -Parent $moved) -Recurse -Force
 
