@@ -1,0 +1,70 @@
+"""Oxgate country roads, from the January 1 survey. Metres east and south."""
+import math
+
+from country_curves import _arc
+
+
+def tangent(a, b):
+    length = math.dist(a, b)
+    return tuple((y-x)/length for x, y in zip(a, b))
+
+
+def line(run, end):
+    start = run[-1]
+    length = math.dist(start, end)
+    count = max(1, round(length / 27))
+    assert length / count >= 20, (start, end)
+    for i in range(1, count):
+        run.append(tuple(x+(y-x)*i/count for x,y in zip(start,end)))
+    run.append(end)
+
+
+def curve(points, radius):
+    """Use the county's tangent arcs. Keep the two junction leads square."""
+    run = [points[0]]
+    for a, b, c in zip(points, points[1:], points[2:]):
+        _, arc = _arc(b, tangent(b,a), tangent(b,c), radius)
+        line(run, arc[0])
+        run.extend(arc[1:])
+    line(run, points[-1])
+    return run
+
+
+def shape(m, run, rolls):
+    """Feather the crests and hollows into the 100 m ground grid."""
+    heights = m["heights"]
+    ox, oz = heights["origin"]
+    rows = heights["rows"]
+    at = [0.]
+    for a,b in zip(run,run[1:]):
+        at.append(at[-1]+math.dist(a,b))
+    for station, rise in rolls:
+        i = next(i for i,s in enumerate(at) if s > station)
+        a,b = run[i-1:i+1]
+        dx,dz = tangent(a,b)
+        x = a[0]+dx*(station-at[i-1])
+        z = a[1]+dz*(station-at[i-1])
+        for j in range(math.floor(z/100)-3, math.floor(z/100)+4):
+            for k in range(math.floor(x/100)-3, math.floor(x/100)+4):
+                u,v = 100*k-50-x,100*j-50-z
+                along = abs(u*dx+v*dz)/200
+                across = abs(u*dz-v*dx)/220
+                if along < 1 and across < 1:
+                    weight = (1+math.cos(math.pi*along))*(1+math.cos(math.pi*across))/4
+                    rows[j-oz][k-ox] += rise*weight
+
+
+def apply(m):
+    ways = {w["name"]:w for w in m["ways"]}
+    west = curve([(-9650,3150),(-9490,3150),(-9250,2880),(-8990,2830),
+                  (-8600,3280),(-8240,3450),(-8050,3450)],240)
+    east = curve([(-8050,3450),(-7870,3450),(-7600,3700),(-7280,3690),
+                  (-7040,3010),(-6760,3010),(-6610,3150),(-6450,3150)],210)
+    run = west+east[1:]
+    assert [-8050,3450] in ways["col_-5_1"]["run"]
+    # Lift the shoulder of the last climb to carry it over the natural
+    # dip between the hollow and the crown without a second reversal.
+    shape(m, run, [(460, 3.8), (1150, -3.3), (2200, 4.2), (2780, -3.5),
+                   (3250, 1.0), (3490, 3.4)])
+    ways["row_2_1"].update(run=[[round(x,4),round(z,4)] for x,z in run],
+                            speed=13.4,lane_width=3.5,shoulder=.3)

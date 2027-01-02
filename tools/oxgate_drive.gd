@@ -1,0 +1,95 @@
+extends Node
+## Drive one surveyed road with the actual player, pin and N.
+## godot --headless --fixed-fps 60 --path . tools/oxgate_drive.tscn -- --solo --map=base:region --trip=row_2_1 --no-capture
+## Add --reverse for the opposite direction. Keep traffic on.
+
+func _ready() -> void:
+	Net.no_capture = true
+	call_deferred("run")
+
+
+func finish(ok: bool, message: String) -> void:
+	print("OXGATE_DRIVE: ", "PASS " if ok else "FAIL ", message)
+	get_tree().quit(0 if ok else 1)
+
+
+func run() -> void:
+	var main := get_parent()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	var me: Node = main.local_player()
+	var city: Node = main.city
+	var name_of_road := "row_2_1"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--trip="):
+			name_of_road = arg.get_slice("=", 1)
+	var road: Dictionary = {}
+	for w: Dictionary in city.ways.list:
+		if w.name == name_of_road:
+			road = w
+	if road.is_empty():
+		finish(false, "missing " + name_of_road)
+		return
+	var keys: Array = road["keys"].duplicate()
+	if "--reverse" in OS.get_cmdline_user_args():
+		keys.reverse()
+	var a: Vector3 = city.corner_pos(keys[0])
+	var b: Vector3 = city.corner_pos(keys[1])
+	var along := ((b - a) * Vector3(1, 0, 1)).normalized()
+	var side := along.cross(Vector3.UP)
+	var spawn := a.lerp(b, 0.58) + side * float(city.ways.lane_offset(road, 1))
+	spawn.y = city.road_height(keys[0], keys[1], spawn.x, spawn.z) + 0.9
+	me.global_position = spawn + side * 2.3
+	city.refresh(true)
+	for frame in 1800:
+		if city.ground_ready(spawn):
+			break
+		await get_tree().physics_frame
+	await get_tree().create_timer(1.3).timeout
+	var xf := Transform3D(Basis(Vector3.UP, atan2(along.x, along.z)), spawn)
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": xf, "transient": true})
+	await get_tree().create_timer(0.75).timeout
+	me.global_position = car.global_position + side * 2.3
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	await get_tree().create_timer(0.5).timeout
+	if me.vehicle != car:
+		finish(false, "could not enter sedan")
+		return
+	if me.cam == null:
+		me.make_view()
+	var pin: Vector3 = city.corner_pos(keys[-1]).lerp(city.corner_pos(keys[-2]), 0.35)
+	main.map_view.set_waypoint(pin)
+	var n := InputEventKey.new()
+	n.keycode = KEY_N
+	n.physical_keycode = KEY_N
+	n.pressed = true
+	me._unhandled_input(n)
+	var drive = me.self_drive
+	if drive == null:
+		finish(false, "N did not engage")
+		return
+	var seen := {}
+	var start_health: float = car.health
+	var longest := 0.0
+	var metres := 0.0
+	var previous := car.global_position
+	for frame in 60 * 600:
+		await get_tree().physics_frame
+		var pos: Vector3 = car.global_position
+		metres += pos.distance_to(previous)
+		previous = pos
+		var hit: Dictionary = city.on_road(pos)
+		if not hit.is_empty():
+			longest = maxf(longest, hit.off)
+			if keys.has(hit.ends[0]) and keys.has(hit.ends[1]):
+				seen[mini(keys.find(hit.ends[0]), keys.find(hit.ends[1]))] = true
+		if frame % 1800 == 0:
+			print("OXGATE_TRIP ", frame, " ", pos, " ", drive.state, " ", seen.size())
+		if me.self_drive == null:
+			break
+	var gap := pin.distance_to(car.global_position)
+	var result := "%s %s %.0f m, %d/%d stretches, %.1f m from pin, max offset %.2f m, health %.0f to %.0f" % [
+		name_of_road, drive.ended, metres, seen.size(), keys.size()-1, gap, longest, start_health, car.health]
+	finish(drive.ended == "Waypoint reached" and gap < 18.0 and seen.size() == keys.size()-1
+		and longest < road.width * 0.5 + road.get("shoulder", 0.0) and car.health >= start_health, result)

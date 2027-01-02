@@ -94711,6 +94711,20 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** Await review. West fields first if approved.
 
+## Iteration 1222 (2027-01-01 20:35): West Fields winds over the rise north of Oxgate
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1140.
+
+[West Fields, before and after](docs/surveys/2027-01-01_oxgate_roads/west/report.md). The map maker moves the crossing at x −8050 south 300 m. The 4,049 m road has two 3.5 m lanes, 0.3 m shoulders and a speed of 13.4 m/s. A lift on the final climb took out two short reversals.
+
+**Checked.** Both directions of the traffic drive passed, 153 stretches each with full health. WAY_SMOOTH passed with five turns on West Fields. FOREST_STREETS and the quick section passed. The full section passed R1 and R3. R2 flagged seven existing town junctions. Whole-map WAYS, EARTH and RAMPS repeated their baseline faults. The city fixture WAYTRAFFIC failed off the ring. See the report for the checks and pictures.
+
+**Not verified.** Windows, guest and physical sight distance.
+
+**Backlog.** Continue with the North shelf. Preserve both road ends at the boat launch in the southern piece.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
