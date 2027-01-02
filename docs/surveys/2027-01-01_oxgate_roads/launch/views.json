@@ -1,0 +1,38 @@
+[
+  {
+    "name": "launch",
+    "at": [
+      -3400,
+      0,
+      8810
+    ],
+    "hour": 13,
+    "settle": 6,
+    "from": [
+      -3920,
+      210,
+      8270
+    ],
+    "rules": {
+      "base:traffic": 0
+    }
+  },
+  {
+    "name": "lane",
+    "from": [
+      -3252,
+      1.2,
+      8250
+    ],
+    "at": [
+      -3340,
+      1.2,
+      8450
+    ],
+    "settle": 6,
+    "hour": 13,
+    "rules": {
+      "base:traffic": 0
+    }
+  }
+]

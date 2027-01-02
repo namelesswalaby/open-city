@@ -100,3 +100,14 @@ def apply(m):
     shape(m, river, [(430, 3.3), (1210, -2.2), (1410, -0.8)])
     ways["col_-1_2"].update(run=[[round(x, 4), round(z, 4)] for x, z in river],
                             speed=13.4, lane_width=3.5, shoulder=.3)
+
+    # The draw to the lake starts at the end of both roads. Keep that
+    # junction, the height of its corner, and the straight western approach.
+    launch = curve([(-3250, 8150), (-3250, 8310), (-3590, 8580), (-3620, 8800),
+                    (-3330, 9080), (-3250, 9320), (-3250, 9550)], 160)
+    # The final 100 m is the launch bank’s original clear approach.
+    launch = launch[:-5] + [(-3250, 9450), (-3250, 9550)]
+    shape(m, launch, [(400, 3.5), (1030, -3.3), (1240, -0.65)])
+    join = column["run"].index([-3250, 8150])
+    column["run"] = column["run"][:join] + [[round(x, 4), round(z, 4)] for x, z in launch]
+    column.update(speed=13.4, lane_width=3.5, shoulder=.3)
