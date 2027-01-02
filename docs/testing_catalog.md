@@ -474,6 +474,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--ridecheck` (`ridecheck`; `tools/ride_check.gd`): P84, inside a train's car: its lamps lit, on the under-land layer in the tunnel, dark glass (with --map=base:region).
 - `--roadlife` (`roadlife`; `tools/road_life.gd`): Drivers seen a km on the motorway, a country road, in town and from a helicopter at 13, 18 and 02 (item 246).
 - `--roam` (`roam`; `tools/roam.gd`): Item 400, the robot player roams at random from a seed and logs where it got stuck.
+- `tools/map_robot.py --out FOLDER` (`tools/map_robot.gd`, `.tscn`): a robot player goes over the whole map. It rays the ground of every square, tries every lane of every road for room, drives a sedan along the roads and walks each built square, and writes each fall, trap, blocked lane and freeze with its place. A list of places to look at, not a PASS; hours long, three games of 3 to 4 GB. `-- --robot-break=hole,wall,freeze` puts faults in that it must find; `--modes check --list FILE` tries a scan's finds with the player.
 - `--robots` (`robots`, `robots_guest`; `tools/robots.gd`): Robots, driverless buses and android police (item 321; =guest).
 - `--ruleshelp` (`ruleshelp`; `tools/rules_help.gd`): The rules menu's help box keeps its size.
 - `--runabout-frames` (`runabout_frames`; `tools/runabout_frames.gd`): What the runabout costs a frame against the sedan, and that it stays upright (item 229).

@@ -295,7 +295,7 @@ What comes off in a crash or a fight lies where it fell while a player is near (
 `--wreckage-break=cap` (the caps ignored) must FAIL.
 Two checks on what a player stands on in Oxgate's east side (Windows 770 to 772), neither needing the other:
 `python3 tools/reach_up.py` (`REACH_UP: PASS`) finds on a model's solid shape the way whose highest single rise is least and
-passes when a walker's step covers it (`--break=step` must FAIL); `tools/bay_stripes.gd` (scene `tools/bay_stripes.tscn`, run
+passes when a walker's step covers it (`--break=step` must FAIL); `tools/map_robot.py --out FOLDER` (scene `tools/map_robot.tscn`, script `tools/map_robot.gd`) sends a robot player over the whole map on foot and by car and lists where it falls, sticks or stops (a list to look at, no PASS; hours long); `tools/bay_stripes.gd` (scene `tools/bay_stripes.tscn`, run
 as `godot --headless --path . tools/bay_stripes.tscn -- --solo --map=base:region`, `BAY_STRIPES: PASS`) holds the garden
 centre's painted parking bays to the ground, the paper map and the footsteps.
 `-- --host --port=24601 --buildtail --bake-dir=buildtail --map=base:region --models=thread` (`tools/build_tail.gd`,
