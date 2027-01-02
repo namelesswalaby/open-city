@@ -1,16 +1,19 @@
 extends Node
 ## Drive one surveyed road with the actual player, pin and N.
 ## godot --headless --fixed-fps 60 --path . tools/oxgate_drive.tscn -- --solo --map=base:region --trip=row_2_1 --no-capture
-## Add --reverse for the opposite direction. Keep traffic on.
+## For consecutive drives, use comma-separated names. Add --reverse for the opposite direction.
 
 func _ready() -> void:
 	Net.no_capture = true
 	call_deferred("run")
 
 
+var failed := false
+
+
 func finish(ok: bool, message: String) -> void:
 	print("OXGATE_DRIVE: ", "PASS " if ok else "FAIL ", message)
-	get_tree().quit(0 if ok else 1)
+	failed = failed or not ok
 
 
 func run() -> void:
@@ -23,6 +26,12 @@ func run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--trip="):
 			name_of_road = arg.get_slice("=", 1)
+	for trip in name_of_road.split(","):
+		await drive_road(main, me, city, trip)
+	get_tree().quit(1 if failed else 0)
+
+
+func drive_road(main: Node, me: Node, city: Node, name_of_road: String) -> void:
 	var road: Dictionary = {}
 	for w: Dictionary in city.ways.list:
 		if w.name == name_of_road:
@@ -39,6 +48,7 @@ func run() -> void:
 	var side := along.cross(Vector3.UP)
 	var spawn := a.lerp(b, 0.58) + side * float(city.ways.lane_offset(road, 1))
 	spawn.y = city.road_height(keys[0], keys[1], spawn.x, spawn.z) + 0.9
+	me.velocity = Vector3.ZERO
 	me.global_position = spawn + side * 2.3
 	city.refresh(true)
 	for frame in 1800:
@@ -108,3 +118,10 @@ func run() -> void:
 	print("OXGATE_PEAK ", peak_at)
 	finish(drive.ended == "Waypoint reached" and gap < 18.0 and seen.size() == keys.size()-1
 		and longest < wheel_limit and car.health >= start_health, result)
+	main.map_view.clear_waypoint()
+	if me.vehicle == car:
+		me._use(true)
+	await get_tree().physics_frame
+	if is_instance_valid(car):
+		car.queue_free()
+	await get_tree().physics_frame

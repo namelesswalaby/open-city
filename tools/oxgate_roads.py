@@ -111,3 +111,56 @@ def apply(m):
     join = column["run"].index([-3250, 8150])
     column["run"] = column["run"][:join] + [[round(x, 4), round(z, 4)] for x, z in launch]
     column.update(speed=13.4, lane_width=3.5, shoulder=.3)
+
+
+def widen(m):
+    """Keep the original centreline and the narrow kit decks, including their banks."""
+    ways = {w["name"]: w for w in m["ways"]}
+
+    def split(name, axis, sections):
+        road = ways[name]
+        run = road["run"]
+        start = 0
+        pieces = []
+        for end, label, wide in sections:
+            stop = len(run)-1 if end is None else next(
+                i for i, p in enumerate(run) if p[axis] == end)
+            assert stop > start
+            piece = dict(road, name=label, run=run[start:stop+1])
+            if "cut" in road:
+                cuts = [[a-start, b-start] for a, b in road["cut"] if start <= a and b <= stop]
+                if cuts:
+                    piece["cut"] = cuts
+                else:
+                    del piece["cut"]
+            if road.get("look"):
+                low, high = run[start][axis], run[stop][axis]
+                piece["look"] = [look for look in road["look"]
+                                 if low <= look["within"][axis] <= high]
+                if not piece["look"]:
+                    del piece["look"]
+            if wide:
+                piece.update(lane_width=4.25, shoulder=1.5)
+            pieces.append(piece)
+            start = stop
+        assert start == len(run)-1
+        pos = m["ways"].index(road)
+        m["ways"][pos:pos+1] = pieces
+
+    for name, (axis, sections) in WIDE_ROADS.items():
+        split(name, axis, sections)
+
+
+# The arm's generator also uses these names for its banks and bridge fills.
+WIDE_ROADS = {
+    "row_3_1": (0, [
+        (-7350, "truck_west", True), (-6750, "truck_long", False),
+        (-4350, "truck_middle", True), (-3850, "truck_arch", False),
+        (-1650, "truck_east", True), (None, "row_3_1", False)]),
+}
+
+
+def arm_ways(name):
+    if name not in WIDE_ROADS:
+        return [name]
+    return [name] + [label for _, label, _ in WIDE_ROADS[name][1] if label != name]

@@ -94781,6 +94781,20 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** Continue the Oxgate country roads in pieces.
 
+## Iteration 1227 (2027-01-01 22:09): The truck road keeps its direct line and widens between bridges
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1145.
+
+[The truck road keeps its direct line and widens between bridges](docs/surveys/2027-01-01_oxgate_roads/truck/report.md). The centreline and bridge decks are unchanged. The new sections use 4.25 m lanes and 1.5 m shoulders. The generator assigns the bridge looks, cut indices and arm references to their sections. The arm and bridge checks passed. Three traffic drives passed all 80 widened stretches.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

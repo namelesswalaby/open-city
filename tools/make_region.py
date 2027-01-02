@@ -4097,6 +4097,7 @@ def write():
         w["cut"] = [[len(w["run"]) - 2, len(w["run"]) - 1]]     # added places before it, so its number is taken again here
     oxgate_roads.apply(m)
     notes["curves"] = country_curves.apply(m)       # (after everything that is laid by a country road's name or its corners)
+    oxgate_roads.widen(m)
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
     for key, v in m.items():
