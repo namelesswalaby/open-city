@@ -94699,6 +94699,202 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** The roundabouts' traffic. The Road Stop itself moves up beside the exit; walaby picked that on 2027-01-01.
 
+## Iteration 1221 (2027-01-01 20:01): Oxgate country roads, drawings for review
+
+*Written by Codex, on the Mac.*
+
+[Plan and two driver's views](docs/surveys/2027-01-01_oxgate_roads/plan.md). Five lines in the south-west, with a straight truck route and thirteen proposed changes to the ground. Drawing only. The game map is untouched.
+
+**Checked.** The drawing script passed its join, curve, sampled clearance, grade and slow-road profile checks. The proposed West Ox shortcut crossed the river and was dropped. The river road now curves into the existing bridge approach.
+
+**Not verified.** Game grading, sight lines, site access, traffic, self-drive and map checks await construction.
+
+**Backlog.** Await review. West fields first if approved.
+
+## Iteration 1222 (2027-01-01 20:35): West Fields winds over the rise north of Oxgate
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1140.
+
+[West Fields, before and after](docs/surveys/2027-01-01_oxgate_roads/west/report.md). The map maker moves the crossing at x −8050 south 300 m. The 4,049 m road has two 3.5 m lanes, 0.3 m shoulders and a speed of 13.4 m/s. A lift on the final climb took out two short reversals.
+
+**Checked.** Both directions of the traffic drive passed, 153 stretches each with full health. WAY_SMOOTH passed with five turns on West Fields. FOREST_STREETS and the quick section passed. The full section passed R1 and R3. R2 flagged seven existing town junctions. Whole-map WAYS, EARTH and RAMPS repeated their baseline faults. The city fixture WAYTRAFFIC failed off the ring. See the report for the checks and pictures.
+
+**Not verified.** Windows, guest and physical sight distance.
+
+**Backlog.** Continue with the North shelf. Preserve both road ends at the boat launch in the southern piece.
+
+## Iteration 1223 (2027-01-01 21:05): The North shelf takes a broad bend into the fields
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1141.
+
+[North shelf, with pictures and runs](docs/surveys/2027-01-01_oxgate_roads/north/report.md). The first 4,850 m of row_1_1 now have 4.25 m lanes and 1.5 m shoulders. The old narrow road into the lots starts at the feeder at x −4850. The generator keeps the town bend.
+
+**Checked.** WAY_SMOOTH and the quick south-west section passed. Whole-map road, earth and ramp failures match the baseline. The first eastbound drive reached the pin but went 7.53 m off centre after waiting at the west crossing. The first westbound drive stalled on the straight after 23 stretches. Further drives with live traffic covered all 96 stretches in each direction, with a maximum offset of 2.29 m. The lot approach passed eastbound. Both issues remain intermittent. The traffic-free run passed westbound.
+
+**Not verified.** The cause of the two live failures, westbound lot approach, Windows and guest.
+
+**Backlog.** East fields, the river bend and the approach to the boat launch.
+
+## Iteration 1224 (2027-01-01 21:23): East Fields climbs to the truck road
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1142.
+
+[East Fields climbs to the truck road](docs/surveys/2027-01-01_oxgate_roads/east/report.md). The field end moved to the nearest grid corner. The bridge and college approach keep their alignment. The southbound traffic drive passed all 70 stretches and ARM_BRIDGES passed. Two small cuts on the descent brought the profile from five turns to three.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1225 (2027-01-01 21:37): River Fields curves into County Bridge
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1143.
+
+[River Fields curves into County Bridge](docs/surveys/2027-01-01_oxgate_roads/river/report.md). The slow road curves into the existing approach at (−1650,6350). The arm and bridge checks passed. The southbound sedan drove all 71 stretches with traffic. The final profile has two turns.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1226 (2027-01-01 21:54): The winding lake approach keeps the boat launch
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1144.
+
+[The winding lake approach keeps the boat launch](docs/surveys/2027-01-01_oxgate_roads/launch/report.md). Both road ends still reach the launch. Restoring the last 100 m cleared the bank check. OXGATE_WATER, OXGATE_LAKESIDE, ARM_BRIDGES and OXGATE_COLLEGE_BLOCKS passed. The drive covered all 101 stretches. Six contact events in a queue at z 8357 left the sedan at full health.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1227 (2027-01-01 22:09): The truck road keeps its direct line and widens between bridges
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1145.
+
+[The truck road keeps its direct line and widens between bridges](docs/surveys/2027-01-01_oxgate_roads/truck/report.md). The centreline and bridge decks are unchanged. The new sections use 4.25 m lanes and 1.5 m shoulders. The generator assigns the bridge looks, cut indices and arm references to their sections. The arm and bridge checks passed. Three traffic drives passed all 80 widened stretches.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1228 (2027-01-01 22:17): The state road narrows on the approach to Oxgate
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1146.
+
+[The state road narrows on the approach to Oxgate](docs/surveys/2027-01-01_oxgate_roads/state/report.md). The state road keeps its line and narrows over two 200 m sections. The highway, arm and bridge checks passed. Four southbound traffic drives passed all 45 stretches.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1229 (2027-01-01 22:40): The last five Oxgate approaches and their crossings
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1147.
+
+[The last five Oxgate approaches and their crossings](docs/surveys/2027-01-01_oxgate_roads/approach/report.md). The five road centrelines are unchanged. The open sections are wide, with stepped approaches to town. The west approach and north row now take priority at their crossings. The first drives recorded a collision and a queue timeout. Both reruns passed. The full section still fails R2 at the same seven town junctions. The linked report includes the built map.
+
+**Checked.** The quick south-west section and WAY_SMOOTH passed. Whole-map WAYS, EARTH and RAMPS repeated the baseline failures. Individual drives and pictures are in the report.
+
+**Not verified.** Windows and guest.
+
+**Backlog.** Continue the Oxgate country roads in pieces.
+
+## Iteration 1230 (2027-01-01 19:12): record the last minute of self-drive
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1148 (its runs were made on 0.1.1139, on a branch from 291e144b6).
+
+**What a player sees.** Copy self-drive report sits beside Copy lag report. It copies a short summary and saves a JSON file in the game's local self_drive folder. Starting another drive starts a fresh minute. The old continuous CSV is replaced by snapshots on collision, five seconds below 0.5 m/s outside traffic stops or loading waits, or a request. Turning off N or taking the pedals marks a takeover. The last trace stays available after handover.
+
+**What changed.** The recorder takes the actual target, mode, reason and pedals at 10 Hz. It queries a 6 m wide, 30 m long corridor from the nose toward the target. Distances are to actor centres or the nearest point on a wall box. Other shapes use cached local bounds. It tracks new side contacts each physics step, excluding ground normals and the car's own children. The file writer runs on a worker. Only fixed labels and numbers are saved. The controller still chooses the same inputs.
+
+**Verified.**
+- Host load with baking off. LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7996a94bf3, with --audio-driver --bake=off --log-file ... Dummy)
+- Ring, base:region, traffic off, seed 716, sedan, baking off, --recorder. SELFDRIVE RECORDER: PASS (run 0c5324d447)
+- Read: the pedestrian stopped the sedan at (-264.53, 8.92, -3382.82). At 10.0 s it was in WAIT, 0.054 m/s, full brake, zero steering. The driving rays measured 3.0 m to the person. The recorder measured 3.31 m to the centre. The first stuck event was at 10.07 s. The person was removed and the sedan resumed.
+- Read: a solid angled barrier placed 4.5 m ahead at about 10 m/s caused a collision at 12.23 s. At 12.3 s and still at 20 s the car was in WAIT with a zero ray gap, zero steering, zero gas and full brake. The second stuck event was at 17.32 s. The player took over with the brake.
+- Read: the request saved 201 samples in 20 seconds. The separate clock rollover retained 600 samples. The summary was 406 characters. The recorder used 17.988 ms in total over 1,200 physics steps, 0.015 ms per step on average, peak 0.200 ms. File serialization is outside this measurement.
+- Moving car on the ring, baking off. SELFDRIVE PASS: PASS (run 9339f7acd9, with --audio-driver --bake=off --log-file ... Dummy)
+
+**Why it happens.** In self_drive.gd, _sense gives a pedestrian a braking distance but only a VehicleBody3D can become _ahead. Both passing paths require that vehicle. The stationary path also requires a 6.5 to 14 m gap and a clear same-direction lane. At the wall the gap forces the speed limit to zero. step returns STOP before applying its calculated steering. The collision changes the physical car but starts no recovery manoeuvre. The car can only resume when the obstruction clears or the driver intervenes.
+
+**Not verified.** Windowed clipboard and layout, guests, dense traffic cost and contacts that never appear in the local physics state. The incident test used a placed barrier and a stationary pedestrian on the real road. An earlier check mistook the slash in km/h for a path and failed. The privacy check now allows that unit. The moving-car run exposed an unavailable 3D distance call on non-box shapes. The recorder now uses cached shape bounds.
+
+**Backlog.** Pedestrian avoidance and crash recovery remain separate driving decisions.
+
+## Iteration 1231 (2027-01-01 21:58): Fugitive floors the gas below its target speed
+
+*Written by Codex, on the Mac.*
+
+**Version.** 0.1.1149 (its runs were made on 0.1.1139, on the recorder at 8b6bac1aa).
+
+**What a player sees.** With self-drive on, J cycles Steady, Fugitive, Careful. Fugitive replaces In a hurry. It floors the gas below the current target speed, even just short of it. The target still accounts for bends, traffic, signals, wet roads and the end of the route.
+
+**What changed.** The self-drive profile overrides the name and opts into full throttle. The shared traffic driver keeps its old settings. The profile test counts partial pedal commands in the recorder over the same 16 seconds on the ring.
+
+**Verified.**
+- Baseline with the new profile check, before the change. SELFDRIVE PROFILES: FAIL (run 8e1fdb505a, with --audio-driver --bake=off --log-file ... Dummy, old name and 117 partial commands in 161 powered samples)
+- Three profiles, real region, seed 716, traffic and baking off. SELFDRIVE PROFILES: PASS (run b9a1540192, with --audio-driver --bake=off --log-file ... Dummy)
+- Read: Fugitive gave full throttle on all 124 powered samples. In the last four seconds it averaged 38.7 m/s, against 30.7 for Steady and 25.2 for Careful. The sedan finished with 300 health.
+- Host load, baking off. LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 97e4e6723c, with --audio-driver --bake=off --log-file ... Dummy)
+- Slower moving car, baking off. SELFDRIVE PASS: PASS (run fb81eafc16, with --audio-driver --bake=off --log-file ... Dummy)
+
+**Not verified.** Windowed display, guest driving or wet road play.
+
+**Backlog.** Pedestrian avoidance and crash recovery remain separate driving decisions.
+
+## Iteration 1232 (2027-01-01 23:09): the map goes bottom left and the speed is a dial
+
+*Written by Claudia, on the Mac.* Built by Codex.
+
+**Version.** 0.1.1150.
+
+**What a player sees.** [The driving screen](docs/surveys/2027-01-01_hud/driving.png). The corner map is at the bottom left, wider than tall. The speed sits at the bottom right in a round dial whose ticks light up, with the place in blue under it and the radio's song inside. When the weapons or a long hint need the width, they move above the map. Self-drive's state is on a line of its own above the dial. Aircraft keep their instruments as they were.
+
+**What changed.** `core/drive_hud.gd`, `core/hud_focus.gd`, `core/map_view.gd`, `core/play_info.gd` and the frame in `core/main.gd`. This build also joins the Oxgate country roads (Iterations 1221 to 1229) with self-drive's recorder and Fugitive (1230 and 1231). Those two lines of work each used the numbers 1221 and 1222, so the self-drive pair was renumbered. `tools/real_map.json` counts the map's 218 roads, from 193, so a road lost later is still noticed.
+
+**Verified.** All on the three pieces joined.
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4069d0d804)
+- The dial and the rest of the driving screen: DRIVEHUD: PASS (18 verdicts, 0 failed) (run b0b8b5135f). With its fault made: DRIVEHUD: FAIL (18 verdicts, 5 failed) (run f9e7344c9c)
+- HUDFOCUS: PASS (11 verdicts, 0 failed) (run bf23f056a2)
+- Nothing on the screen lies over anything else, in a window: UI: PASS (run a976e1665a)
+- The line that names the place: PLAYINFO: PASS (19 verdicts, 0 failed) (run 3a51b243b3)
+- SELFDRIVE RECORDER: PASS (run 2b272cfe09)
+- SELFDRIVE PROFILES: PASS (run 9a2e51a91f)
+- SELFDRIVE PASS: PASS (run b0ed2acd0a). `tools/real_map.json`, which the game does not read, was written while it ran
+- Read: the map maker writes `region.json` byte for byte. The quick check of the south-west section ended with no fault and four parts owed.
+
+**A red, then not.** The place line's check failed once (run 3e3d0baa6b) while four copies of the game ran together: one line of the play log took 1.06 ms against a limit of 1 ms, 0.94 ms of it the disk. Alone it did not.
+
+**Not verified.** Windows, a guest's screen, and the country roads beyond the drives in their own entries.
+
+**Backlog.** Self-drive goes round people and recovers after a crash. Pictures of the new HUD on Windows.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

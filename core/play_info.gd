@@ -263,6 +263,12 @@ func _sample(slow: bool) -> void:
 	hour = float(Rules.get_value("base:time_of_day", 13.0))
 	date = Calendar.today()
 	weather = str(Weather.now().get("state", ""))
+	_sample_location(pos)
+	people_near = _count_near("npcs")
+	cars_near = _count_near("vehicles")
+
+
+func _sample_location(at: Vector3) -> void:
 	var city = main.get("city")
 	district = ""
 	district_name = ""
@@ -270,15 +276,13 @@ func _sample(slow: bool) -> void:
 	if city != null:
 		var d = city.get("districts")
 		if d != null:
-			district = d.at(pos)
+			district = d.at(at)
 			district_name = str((d.defs.get(district, {}) as Dictionary).get("name", district.trim_prefix("base:").replace("_", " ").capitalize())) if district != "" else ""
-		var k: Vector2i = city.cell_of(pos)
+		var k: Vector2i = city.cell_of(at)
 		var cells = city.get("cells")
 		if cells is Dictionary and cells.has(k):
 			var c: Dictionary = cells[k]
 			place = str((c.get("block", {}) as Dictionary).get("name", str(c.get("block_id", "")).trim_prefix("base:")))
-	people_near = _count_near("npcs")
-	cars_near = _count_near("vehicles")
 
 
 func _count_near(group: String) -> int:
@@ -295,15 +299,24 @@ func _clock(h: float) -> String:
 	return "%02d:%02d" % [mins / 60, mins % 60]
 
 
+func driving_location(at: Vector3) -> String:
+	if not shown and not log_on():
+		_sample_location(at)
+	return location_text()
+
+
+func location_text() -> String:
+	var where := " · ".join([district_name, place].filter(func(w: String) -> bool: return w != ""))
+	return where if where != "" else "open country"
+
+
 func _draw() -> void:
 	if label == null:
 		return
 	refreshes += 1
 	var cpu := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()) if _gpu_on else 0.0
-	var where := " · ".join([district_name, place].filter(func(w: String) -> bool: return w != ""))
-	if where == "":
-		where = "open country"
+	var where := location_text()
 	label.text = "%d fps  worst %d ms  cpu %.1f  gpu %s | x %d z %d h %d | %s | %s %03d | %d m/s %s | %s %s %s" % [
 		roundi(fps), roundi(worst_ms), cpu, ("%.1f" % gpu) if _gpu_on else "-",
 		roundi(pos.x), roundi(pos.z), roundi(pos.y), where,

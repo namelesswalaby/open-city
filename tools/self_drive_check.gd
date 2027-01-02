@@ -1,8 +1,9 @@
 extends Node
 ## Run tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0
-## Add --profiles to check the ways of driving (J): careful slower, in a hurry faster, as the traffic's drivers.
+## Add --recorder to check the local trace, pedestrian, crash, takeover and rolling minute.
+## Add --profiles to check the ways of driving (J): careful slower, Fugitive faster, as the traffic's drivers.
 ## --selfdrive-break=profiles makes them all drive alike, and --profiles must FAIL.
-## Add --pass to check passing a slower moving car (item 604): in a hurry gets by and back in, careful stays behind.
+## Add --pass to check passing a slower moving car (item 604): Fugitive gets by and back in, careful stays behind.
 ## --selfdrive-break=pass turns passing off, and --pass must FAIL.
 ## Add --lead588 to check braking behind a blocked lane instead of the pin.
 ## Or run -- --solo --map=base:city --trip591 --no-capture --seed=716 --weather=clear
@@ -74,6 +75,11 @@ func _run() -> void:
 		get_tree().quit(2)
 		return
 	var drive = me.self_drive
+	if "--recorder" in OS.get_cmdline_user_args():
+		await _recorder(main, me, car, drive, ring)
+		print("SELFDRIVE RECORDER: ", "PASS" if failures == 0 else "FAIL")
+		get_tree().quit(0 if failures == 0 else 2)
+		return
 	var wrong := 0
 	var motorways := {}
 	var other := 0
@@ -287,15 +293,25 @@ func _profiles(me: Node, car: Node3D, drive, steady: float) -> void:
 	j.physical_keycode = KEY_J
 	j.pressed = true
 	me._unhandled_input(j)
-	_check(drive.profile_name == "In a hurry" and drive._roll and is_equal_approx(drive._gap, 0.8), "J: in a hurry, rolls at stop signs, gap 0.8")
-	var hurried: float = await _drive_for(car, me, 16.0)
+	_check(drive.profile_name == "Fugitive" and drive._roll and is_equal_approx(drive._gap, 0.8), "J: Fugitive, rolls at stop signs, gap 0.8")
+	var recorder = me._main.drive_recorder
+	var switched_at: float = recorder.clock
+	var fugitive: float = await _drive_for(car, me, 16.0)
+	var powered := 0
+	var partial := 0
+	for frame in recorder.frames:
+		if frame.s > switched_at and frame.gas > 0.0:
+			powered += 1
+			if frame.gas < 1.0:
+				partial += 1
+	_check(powered > 0 and partial == 0, "Fugitive gas: %d powered samples, %d partial" % [powered, partial])
 	me._unhandled_input(j)
 	_check(drive.profile_name == "Careful" and is_equal_approx(drive._gap, 1.5) and is_equal_approx(drive._wet_speed, 0.8), "J again: careful, gap 1.5, 0.8 of its speed in the wet")
 	var careful: float = await _drive_for(car, me, 20.0)
 	var want := 31.3 * (0.74 + 0.9) * 0.5
-	print("SELFDRIVE speeds on the Collar: careful %.1f, steady %.1f, in a hurry %.1f m/s (careful wants %.1f)" % [careful, steady, hurried, want])
+	print("SELFDRIVE speeds on the Collar: careful %.1f, steady %.1f, Fugitive %.1f m/s (careful wants %.1f)" % [careful, steady, fugitive, want])
 	_check(absf(careful - want) < 1.5, "careful keeps to %.1f m/s, near its %.1f" % [careful, want])
-	_check(hurried > steady + 2.0, "in a hurry %.1f m/s, faster than steady %.1f" % [hurried, steady])
+	_check(fugitive > steady + 2.0, "Fugitive %.1f m/s, faster than steady %.1f" % [fugitive, steady])
 	_check(car.health >= 300 and me.self_drive == drive, "no damage, still driving (health %.0f)" % car.health)
 	me._unhandled_input(j)
 	_check(me.drive_profile == 1 and drive.profile_name == "Steady", "J round to steady again")
@@ -324,14 +340,14 @@ func _ring_ahead(main: Node, car: Node3D, drive, ring: Dictionary, distance: flo
 	return Transform3D(Basis(Vector3.UP, atan2(fwd.x, fwd.z)), pos)
 
 
-## Item 604: a car driven at 20 m/s in the same lane ahead. In a hurry goes round it and back in;
+## Item 604: a car driven at 20 m/s in the same lane ahead. Fugitive goes round it and back in;
 ## careful follows it.
 func _pass_slower(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) -> void:
 	for round in 2:
-		var hurried := round == 0
-		me.drive_profile = 1 if hurried else 2     # J once from here: in a hurry; the second time round: careful
+		var fugitive := round == 0
+		me.drive_profile = 1 if fugitive else 2     # J once from here: Fugitive; the second time round: careful
 		me.next_drive_profile()
-		_check(drive.profile_name == ("In a hurry" if hurried else "Careful"), "driving as %s" % drive.profile_name)
+		_check(drive.profile_name == ("Fugitive" if fugitive else "Careful"), "driving as %s" % drive.profile_name)
 		var lead: Node3D = main.spawn_entity({"id": "base:sedan", "xform": _ring_ahead(main, car, drive, ring, 160.0), "transient": true})
 		lead.autopilot = true
 		var other := SelfDrive.new()
@@ -360,14 +376,91 @@ func _pass_slower(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) ->
 			if passed_at > 0 and drive._pass_lane == 0.0 and absf((car.global_position - lead.global_position).dot(fwd.cross(Vector3.UP))) < 1.2:
 				back_in = true
 				break
-			if not hurried and tick > 60 * 30:
+			if not fugitive and tick > 60 * 30:
 				break
 		var speed: float = lead.linear_velocity.length()
 		print("SELFDRIVE %s: slow car at %.1f m/s, states %s, passed at %.1f s, back in %s, health %d/%d" % [drive.profile_name, speed, states.keys(), passed_at, back_in, car.health, lead.health])
-		if hurried:
-			_check(passed_at > 0 and back_in and states.has("PASS") and states.has("MERGE"), "in a hurry went round the slower car and back into its lane")
+		if fugitive:
+			_check(passed_at > 0 and back_in and states.has("PASS") and states.has("MERGE"), "Fugitive went round the slower car and back into its lane")
 		else:
 			_check(passed_at < 0 and not states.has("PASS") and behind_most > 3.0, "careful stayed behind it (%.1f m at the nearest)" % behind_most)
 		_check(car.health >= 300 and lead.health >= 300 and me.self_drive == drive and speed > 15.0, "nobody touched, still driving")
 		lead.queue_free()
 		await get_tree().create_timer(1.0).timeout
+
+
+# Same physical sedan and ring as the cruise check. Hold a real pedestrian
+# in the lane, then introduce a solid barrier inside the braking distance.
+func _recorder(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) -> void:
+	var rec = main.drive_recorder
+	rec.folder = "res://.test/drive_%d" % Time.get_ticks_usec()
+	var spot := _ring_ahead(main, car, drive, ring, 28.0)
+	var person: Node = main.spawn_entity({"id": "base:pedestrian", "xform": spot,
+		"path": [spot.origin], "transient": true, "armed": false})
+	person._stop_left = 90.0
+	for i in 60 * 15:
+		await get_tree().physics_frame
+		if not rec.events.is_empty() or me.self_drive == null:
+			break
+	var saw_person := false
+	var passed := false
+	for frame in rec.frames:
+		passed = passed or frame.mode == "PASS"
+		for item in frame.near:
+			saw_person = saw_person or item.type == "person"
+	print("RECORDER pedestrian ", rec.frames.back(), " events ", rec.events)
+	_check(saw_person and not passed and drive.state == "WAIT", "pedestrian seen, waiting without passing")
+	_check(rec.events.any(func(e): return e.event == "stuck"), "stuck marked")
+	person.queue_free()
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if car.linear_velocity.length() >= 10.0 or me.self_drive == null:
+			break
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(10, 2, 0.4)
+	wall.add_child(shape)
+	main.add_child(wall)
+	wall.global_transform = car.global_transform
+	wall.global_position += car.global_basis.z * 4.5
+	wall.rotate_y(0.25)
+	print("RECORDER before impact ", rec.frames.back())
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if me.self_drive == null:
+			break
+	print("RECORDER after impact ", rec.frames.back(), " events ", rec.events)
+	_check(rec.events.any(func(e): return e.event == "collision"), "collision marked")
+	_check(rec.frames.any(func(f): return f.near.any(func(n): return n.type == "wall")), "wall in corridor")
+	if me.self_drive:
+		Input.action_press("drive_back")
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_release("drive_back")
+	_check(rec.events.back().event == "takeover", "pedal takeover marked")
+	var report: String = rec.copy_report()
+	print(report)
+	rec.reap(true)
+	var triggers := []
+	for file in DirAccess.get_files_at(rec.folder):
+		var data = JSON.parse_string(FileAccess.get_file_as_string(rec.folder.path_join(file)))
+		if data != null:
+			triggers.append(data.trigger)
+			_check(not data.frames.is_empty() and data.frames.back().s - data.frames.front().s <= 60.0,
+				"bounded %s save" % data.trigger)
+	_check("collision" in triggers and "stuck" in triggers and "requested" in triggers, "independent JSON saves")
+	_check(report.length() < 700 and report.replace("km/h", "").find("/") == -1 and report.find("\\") == -1,
+		"short local report (%d characters)" % report.length())
+	_check(rec.frames.size() >= 190 and rec.frames.size() <= 210, "ten samples a second")
+	# Advance the recorder clock in a separate instance to exercise rollover without
+	# waiting for a second trip. Never alter the saved road evidence.
+	var history = preload("res://core/drive_recorder.gd").new()
+	history.folder = rec.folder.path_join("rollover")
+	history.begin()
+	for i in 650:
+		history.tick(drive, Vector3.ZERO, 0.1)
+	history.reap(true)
+	_check(history.frames.size() >= 599 and history.frames.size() <= 601 and history.frames.front().s >= 5.0,
+		"rolling minute (%d samples)" % history.frames.size())
+	print("RECORDER cost ", rec.total_us, " us total, ", rec.peak_us, " us peak over ", rec.clock, " s")

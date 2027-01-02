@@ -91,7 +91,7 @@ const Square := preload("res://core/square.gd")
 const Earthworks := preload("res://core/earthworks.gd")
 const Baked := preload("res://core/baked.gd")
 
-const MINI := 150.0            # the corner map's size on screen
+const MINI := Vector2(192, 144)            # the corner map's size on screen
 const MINI_DEFAULTS := {"shows": 280.0, "zoom_from": 6.0, "zoom_full": 55.0, "widest": 900.0, "ease": 0.7}    # (see hud/minimap.json)
 const MINI_MARGIN := 12.0
 const PICTURE_MOST := 2048     # the picture's longest side, in pixels, at most
@@ -176,12 +176,12 @@ func setup(m: Node) -> void:
 	mini.clip_contents = true
 	mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mini.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	mini.anchor_left = 1.0
-	mini.anchor_right = 1.0
-	mini.offset_left = -MINI - MINI_MARGIN
-	mini.offset_right = -MINI_MARGIN
-	mini.offset_top = MINI_MARGIN
-	mini.offset_bottom = MINI_MARGIN + MINI
+	mini.anchor_top = 1.0
+	mini.anchor_bottom = 1.0
+	mini.offset_left = MINI_MARGIN
+	mini.offset_right = MINI_MARGIN + MINI.x
+	mini.offset_top = -MINI_MARGIN - MINI.y
+	mini.offset_bottom = -MINI_MARGIN
 	mini.draw.connect(_draw_mini)
 	main.hud.add_child(mini)
 	var layer := CanvasLayer.new()
@@ -1035,7 +1035,7 @@ func _draw_mini() -> void:
 		var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
 		mini.draw_rect(Rect2(0, size.y - 17, size.x, 17), Color(0.05, 0.05, 0.07, 0.7))
 		mini.draw_string(_font, Vector2(0, size.y - 4), "%d m" % int(far), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1.0, 0.55, 0.85))
-	mini.draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color(0.05, 0.05, 0.07), false, 2.0)
+	mini.draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color(0.8, 0.87, 0.95, 0.8), false, 1.5)
 
 
 ## The point where the line from c to p leaves a rectangle.

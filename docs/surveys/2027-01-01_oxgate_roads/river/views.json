@@ -1,0 +1,56 @@
+[
+  {
+    "name": "river_fields",
+    "at": [
+      -1650,
+      0,
+      5600
+    ],
+    "hour": 13,
+    "settle": 6,
+    "from": [
+      -2290,
+      190,
+      4980
+    ],
+    "rules": {
+      "base:traffic": 0
+    }
+  },
+  {
+    "name": "lane",
+    "from": [
+      -1652,
+      1.2,
+      4840
+    ],
+    "at": [
+      -1750,
+      1.2,
+      5000
+    ],
+    "settle": 6,
+    "hour": 13,
+    "rules": {
+      "base:traffic": 0
+    }
+  },
+  {
+    "name": "approach",
+    "from": [
+      -1527,
+      1.2,
+      6100
+    ],
+    "at": [
+      -1570,
+      1.2,
+      6340
+    ],
+    "settle": 6,
+    "hour": 13,
+    "rules": {
+      "base:traffic": 0
+    }
+  }
+]
