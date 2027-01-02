@@ -1,0 +1,1377 @@
+was,from x,from z,to x,to z,length m,within 120 m
+row_-4_1,-9650.0,-6450.0,-9550.0,-6450.0,100.0,
+row_-4_1,-9550.0,-6450.0,-9450.0,-6450.0,100.0,
+row_-4_1,-9450.0,-6450.0,-9350.0,-6450.0,100.0,
+row_-4_1,-9350.0,-6450.0,-9250.0,-6450.0,100.0,
+row_-4_1,-9250.0,-6450.0,-9150.0,-6450.0,100.0,
+row_-4_1,-9150.0,-6450.0,-9050.0,-6450.0,100.0,
+row_-4_1,-9050.0,-6450.0,-8950.0,-6450.0,100.0,
+row_-4_1,-8950.0,-6450.0,-8850.0,-6450.0,100.0,
+row_-4_1,-8850.0,-6450.0,-8750.0,-6450.0,100.0,
+row_-4_1,-8750.0,-6450.0,-8650.0,-6450.0,100.0,
+row_-4_1,-8650.0,-6450.0,-8550.0,-6450.0,100.0,
+row_-4_1,-8550.0,-6450.0,-8450.0,-6450.0,100.0,
+row_-4_1,-8450.0,-6450.0,-8350.0,-6450.0,100.0,
+row_-4_1,-8350.0,-6450.0,-8250.0,-6450.0,100.0,
+row_-4_1,-8250.0,-6450.0,-8150.0,-6450.0,100.0,
+row_-4_1,-8150.0,-6450.0,-8050.0,-6450.0,100.0,
+col_-4_1,-6450.0,-9650.0,-6450.0,-9550.0,100.0,
+col_-4_1,-6450.0,-9550.0,-6450.0,-9450.0,100.0,
+col_-4_1,-6450.0,-9450.0,-6450.0,-9350.0,100.0,
+col_-4_1,-6450.0,-9350.0,-6450.0,-9250.0,100.0,
+col_-4_1,-6450.0,-9250.0,-6450.0,-9150.0,100.0,
+col_-4_1,-6450.0,-9150.0,-6450.0,-9050.0,100.0,
+col_-4_1,-6450.0,-9050.0,-6450.0,-8950.0,100.0,
+col_-4_1,-6450.0,-8950.0,-6450.0,-8850.0,100.0,
+col_-4_1,-6450.0,-8850.0,-6450.0,-8750.0,100.0,
+col_-4_1,-6450.0,-8750.0,-6450.0,-8650.0,100.0,
+col_-4_1,-6450.0,-8650.0,-6450.0,-8550.0,100.0,
+col_-4_1,-6450.0,-8550.0,-6450.0,-8450.0,100.0,
+col_-4_1,-6450.0,-8450.0,-6450.0,-8350.0,100.0,
+col_-4_1,-6450.0,-8350.0,-6450.0,-8250.0,100.0,
+col_-4_1,-6450.0,-8250.0,-6450.0,-8150.0,100.0,
+col_-4_1,-6450.0,-8150.0,-6450.0,-8050.0,100.0,
+col_4_1,6350.0,-9650.0,6350.0,-9550.0,100.0,
+col_4_1,6350.0,-9550.0,6350.0,-9450.0,100.0,
+col_4_1,6350.0,-9450.0,6350.0,-9350.0,100.0,
+col_4_1,6350.0,-9350.0,6350.0,-9250.0,100.0,
+col_4_1,6350.0,-9250.0,6350.0,-9150.0,100.0,
+col_4_1,6350.0,-9150.0,6350.0,-9050.0,100.0,
+col_4_1,6350.0,-9050.0,6350.0,-8950.0,100.0,
+col_4_1,6350.0,-8950.0,6350.0,-8850.0,100.0,
+col_4_1,6350.0,-8850.0,6350.0,-8750.0,100.0,
+col_4_1,6350.0,-8750.0,6350.0,-8650.0,100.0,
+col_4_1,6350.0,-8650.0,6350.0,-8550.0,100.0,
+col_4_1,6350.0,-8550.0,6350.0,-8450.0,100.0,
+col_4_1,6350.0,-8450.0,6350.0,-8350.0,100.0,
+col_4_1,6350.0,-8350.0,6350.0,-8250.0,100.0,
+col_4_1,6350.0,-8250.0,6350.0,-8150.0,100.0,
+col_4_1,6350.0,-8150.0,6350.0,-8050.0,100.0,
+col_5_1_south,7957.0,-4832.8,7950.0,-4750.0,83.095,"plan Damhead/Foothills [78,-49] | plan Damhead/Foothills [78,-48] | plan Damhead/Foothills [78,-47] | plan Damhead/Foothills [79,-50] | plan Damhead/Foothills [79,-49] | plan Damhead/Foothills [79,-48] | plan Damhead/Foothills [79,-47] | plan Damhead/Foothills [79,-46] | plan Damhead/Foothills [80,-50] | plan Damhead/Foothills [80,-49] | plan Damhead/Foothills [80,-48] | plan Damhead/Foothills [80,-47] | plan Damhead/Foothills [80,-46] | plan Damhead/Foothills [81,-49] | plan Damhead/Foothills [81,-48] | plan Damhead/Foothills [81,-47]"
+col_5_1_south,7950.0,-4750.0,7950.0,-4650.0,100.0,"plan Damhead/Foothills [78,-48] | plan Damhead/Foothills [78,-47] | plan Damhead/Foothills [78,-46] | plan Damhead/Foothills [79,-49] | plan Damhead/Foothills [79,-48] | plan Damhead/Foothills [79,-47] | plan Damhead/Foothills [79,-46] | plan Damhead/Foothills [79,-45] | plan Damhead/Foothills [80,-49] | plan Damhead/Foothills [80,-48] | plan Damhead/Foothills [80,-47] | plan Damhead/Foothills [80,-46] | plan Damhead/Foothills [80,-45] | plan Damhead/Foothills [81,-48] | plan Damhead/Foothills [81,-47] | plan Damhead/Foothills [81,-46]"
+col_5_1_south,7950.0,-4650.0,7950.0,-4550.0,100.0,"plan Damhead/Foothills [78,-47] | plan Damhead/Foothills [78,-46] | plan Damhead/Foothills [78,-45] | plan Damhead/Foothills [79,-48] | plan Damhead/Foothills [79,-47] | plan Damhead/Foothills [79,-46] | plan Damhead/Foothills [79,-45] | plan Damhead/Foothills [79,-44] | plan Damhead/Foothills [80,-48] | plan Damhead/Foothills [80,-47] | plan Damhead/Foothills [80,-46] | plan Damhead/Foothills [80,-45] | plan Damhead/Foothills [80,-44] | plan Damhead/Foothills [81,-47] | plan Damhead/Foothills [81,-46] | plan Damhead/Foothills [81,-45]"
+col_5_1_south,7950.0,-4550.0,7950.0,-4450.0,100.0,"plan Damhead/Foothills [78,-46] | plan Damhead/Foothills [78,-45] | plan Damhead/Foothills [78,-44] | plan Damhead/Foothills [79,-47] | plan Damhead/Foothills [79,-46] | plan Damhead/Foothills [79,-45] | plan Damhead/Foothills [79,-44] | plan Damhead/Foothills [79,-43] | plan Damhead/Foothills [80,-47] | plan Damhead/Foothills [80,-46] | plan Damhead/Foothills [80,-45] | plan Damhead/Foothills [80,-44] | plan Damhead/Foothills [80,-43] | plan Damhead/Foothills [81,-46] | plan Damhead/Foothills [81,-45] | plan Damhead/Foothills [81,-44]"
+col_5_1_south,7950.0,-4450.0,7950.0,-4350.0,100.0,"plan Damhead/Foothills [78,-45] | plan Damhead/Foothills [78,-44] | plan Damhead/Foothills [78,-43] | plan Damhead/Foothills [79,-46] | plan Damhead/Foothills [79,-45] | plan Damhead/Foothills [79,-44] | plan Damhead/Foothills [79,-43] | plan Damhead/Foothills [79,-42] | plan Damhead/Foothills [80,-46] | plan Damhead/Foothills [80,-45] | plan Damhead/Foothills [80,-44] | plan Damhead/Foothills [80,-43] | plan Damhead/Foothills [80,-42] | plan Damhead/Foothills [81,-45] | plan Damhead/Foothills [81,-44] | plan Damhead/Foothills [81,-43]"
+col_5_1_south,7950.0,-4350.0,7950.0,-4250.0,100.0,"plan Damhead/Foothills [78,-44] | plan Damhead/Foothills [78,-43] | plan Damhead/Foothills [78,-42] | plan Damhead/Foothills [79,-45] | plan Damhead/Foothills [79,-44] | plan Damhead/Foothills [79,-43] | plan Damhead/Foothills [79,-42] | plan Damhead/Foothills [79,-41] | plan Damhead/Foothills [80,-45] | plan Damhead/Foothills [80,-44] | plan Damhead/Foothills [80,-43] | plan Damhead/Foothills [80,-42] | plan Damhead/Foothills [80,-41] | plan Damhead/Foothills [81,-44] | plan Damhead/Foothills [81,-43] | plan Damhead/Foothills [81,-42]"
+col_5_1_south,7950.0,-4250.0,7950.0,-4150.0,100.0,"plan Damhead/Foothills [78,-43] | plan Damhead/Foothills [78,-42] | plan Damhead/Foothills [78,-41] | plan Damhead/Foothills [79,-44] | plan Damhead/Foothills [79,-43] | plan Damhead/Foothills [79,-42] | plan Damhead/Foothills [79,-41] | plan Damhead/Foothills [79,-40] | plan Damhead/Foothills [80,-44] | plan Damhead/Foothills [80,-43] | plan Damhead/Foothills [80,-42] | plan Damhead/Foothills [80,-41] | plan Damhead/Foothills [80,-40] | plan Damhead/Foothills [81,-43] | plan Damhead/Foothills [81,-42] | plan Damhead/Foothills [81,-41]"
+col_5_1_south,7950.0,-4150.0,7950.0,-4050.0,100.0,"plan Damhead/Foothills [78,-42] | plan Damhead/Foothills [78,-41] | plan Damhead/Foothills [78,-40] | plan Damhead/Foothills [79,-43] | plan Damhead/Foothills [79,-42] | plan Damhead/Foothills [79,-41] | plan Damhead/Foothills [79,-40] | plan Damhead/Foothills [79,-39] | plan Damhead/Foothills [80,-43] | plan Damhead/Foothills [80,-42] | plan Damhead/Foothills [80,-41] | plan Damhead/Foothills [80,-40] | plan Damhead/Foothills [80,-39] | plan Damhead/Foothills [81,-42] | plan Damhead/Foothills [81,-41] | plan Damhead/Foothills [81,-40]"
+col_5_1_south,7950.0,-4050.0,7950.0,-3950.0,100.0,"plan Damhead/Foothills [78,-41] | plan Damhead/Foothills [78,-40] | plan Damhead/Foothills [78,-39] | plan Damhead/Foothills [79,-42] | plan Damhead/Foothills [79,-41] | plan Damhead/Foothills [79,-40] | plan Damhead/Foothills [79,-39] | plan Damhead/Foothills [79,-38] | plan Damhead/Foothills [80,-42] | plan Damhead/Foothills [80,-41] | plan Damhead/Foothills [80,-40] | plan Damhead/Foothills [80,-39] | plan Damhead/Foothills [80,-38] | plan Damhead/Foothills [81,-41] | plan Damhead/Foothills [81,-40] | plan Damhead/Foothills [81,-39]"
+col_5_1_south,7950.0,-3950.0,7950.0,-3850.0,100.0,"plan Damhead/Foothills [78,-40] | plan Damhead/Foothills [78,-39] | plan Damhead/Foothills [78,-38] | plan Damhead/Foothills [79,-41] | plan Damhead/Foothills [79,-40] | plan Damhead/Foothills [79,-39] | plan Damhead/Foothills [79,-38] | plan Damhead/Foothills [79,-37] | plan Damhead/Foothills [80,-41] | plan Damhead/Foothills [80,-40] | plan Damhead/Foothills [80,-39] | plan Damhead/Foothills [80,-38] | plan Damhead/Foothills [80,-37] | plan Damhead/Foothills [81,-40] | plan Damhead/Foothills [81,-39] | plan Damhead/Foothills [81,-38]"
+col_5_1_south,7950.0,-3850.0,7950.0,-3750.0,100.0,"plan Damhead/Foothills [78,-39] | plan Damhead/Foothills [78,-38] | plan Damhead/Foothills [78,-37] | plan Damhead/Foothills [79,-40] | plan Damhead/Foothills [79,-39] | plan Damhead/Foothills [79,-38] | plan Damhead/Foothills [79,-37] | plan Damhead/Foothills [79,-36] | plan Damhead/Foothills [80,-40] | plan Damhead/Foothills [80,-39] | plan Damhead/Foothills [80,-38] | plan Damhead/Foothills [80,-37] | plan Damhead/Foothills [80,-36] | plan Damhead/Foothills [81,-39] | plan Damhead/Foothills [81,-38] | plan Damhead/Foothills [81,-37]"
+col_5_1_south,7950.0,-3750.0,7950.0,-3650.0,100.0,"plan Damhead/Foothills [78,-38] | plan Damhead/Foothills [78,-37] | plan Damhead/Foothills [78,-36] | plan Damhead/Foothills [79,-39] | plan Damhead/Foothills [79,-38] | plan Damhead/Foothills [79,-37] | plan Damhead/Foothills [79,-36] | plan Damhead/Foothills [79,-35] | plan Damhead/Foothills [80,-39] | plan Damhead/Foothills [80,-38] | plan Damhead/Foothills [80,-37] | plan Damhead/Foothills [80,-36] | plan Damhead/Foothills [80,-35] | plan Damhead/Foothills [81,-38] | plan Damhead/Foothills [81,-37] | plan Damhead/Foothills [81,-36]"
+col_5_1_south,7950.0,-3650.0,7950.0,-3550.0,100.0,"plan Damhead/Foothills [78,-37] | plan Damhead/Foothills [78,-36] | plan Damhead/Foothills [78,-35] | plan Damhead/Foothills [79,-38] | plan Damhead/Foothills [79,-37] | plan Damhead/Foothills [79,-36] | plan Damhead/Foothills [79,-35] | plan Damhead/Foothills [79,-34] | plan Damhead/Foothills [80,-38] | plan Damhead/Foothills [80,-37] | plan Damhead/Foothills [80,-36] | plan Damhead/Foothills [80,-35] | plan Damhead/Foothills [80,-34] | plan Damhead/Foothills [81,-37] | plan Damhead/Foothills [81,-36] | plan Damhead/Foothills [81,-35]"
+col_5_1_south,7950.0,-3550.0,7950.0,-3450.0,100.0,"plan Damhead/Foothills [78,-36] | plan Damhead/Foothills [78,-35] | plan Damhead/Foothills [78,-34] | plan Damhead/Foothills [79,-37] | plan Damhead/Foothills [79,-36] | plan Damhead/Foothills [79,-35] | plan Damhead/Foothills [79,-34] | plan Damhead/Foothills [79,-33] | plan Damhead/Foothills [80,-37] | plan Damhead/Foothills [80,-36] | plan Damhead/Foothills [80,-35] | plan Damhead/Foothills [80,-34] | plan Damhead/Foothills [80,-33] | plan Damhead/Foothills [81,-36] | plan Damhead/Foothills [81,-35] | plan Damhead/Foothills [81,-34]"
+col_5_1_south,7950.0,-3450.0,7950.0,-3350.0,100.0,"plan Damhead/Foothills [78,-35] | plan Damhead/Foothills [78,-34] | plan Damhead/Foothills [78,-33] | plan Damhead/Foothills [79,-36] | plan Damhead/Foothills [79,-35] | plan Damhead/Foothills [79,-34] | plan Damhead/Foothills [79,-33] | plan Damhead/Foothills [79,-32] | plan Damhead/Foothills [80,-36] | plan Damhead/Foothills [80,-35] | plan Damhead/Foothills [80,-34] | plan Damhead/Foothills [80,-33] | plan Damhead/Foothills [80,-32] | plan Damhead/Foothills [81,-35] | plan Damhead/Foothills [81,-34] | plan Damhead/Foothills [81,-33]"
+col_5_1_south,7950.0,-3350.0,7950.0,-3250.0,100.0,"plan Damhead/Foothills [78,-34] | plan Damhead/Foothills [78,-33] | plan Damhead/Foothills [78,-32] | plan Damhead/Foothills [79,-35] | plan Damhead/Foothills [79,-34] | plan Damhead/Foothills [79,-33] | plan Damhead/Foothills [79,-32] | plan Damhead/Foothills [79,-31] | plan Damhead/Foothills [80,-35] | plan Damhead/Foothills [80,-34] | plan Damhead/Foothills [80,-33] | plan Damhead/Foothills [80,-32] | plan Damhead/Foothills [80,-31] | plan Damhead/Foothills [81,-34] | plan Damhead/Foothills [81,-33] | plan Damhead/Foothills [81,-32]"
+row_-2_2,3150.0,-3250.0,3250.0,-3250.0,100.0,
+row_-2_2,3250.0,-3250.0,3350.0,-3250.0,100.0,
+row_-2_2,3350.0,-3250.0,3450.0,-3250.0,100.0,
+row_-2_2,3450.0,-3250.0,3550.0,-3250.0,100.0,
+row_-2_2,3550.0,-3250.0,3650.0,-3250.0,100.0,
+row_-2_2,3650.0,-3250.0,3750.0,-3250.0,100.0,
+row_-2_2,3750.0,-3250.0,3850.0,-3250.0,100.0,
+row_-2_2,3850.0,-3250.0,3950.0,-3250.0,100.0,"plan Foothills [41,-33] | plan Foothills [41,-32]"
+row_-2_2,3950.0,-3250.0,4033.2,-3255.3,83.369,"plan Foothills [41,-34] | plan Foothills [41,-33] | plan Foothills [41,-32] | plan Foothills [41,-31] | plan Foothills [42,-33] | plan Foothills [42,-32]"
+row_-4_3,8633.394064,-6450.0,8650.0,-6450.0,16.606,"plan Damhead [85,-65] | plan Damhead [85,-64] | plan Damhead [86,-66] | plan Damhead [86,-65] | plan Damhead [86,-64] | plan Damhead [86,-63] | plan Damhead [87,-66] | plan Damhead [87,-65] | plan Damhead [87,-64] | plan Damhead [87,-63] | plan Damhead [88,-65] | plan Damhead [88,-64]"
+row_-4_3,8650.0,-6450.0,8750.0,-6450.0,100.0,"plan Damhead [85,-65] | plan Damhead [85,-64] | plan Damhead [86,-66] | plan Damhead [86,-65] | plan Damhead [86,-64] | plan Damhead [86,-63] | plan Damhead [87,-66] | plan Damhead [87,-65] | plan Damhead [87,-64] | plan Damhead [87,-63] | plan Damhead [88,-66] | plan Damhead [88,-65] | plan Damhead [88,-64] | plan Damhead [88,-63] | plan Damhead [89,-65] | plan Damhead [89,-64]"
+row_-4_3,8750.0,-6450.0,8850.0,-6450.0,100.0,"plan Damhead [86,-65] | plan Damhead [86,-64] | plan Damhead [87,-66] | plan Damhead [87,-65] | plan Damhead [87,-64] | plan Damhead [87,-63] | plan Damhead [88,-66] | plan Damhead [88,-65] | plan Damhead [88,-64] | plan Damhead [88,-63] | plan Damhead [89,-66] | plan Damhead [89,-65] | plan Damhead [89,-64] | plan Damhead [89,-63] | plan Damhead [90,-65] | plan Damhead [90,-64]"
+row_-4_3,8850.0,-6450.0,8950.0,-6450.0,100.0,"plan Damhead [87,-65] | plan Damhead [87,-64] | plan Damhead [88,-66] | plan Damhead [88,-65] | plan Damhead [88,-64] | plan Damhead [88,-63] | plan Damhead [89,-66] | plan Damhead [89,-65] | plan Damhead [89,-64] | plan Damhead [89,-63] | plan Damhead [90,-66] | plan Damhead [90,-65] | plan Damhead [90,-64] | plan Damhead [90,-63] | plan Damhead [91,-65] | plan Damhead [91,-64]"
+row_-4_3,8950.0,-6450.0,9050.0,-6450.0,100.0,"plan Damhead [88,-65] | plan Damhead [88,-64] | plan Damhead [89,-66] | plan Damhead [89,-65] | plan Damhead [89,-64] | plan Damhead [89,-63] | plan Damhead [90,-66] | plan Damhead [90,-65] | plan Damhead [90,-64] | plan Damhead [90,-63] | plan Damhead [91,-66] | plan Damhead [91,-65] | plan Damhead [91,-64] | plan Damhead [91,-63] | plan Damhead [92,-65] | plan Damhead [92,-64]"
+row_-4_3,9050.0,-6450.0,9150.0,-6450.0,100.0,"plan Damhead [89,-65] | plan Damhead [89,-64] | plan Damhead [90,-66] | plan Damhead [90,-65] | plan Damhead [90,-64] | plan Damhead [90,-63] | plan Damhead [91,-66] | plan Damhead [91,-65] | plan Damhead [91,-64] | plan Damhead [91,-63] | plan Damhead [92,-66] | plan Damhead [92,-65] | plan Damhead [92,-64] | plan Damhead [92,-63] | plan Damhead [93,-65] | plan Damhead [93,-64]"
+row_-4_3,9150.0,-6450.0,9250.0,-6450.0,100.0,"plan Damhead [90,-65] | plan Damhead [90,-64] | plan Damhead [91,-66] | plan Damhead [91,-65] | plan Damhead [91,-64] | plan Damhead [91,-63] | plan Damhead [92,-66] | plan Damhead [92,-65] | plan Damhead [92,-64] | plan Damhead [92,-63] | plan Damhead [93,-66] | plan Damhead [93,-65] | plan Damhead [93,-64] | plan Damhead [93,-63] | plan Damhead [94,-65] | plan Damhead [94,-64]"
+row_-4_3,9250.0,-6450.0,9350.0,-6450.0,100.0,"plan Damhead [91,-65] | plan Damhead [91,-64] | plan Damhead [92,-66] | plan Damhead [92,-65] | plan Damhead [92,-64] | plan Damhead [92,-63] | plan Damhead [93,-66] | plan Damhead [93,-65] | plan Damhead [93,-64] | plan Damhead [93,-63] | plan Damhead [94,-66] | plan Damhead [94,-65] | plan Damhead [94,-64] | plan Damhead [94,-63] | plan Damhead [95,-65] | plan Damhead [95,-64]"
+row_-4_3,9350.0,-6450.0,9450.0,-6450.0,100.0,"plan Damhead [92,-65] | plan Damhead [92,-64] | plan Damhead [93,-66] | plan Damhead [93,-65] | plan Damhead [93,-64] | plan Damhead [93,-63] | plan Damhead [94,-66] | plan Damhead [94,-65] | plan Damhead [94,-64] | plan Damhead [94,-63] | plan Damhead [95,-66] | plan Damhead [95,-65] | plan Damhead [95,-64] | plan Damhead [95,-63] | plan Damhead [96,-65] | plan Damhead [96,-64]"
+row_-4_3,9450.0,-6450.0,9550.0,-6450.0,100.0,"plan Damhead [93,-65] | plan Damhead [93,-64] | plan Damhead [94,-66] | plan Damhead [94,-65] | plan Damhead [94,-64] | plan Damhead [94,-63] | plan Damhead [95,-66] | plan Damhead [95,-65] | plan Damhead [95,-64] | plan Damhead [95,-63] | plan Damhead [96,-66] | plan Damhead [96,-65] | plan Damhead [96,-64] | plan Damhead [96,-63] | plan Damhead [97,-65] | plan Damhead [97,-64]"
+row_-3_2,7968.6,-4851.3,8050.0,-4850.0,81.41,"plan Damhead/Foothills [78,-49] | plan Damhead/Foothills [78,-48] | plan Damhead/Foothills [79,-50] | plan Damhead/Foothills [79,-49] | plan Damhead/Foothills [79,-48] | plan Damhead/Foothills [79,-47] | plan Damhead/Foothills [80,-50] | plan Damhead/Foothills [80,-49] | plan Damhead/Foothills [80,-48] | plan Damhead/Foothills [80,-47] | plan Damhead/Foothills [81,-50] | plan Damhead/Foothills [81,-49] | plan Damhead/Foothills [81,-48] | plan Damhead/Foothills [81,-47] | plan Damhead/Foothills [82,-49] | plan Damhead/Foothills [82,-48]"
+row_-3_2,8050.0,-4850.0,8150.0,-4850.0,100.0,"plan Damhead/Foothills [79,-49] | plan Damhead/Foothills [79,-48] | plan Damhead/Foothills [80,-50] | plan Damhead/Foothills [80,-49] | plan Damhead/Foothills [80,-48] | plan Damhead/Foothills [80,-47] | plan Damhead/Foothills [81,-50] | plan Damhead/Foothills [81,-49] | plan Damhead/Foothills [81,-48] | plan Damhead/Foothills [81,-47] | plan Damhead/Foothills [82,-50] | plan Damhead/Foothills [82,-49] | plan Damhead/Foothills [82,-48] | plan Damhead/Foothills [82,-47] | plan Damhead/Foothills [83,-49] | plan Damhead/Foothills [83,-48]"
+row_-3_2,8150.0,-4850.0,8250.0,-4850.0,100.0,"plan Damhead/Foothills [80,-49] | plan Damhead/Foothills [80,-48] | plan Damhead/Foothills [81,-50] | plan Damhead/Foothills [81,-49] | plan Damhead/Foothills [81,-48] | plan Damhead/Foothills [81,-47] | plan Damhead/Foothills [82,-50] | plan Damhead/Foothills [82,-49] | plan Damhead/Foothills [82,-48] | plan Damhead/Foothills [82,-47] | plan Damhead/Foothills [83,-50] | plan Damhead/Foothills [83,-49] | plan Damhead/Foothills [83,-48] | plan Damhead/Foothills [83,-47] | plan Damhead/Foothills [84,-49] | plan Damhead/Foothills [84,-48]"
+row_-3_2,8250.0,-4850.0,8350.0,-4850.0,100.0,"plan Damhead [85,-49] | plan Damhead [85,-48] | plan Damhead/Foothills [81,-49] | plan Damhead/Foothills [81,-48] | plan Damhead/Foothills [82,-50] | plan Damhead/Foothills [82,-49] | plan Damhead/Foothills [82,-48] | plan Damhead/Foothills [82,-47] | plan Damhead/Foothills [83,-50] | plan Damhead/Foothills [83,-49] | plan Damhead/Foothills [83,-48] | plan Damhead/Foothills [83,-47] | plan Damhead/Foothills [84,-50] | plan Damhead/Foothills [84,-49] | plan Damhead/Foothills [84,-48] | plan Damhead/Foothills [84,-47]"
+row_-3_2,8350.0,-4850.0,8450.0,-4850.0,100.0,"plan Damhead [85,-50] | plan Damhead [85,-49] | plan Damhead [85,-48] | plan Damhead [85,-47] | plan Damhead [86,-49] | plan Damhead [86,-48] | plan Damhead/Foothills [82,-49] | plan Damhead/Foothills [82,-48] | plan Damhead/Foothills [83,-50] | plan Damhead/Foothills [83,-49] | plan Damhead/Foothills [83,-48] | plan Damhead/Foothills [83,-47] | plan Damhead/Foothills [84,-50] | plan Damhead/Foothills [84,-49] | plan Damhead/Foothills [84,-48] | plan Damhead/Foothills [84,-47]"
+row_-3_2,8450.0,-4850.0,8550.0,-4850.0,100.0,"plan Damhead [85,-50] | plan Damhead [85,-49] | plan Damhead [85,-48] | plan Damhead [85,-47] | plan Damhead [86,-50] | plan Damhead [86,-49] | plan Damhead [86,-48] | plan Damhead [86,-47] | plan Damhead [87,-49] | plan Damhead [87,-48] | plan Damhead/Foothills [83,-49] | plan Damhead/Foothills [83,-48] | plan Damhead/Foothills [84,-50] | plan Damhead/Foothills [84,-49] | plan Damhead/Foothills [84,-48] | plan Damhead/Foothills [84,-47]"
+row_-3_2,8550.0,-4850.0,8650.0,-4850.0,100.0,"plan Damhead [85,-50] | plan Damhead [85,-49] | plan Damhead [85,-48] | plan Damhead [85,-47] | plan Damhead [86,-50] | plan Damhead [86,-49] | plan Damhead [86,-48] | plan Damhead [86,-47] | plan Damhead [87,-50] | plan Damhead [87,-49] | plan Damhead [87,-48] | plan Damhead [87,-47] | plan Damhead [88,-49] | plan Damhead [88,-48] | plan Damhead/Foothills [84,-49] | plan Damhead/Foothills [84,-48]"
+row_-3_2,8650.0,-4850.0,8750.0,-4850.0,100.0,"plan Damhead [85,-49] | plan Damhead [85,-48] | plan Damhead [86,-50] | plan Damhead [86,-49] | plan Damhead [86,-48] | plan Damhead [86,-47] | plan Damhead [87,-50] | plan Damhead [87,-49] | plan Damhead [87,-48] | plan Damhead [87,-47] | plan Damhead [88,-50] | plan Damhead [88,-49] | plan Damhead [88,-48] | plan Damhead [88,-47] | plan Damhead [89,-49] | plan Damhead [89,-48]"
+row_-3_2,8750.0,-4850.0,8850.0,-4850.0,100.0,"plan Damhead [86,-49] | plan Damhead [86,-48] | plan Damhead [87,-50] | plan Damhead [87,-49] | plan Damhead [87,-48] | plan Damhead [87,-47] | plan Damhead [88,-50] | plan Damhead [88,-49] | plan Damhead [88,-48] | plan Damhead [88,-47] | plan Damhead [89,-50] | plan Damhead [89,-49] | plan Damhead [89,-48] | plan Damhead [89,-47] | plan Damhead [90,-49] | plan Damhead [90,-48]"
+row_-3_2,8850.0,-4850.0,8950.0,-4850.0,100.0,"plan Damhead [87,-49] | plan Damhead [87,-48] | plan Damhead [88,-50] | plan Damhead [88,-49] | plan Damhead [88,-48] | plan Damhead [88,-47] | plan Damhead [89,-50] | plan Damhead [89,-49] | plan Damhead [89,-48] | plan Damhead [89,-47] | plan Damhead [90,-50] | plan Damhead [90,-49] | plan Damhead [90,-48] | plan Damhead [90,-47] | plan Damhead [91,-49] | plan Damhead [91,-48]"
+row_-3_2,8950.0,-4850.0,9050.0,-4850.0,100.0,"plan Damhead [88,-49] | plan Damhead [88,-48] | plan Damhead [89,-50] | plan Damhead [89,-49] | plan Damhead [89,-48] | plan Damhead [89,-47] | plan Damhead [90,-50] | plan Damhead [90,-49] | plan Damhead [90,-48] | plan Damhead [90,-47] | plan Damhead [91,-50] | plan Damhead [91,-49] | plan Damhead [91,-48] | plan Damhead [91,-47] | plan Damhead [92,-49] | plan Damhead [92,-48]"
+row_-3_2,9050.0,-4850.0,9150.0,-4850.0,100.0,"plan Damhead [89,-49] | plan Damhead [89,-48] | plan Damhead [90,-50] | plan Damhead [90,-49] | plan Damhead [90,-48] | plan Damhead [90,-47] | plan Damhead [91,-50] | plan Damhead [91,-49] | plan Damhead [91,-48] | plan Damhead [91,-47] | plan Damhead [92,-50] | plan Damhead [92,-49] | plan Damhead [92,-48] | plan Damhead [92,-47] | plan Damhead [93,-49] | plan Damhead [93,-48]"
+row_-3_2,9150.0,-4850.0,9250.0,-4850.0,100.0,"plan Damhead [90,-49] | plan Damhead [90,-48] | plan Damhead [91,-50] | plan Damhead [91,-49] | plan Damhead [91,-48] | plan Damhead [91,-47] | plan Damhead [92,-50] | plan Damhead [92,-49] | plan Damhead [92,-48] | plan Damhead [92,-47] | plan Damhead [93,-50] | plan Damhead [93,-49] | plan Damhead [93,-48] | plan Damhead [93,-47] | plan Damhead [94,-49] | plan Damhead [94,-48]"
+row_-3_2,9250.0,-4850.0,9350.0,-4850.0,100.0,"plan Damhead [91,-49] | plan Damhead [91,-48] | plan Damhead [92,-50] | plan Damhead [92,-49] | plan Damhead [92,-48] | plan Damhead [92,-47] | plan Damhead [93,-50] | plan Damhead [93,-49] | plan Damhead [93,-48] | plan Damhead [93,-47] | plan Damhead [94,-50] | plan Damhead [94,-49] | plan Damhead [94,-48] | plan Damhead [94,-47] | plan Damhead [95,-49] | plan Damhead [95,-48]"
+row_-3_2,9350.0,-4850.0,9450.0,-4850.0,100.0,"plan Damhead [92,-49] | plan Damhead [92,-48] | plan Damhead [93,-50] | plan Damhead [93,-49] | plan Damhead [93,-48] | plan Damhead [93,-47] | plan Damhead [94,-50] | plan Damhead [94,-49] | plan Damhead [94,-48] | plan Damhead [94,-47] | plan Damhead [95,-50] | plan Damhead [95,-49] | plan Damhead [95,-48] | plan Damhead [95,-47] | plan Damhead [96,-49] | plan Damhead [96,-48]"
+row_-3_2,9450.0,-4850.0,9550.0,-4850.0,100.0,"plan Damhead [93,-49] | plan Damhead [93,-48] | plan Damhead [94,-50] | plan Damhead [94,-49] | plan Damhead [94,-48] | plan Damhead [94,-47] | plan Damhead [95,-50] | plan Damhead [95,-49] | plan Damhead [95,-48] | plan Damhead [95,-47] | plan Damhead [96,-50] | plan Damhead [96,-49] | plan Damhead [96,-48] | plan Damhead [96,-47] | plan Damhead [97,-49] | plan Damhead [97,-48]"
+col_6_1,9550.0,-9650.0,9550.0,-9550.0,100.0,
+col_6_1,9550.0,-9550.0,9550.0,-9450.0,100.0,
+col_6_1,9550.0,-9450.0,9550.0,-9350.0,100.0,
+col_6_1,9550.0,-9350.0,9550.0,-9250.0,100.0,
+col_6_1,9550.0,-9250.0,9550.0,-9150.0,100.0,
+col_6_1,9550.0,-9150.0,9550.0,-9050.0,100.0,
+col_6_1,9550.0,-9050.0,9550.0,-8950.0,100.0,
+col_6_1,9550.0,-8950.0,9550.0,-8850.0,100.0,
+col_6_1,9550.0,-8850.0,9550.0,-8750.0,100.0,
+col_6_1,9550.0,-8750.0,9550.0,-8650.0,100.0,
+col_6_1,9550.0,-8650.0,9550.0,-8550.0,100.0,
+col_6_1,9550.0,-8550.0,9550.0,-8450.0,100.0,
+col_6_1,9550.0,-8450.0,9550.0,-8350.0,100.0,
+col_6_1,9550.0,-8350.0,9550.0,-8250.0,100.0,"plan Damhead [95,-81] | plan Damhead [96,-81]"
+col_6_1,9550.0,-8250.0,9550.0,-8150.0,100.0,"plan Damhead [94,-81] | plan Damhead [95,-81] | plan Damhead [95,-80] | plan Damhead [96,-81] | plan Damhead [96,-80] | plan Damhead [97,-81]"
+col_6_1,9550.0,-8150.0,9550.0,-8050.0,100.0,"plan Damhead [94,-81] | plan Damhead [94,-80] | plan Damhead [95,-81] | plan Damhead [95,-80] | plan Damhead [95,-79] | plan Damhead [96,-81] | plan Damhead [96,-80] | plan Damhead [96,-79] | plan Damhead [97,-81] | plan Damhead [97,-80]"
+col_6_1,9550.0,-8050.0,9550.0,-7950.0,100.0,"plan Damhead [94,-81] | plan Damhead [94,-80] | plan Damhead [94,-79] | plan Damhead [95,-81] | plan Damhead [95,-80] | plan Damhead [95,-79] | plan Damhead [95,-78] | plan Damhead [96,-81] | plan Damhead [96,-80] | plan Damhead [96,-79] | plan Damhead [96,-78] | plan Damhead [97,-81] | plan Damhead [97,-80] | plan Damhead [97,-79]"
+col_6_1,9550.0,-7950.0,9550.0,-7850.0,100.0,"plan Damhead [94,-80] | plan Damhead [94,-79] | plan Damhead [94,-78] | plan Damhead [95,-81] | plan Damhead [95,-80] | plan Damhead [95,-79] | plan Damhead [95,-78] | plan Damhead [95,-77] | plan Damhead [96,-81] | plan Damhead [96,-80] | plan Damhead [96,-79] | plan Damhead [96,-78] | plan Damhead [96,-77] | plan Damhead [97,-80] | plan Damhead [97,-79] | plan Damhead [97,-78]"
+col_6_1,9550.0,-7850.0,9550.0,-7750.0,100.0,"plan Damhead [94,-79] | plan Damhead [94,-78] | plan Damhead [94,-77] | plan Damhead [95,-80] | plan Damhead [95,-79] | plan Damhead [95,-78] | plan Damhead [95,-77] | plan Damhead [95,-76] | plan Damhead [96,-80] | plan Damhead [96,-79] | plan Damhead [96,-78] | plan Damhead [96,-77] | plan Damhead [96,-76] | plan Damhead [97,-79] | plan Damhead [97,-78] | plan Damhead [97,-77]"
+col_6_1,9550.0,-7750.0,9550.0,-7650.0,100.0,"plan Damhead [94,-78] | plan Damhead [94,-77] | plan Damhead [94,-76] | plan Damhead [95,-79] | plan Damhead [95,-78] | plan Damhead [95,-77] | plan Damhead [95,-76] | plan Damhead [95,-75] | plan Damhead [96,-79] | plan Damhead [96,-78] | plan Damhead [96,-77] | plan Damhead [96,-76] | plan Damhead [96,-75] | plan Damhead [97,-78] | plan Damhead [97,-77] | plan Damhead [97,-76]"
+col_6_1,9550.0,-7650.0,9550.0,-7550.0,100.0,"plan Damhead [94,-77] | plan Damhead [94,-76] | plan Damhead [94,-75] | plan Damhead [95,-78] | plan Damhead [95,-77] | plan Damhead [95,-76] | plan Damhead [95,-75] | plan Damhead [95,-74] | plan Damhead [96,-78] | plan Damhead [96,-77] | plan Damhead [96,-76] | plan Damhead [96,-75] | plan Damhead [96,-74] | plan Damhead [97,-77] | plan Damhead [97,-76] | plan Damhead [97,-75]"
+col_6_1,9550.0,-7550.0,9550.0,-7450.0,100.0,"plan Damhead [94,-76] | plan Damhead [94,-75] | plan Damhead [94,-74] | plan Damhead [95,-77] | plan Damhead [95,-76] | plan Damhead [95,-75] | plan Damhead [95,-74] | plan Damhead [95,-73] | plan Damhead [96,-77] | plan Damhead [96,-76] | plan Damhead [96,-75] | plan Damhead [96,-74] | plan Damhead [96,-73] | plan Damhead [97,-76] | plan Damhead [97,-75] | plan Damhead [97,-74]"
+col_6_1,9550.0,-7450.0,9550.0,-7350.0,100.0,"plan Damhead [94,-75] | plan Damhead [94,-74] | plan Damhead [94,-73] | plan Damhead [95,-76] | plan Damhead [95,-75] | plan Damhead [95,-74] | plan Damhead [95,-73] | plan Damhead [95,-72] | plan Damhead [96,-76] | plan Damhead [96,-75] | plan Damhead [96,-74] | plan Damhead [96,-73] | plan Damhead [96,-72] | plan Damhead [97,-75] | plan Damhead [97,-74] | plan Damhead [97,-73]"
+col_6_1,9550.0,-7350.0,9550.0,-7250.0,100.0,"plan Damhead [94,-74] | plan Damhead [94,-73] | plan Damhead [94,-72] | plan Damhead [95,-75] | plan Damhead [95,-74] | plan Damhead [95,-73] | plan Damhead [95,-72] | plan Damhead [95,-71] | plan Damhead [96,-75] | plan Damhead [96,-74] | plan Damhead [96,-73] | plan Damhead [96,-72] | plan Damhead [96,-71] | plan Damhead [97,-74] | plan Damhead [97,-73] | plan Damhead [97,-72]"
+col_6_1,9550.0,-7250.0,9550.0,-7150.0,100.0,"plan Damhead [94,-73] | plan Damhead [94,-72] | plan Damhead [94,-71] | plan Damhead [95,-74] | plan Damhead [95,-73] | plan Damhead [95,-72] | plan Damhead [95,-71] | plan Damhead [95,-70] | plan Damhead [96,-74] | plan Damhead [96,-73] | plan Damhead [96,-72] | plan Damhead [96,-71] | plan Damhead [96,-70] | plan Damhead [97,-73] | plan Damhead [97,-72] | plan Damhead [97,-71]"
+col_6_1,9550.0,-7150.0,9550.0,-7050.0,100.0,"plan Damhead [94,-72] | plan Damhead [94,-71] | plan Damhead [94,-70] | plan Damhead [95,-73] | plan Damhead [95,-72] | plan Damhead [95,-71] | plan Damhead [95,-70] | plan Damhead [95,-69] | plan Damhead [96,-73] | plan Damhead [96,-72] | plan Damhead [96,-71] | plan Damhead [96,-70] | plan Damhead [96,-69] | plan Damhead [97,-72] | plan Damhead [97,-71] | plan Damhead [97,-70]"
+col_6_1,9550.0,-7050.0,9550.0,-6950.0,100.0,"plan Damhead [94,-71] | plan Damhead [94,-70] | plan Damhead [94,-69] | plan Damhead [95,-72] | plan Damhead [95,-71] | plan Damhead [95,-70] | plan Damhead [95,-69] | plan Damhead [95,-68] | plan Damhead [96,-72] | plan Damhead [96,-71] | plan Damhead [96,-70] | plan Damhead [96,-69] | plan Damhead [96,-68] | plan Damhead [97,-71] | plan Damhead [97,-70] | plan Damhead [97,-69]"
+col_6_1,9550.0,-6950.0,9550.0,-6850.0,100.0,"plan Damhead [94,-70] | plan Damhead [94,-69] | plan Damhead [94,-68] | plan Damhead [95,-71] | plan Damhead [95,-70] | plan Damhead [95,-69] | plan Damhead [95,-68] | plan Damhead [95,-67] | plan Damhead [96,-71] | plan Damhead [96,-70] | plan Damhead [96,-69] | plan Damhead [96,-68] | plan Damhead [96,-67] | plan Damhead [97,-70] | plan Damhead [97,-69] | plan Damhead [97,-68]"
+col_6_1,9550.0,-6850.0,9550.0,-6750.0,100.0,"plan Damhead [94,-69] | plan Damhead [94,-68] | plan Damhead [94,-67] | plan Damhead [95,-70] | plan Damhead [95,-69] | plan Damhead [95,-68] | plan Damhead [95,-67] | plan Damhead [95,-66] | plan Damhead [96,-70] | plan Damhead [96,-69] | plan Damhead [96,-68] | plan Damhead [96,-67] | plan Damhead [96,-66] | plan Damhead [97,-69] | plan Damhead [97,-68] | plan Damhead [97,-67]"
+col_6_1,9550.0,-6750.0,9550.0,-6650.0,100.0,"plan Damhead [94,-68] | plan Damhead [94,-67] | plan Damhead [94,-66] | plan Damhead [95,-69] | plan Damhead [95,-68] | plan Damhead [95,-67] | plan Damhead [95,-66] | plan Damhead [95,-65] | plan Damhead [96,-69] | plan Damhead [96,-68] | plan Damhead [96,-67] | plan Damhead [96,-66] | plan Damhead [96,-65] | plan Damhead [97,-68] | plan Damhead [97,-67] | plan Damhead [97,-66]"
+col_6_1,9550.0,-6650.0,9550.0,-6550.0,100.0,"plan Damhead [94,-67] | plan Damhead [94,-66] | plan Damhead [94,-65] | plan Damhead [95,-68] | plan Damhead [95,-67] | plan Damhead [95,-66] | plan Damhead [95,-65] | plan Damhead [95,-64] | plan Damhead [96,-68] | plan Damhead [96,-67] | plan Damhead [96,-66] | plan Damhead [96,-65] | plan Damhead [96,-64] | plan Damhead [97,-67] | plan Damhead [97,-66] | plan Damhead [97,-65]"
+col_6_1,9550.0,-6550.0,9550.0,-6450.0,100.0,"plan Damhead [94,-66] | plan Damhead [94,-65] | plan Damhead [94,-64] | plan Damhead [95,-67] | plan Damhead [95,-66] | plan Damhead [95,-65] | plan Damhead [95,-64] | plan Damhead [95,-63] | plan Damhead [96,-67] | plan Damhead [96,-66] | plan Damhead [96,-65] | plan Damhead [96,-64] | plan Damhead [96,-63] | plan Damhead [97,-66] | plan Damhead [97,-65] | plan Damhead [97,-64]"
+col_6_1,9550.0,-6450.0,9550.0,-6350.0,100.0,"plan Damhead [94,-65] | plan Damhead [94,-64] | plan Damhead [94,-63] | plan Damhead [95,-66] | plan Damhead [95,-65] | plan Damhead [95,-64] | plan Damhead [95,-63] | plan Damhead [95,-62] | plan Damhead [96,-66] | plan Damhead [96,-65] | plan Damhead [96,-64] | plan Damhead [96,-63] | plan Damhead [96,-62] | plan Damhead [97,-65] | plan Damhead [97,-64] | plan Damhead [97,-63]"
+col_6_1,9550.0,-6350.0,9550.0,-6250.0,100.0,"plan Damhead [94,-64] | plan Damhead [94,-63] | plan Damhead [94,-62] | plan Damhead [95,-65] | plan Damhead [95,-64] | plan Damhead [95,-63] | plan Damhead [95,-62] | plan Damhead [95,-61] | plan Damhead [96,-65] | plan Damhead [96,-64] | plan Damhead [96,-63] | plan Damhead [96,-62] | plan Damhead [96,-61] | plan Damhead [97,-64] | plan Damhead [97,-63] | plan Damhead [97,-62]"
+col_6_1,9550.0,-6250.0,9550.0,-6150.0,100.0,"plan Damhead [94,-63] | plan Damhead [94,-62] | plan Damhead [94,-61] | plan Damhead [95,-64] | plan Damhead [95,-63] | plan Damhead [95,-62] | plan Damhead [95,-61] | plan Damhead [95,-60] | plan Damhead [96,-64] | plan Damhead [96,-63] | plan Damhead [96,-62] | plan Damhead [96,-61] | plan Damhead [96,-60] | plan Damhead [97,-63] | plan Damhead [97,-62] | plan Damhead [97,-61]"
+col_6_1,9550.0,-6150.0,9550.0,-6050.0,100.0,"plan Damhead [94,-62] | plan Damhead [94,-61] | plan Damhead [94,-60] | plan Damhead [95,-63] | plan Damhead [95,-62] | plan Damhead [95,-61] | plan Damhead [95,-60] | plan Damhead [95,-59] | plan Damhead [96,-63] | plan Damhead [96,-62] | plan Damhead [96,-61] | plan Damhead [96,-60] | plan Damhead [96,-59] | plan Damhead [97,-62] | plan Damhead [97,-61] | plan Damhead [97,-60]"
+col_6_1,9550.0,-6050.0,9550.0,-5950.0,100.0,"plan Damhead [94,-61] | plan Damhead [94,-60] | plan Damhead [94,-59] | plan Damhead [95,-62] | plan Damhead [95,-61] | plan Damhead [95,-60] | plan Damhead [95,-59] | plan Damhead [95,-58] | plan Damhead [96,-62] | plan Damhead [96,-61] | plan Damhead [96,-60] | plan Damhead [96,-59] | plan Damhead [96,-58] | plan Damhead [97,-61] | plan Damhead [97,-60] | plan Damhead [97,-59]"
+col_6_1,9550.0,-5950.0,9550.0,-5850.0,100.0,"plan Damhead [94,-60] | plan Damhead [94,-59] | plan Damhead [94,-58] | plan Damhead [95,-61] | plan Damhead [95,-60] | plan Damhead [95,-59] | plan Damhead [95,-58] | plan Damhead [95,-57] | plan Damhead [96,-61] | plan Damhead [96,-60] | plan Damhead [96,-59] | plan Damhead [96,-58] | plan Damhead [96,-57] | plan Damhead [97,-60] | plan Damhead [97,-59] | plan Damhead [97,-58]"
+col_6_1,9550.0,-5850.0,9550.0,-5750.0,100.0,"plan Damhead [94,-59] | plan Damhead [94,-58] | plan Damhead [94,-57] | plan Damhead [95,-60] | plan Damhead [95,-59] | plan Damhead [95,-58] | plan Damhead [95,-57] | plan Damhead [95,-56] | plan Damhead [96,-60] | plan Damhead [96,-59] | plan Damhead [96,-58] | plan Damhead [96,-57] | plan Damhead [96,-56] | plan Damhead [97,-59] | plan Damhead [97,-58] | plan Damhead [97,-57]"
+col_6_1,9550.0,-5750.0,9550.0,-5650.0,100.0,"plan Damhead [94,-58] | plan Damhead [94,-57] | plan Damhead [94,-56] | plan Damhead [95,-59] | plan Damhead [95,-58] | plan Damhead [95,-57] | plan Damhead [95,-56] | plan Damhead [95,-55] | plan Damhead [96,-59] | plan Damhead [96,-58] | plan Damhead [96,-57] | plan Damhead [96,-56] | plan Damhead [96,-55] | plan Damhead [97,-58] | plan Damhead [97,-57] | plan Damhead [97,-56]"
+col_6_1,9550.0,-5650.0,9550.0,-5550.0,100.0,"plan Damhead [94,-57] | plan Damhead [94,-56] | plan Damhead [94,-55] | plan Damhead [95,-58] | plan Damhead [95,-57] | plan Damhead [95,-56] | plan Damhead [95,-55] | plan Damhead [95,-54] | plan Damhead [96,-58] | plan Damhead [96,-57] | plan Damhead [96,-56] | plan Damhead [96,-55] | plan Damhead [96,-54] | plan Damhead [97,-57] | plan Damhead [97,-56] | plan Damhead [97,-55]"
+col_6_1,9550.0,-5550.0,9550.0,-5450.0,100.0,"plan Damhead [94,-56] | plan Damhead [94,-55] | plan Damhead [94,-54] | plan Damhead [95,-57] | plan Damhead [95,-56] | plan Damhead [95,-55] | plan Damhead [95,-54] | plan Damhead [95,-53] | plan Damhead [96,-57] | plan Damhead [96,-56] | plan Damhead [96,-55] | plan Damhead [96,-54] | plan Damhead [96,-53] | plan Damhead [97,-56] | plan Damhead [97,-55] | plan Damhead [97,-54]"
+col_6_1,9550.0,-5450.0,9550.0,-5350.0,100.0,"plan Damhead [94,-55] | plan Damhead [94,-54] | plan Damhead [94,-53] | plan Damhead [95,-56] | plan Damhead [95,-55] | plan Damhead [95,-54] | plan Damhead [95,-53] | plan Damhead [95,-52] | plan Damhead [96,-56] | plan Damhead [96,-55] | plan Damhead [96,-54] | plan Damhead [96,-53] | plan Damhead [96,-52] | plan Damhead [97,-55] | plan Damhead [97,-54] | plan Damhead [97,-53]"
+col_6_1,9550.0,-5350.0,9550.0,-5250.0,100.0,"plan Damhead [94,-54] | plan Damhead [94,-53] | plan Damhead [94,-52] | plan Damhead [95,-55] | plan Damhead [95,-54] | plan Damhead [95,-53] | plan Damhead [95,-52] | plan Damhead [95,-51] | plan Damhead [96,-55] | plan Damhead [96,-54] | plan Damhead [96,-53] | plan Damhead [96,-52] | plan Damhead [96,-51] | plan Damhead [97,-54] | plan Damhead [97,-53] | plan Damhead [97,-52]"
+col_6_1,9550.0,-5250.0,9550.0,-5150.0,100.0,"plan Damhead [94,-53] | plan Damhead [94,-52] | plan Damhead [94,-51] | plan Damhead [95,-54] | plan Damhead [95,-53] | plan Damhead [95,-52] | plan Damhead [95,-51] | plan Damhead [95,-50] | plan Damhead [96,-54] | plan Damhead [96,-53] | plan Damhead [96,-52] | plan Damhead [96,-51] | plan Damhead [96,-50] | plan Damhead [97,-53] | plan Damhead [97,-52] | plan Damhead [97,-51]"
+col_6_1,9550.0,-5150.0,9550.0,-5050.0,100.0,"plan Damhead [94,-52] | plan Damhead [94,-51] | plan Damhead [94,-50] | plan Damhead [95,-53] | plan Damhead [95,-52] | plan Damhead [95,-51] | plan Damhead [95,-50] | plan Damhead [95,-49] | plan Damhead [96,-53] | plan Damhead [96,-52] | plan Damhead [96,-51] | plan Damhead [96,-50] | plan Damhead [96,-49] | plan Damhead [97,-52] | plan Damhead [97,-51] | plan Damhead [97,-50]"
+col_6_1,9550.0,-5050.0,9550.0,-4950.0,100.0,"plan Damhead [94,-51] | plan Damhead [94,-50] | plan Damhead [94,-49] | plan Damhead [95,-52] | plan Damhead [95,-51] | plan Damhead [95,-50] | plan Damhead [95,-49] | plan Damhead [95,-48] | plan Damhead [96,-52] | plan Damhead [96,-51] | plan Damhead [96,-50] | plan Damhead [96,-49] | plan Damhead [96,-48] | plan Damhead [97,-51] | plan Damhead [97,-50] | plan Damhead [97,-49]"
+col_6_1,9550.0,-4950.0,9550.0,-4850.0,100.0,"plan Damhead [94,-50] | plan Damhead [94,-49] | plan Damhead [94,-48] | plan Damhead [95,-51] | plan Damhead [95,-50] | plan Damhead [95,-49] | plan Damhead [95,-48] | plan Damhead [95,-47] | plan Damhead [96,-51] | plan Damhead [96,-50] | plan Damhead [96,-49] | plan Damhead [96,-48] | plan Damhead [96,-47] | plan Damhead [97,-50] | plan Damhead [97,-49] | plan Damhead [97,-48]"
+row_-1_2,6350.0,-1650.0,6450.0,-1650.0,100.0,
+row_-1_2,6450.0,-1650.0,6550.0,-1650.0,100.0,
+row_-1_2,6550.0,-1650.0,6650.0,-1650.0,100.0,
+row_-1_2,6650.0,-1650.0,6750.0,-1650.0,100.0,
+row_-1_2,6750.0,-1650.0,6850.0,-1650.0,100.0,
+row_-1_2,6850.0,-1650.0,6950.0,-1650.0,100.0,
+row_-1_2,6950.0,-1650.0,7050.0,-1650.0,100.0,
+row_-1_2,7050.0,-1650.0,7150.0,-1650.0,100.0,
+row_-1_2,7150.0,-1650.0,7250.0,-1650.0,100.0,
+row_-1_2,7250.0,-1650.0,7350.0,-1650.0,100.0,
+row_-1_2,7350.0,-1650.0,7450.0,-1650.0,100.0,
+row_-1_2,7450.0,-1650.0,7550.0,-1650.0,100.0,
+row_-1_2,7550.0,-1650.0,7650.0,-1650.0,100.0,
+row_-1_2,7650.0,-1650.0,7750.0,-1650.0,100.0,
+row_-1_2,7750.0,-1650.0,7850.0,-1650.0,100.0,
+row_-1_2,7850.0,-1650.0,7950.0,-1650.0,100.0,
+row_-1_2,7950.0,-1650.0,8050.0,-1650.0,100.0,
+row_-1_2,8050.0,-1650.0,8150.0,-1650.0,100.0,
+row_-1_2,8150.0,-1650.0,8250.0,-1650.0,100.0,
+row_-1_2,8250.0,-1650.0,8350.0,-1650.0,100.0,
+row_-1_2,8350.0,-1650.0,8450.0,-1650.0,100.0,
+row_-1_2,8450.0,-1650.0,8550.0,-1650.0,100.0,
+row_-1_2,8550.0,-1650.0,8650.0,-1650.0,100.0,
+row_-1_2,8650.0,-1650.0,8750.0,-1650.0,100.0,
+row_-1_2,8750.0,-1650.0,8850.0,-1650.0,100.0,
+row_-1_2,8850.0,-1650.0,8950.0,-1650.0,100.0,
+row_-1_2,8950.0,-1650.0,9050.0,-1650.0,100.0,
+row_-1_2,9050.0,-1650.0,9150.0,-1650.0,100.0,
+row_-1_2,9150.0,-1650.0,9250.0,-1650.0,100.0,
+row_-1_2,9250.0,-1650.0,9350.0,-1650.0,100.0,
+row_-1_2,9350.0,-1650.0,9450.0,-1650.0,100.0,
+row_-1_2,9450.0,-1650.0,9550.0,-1650.0,100.0,
+row_-6_1,-9650.0,-9650.0,-9550.0,-9650.0,100.0,
+row_-6_1,-9550.0,-9650.0,-9450.0,-9650.0,100.0,
+row_-6_1,-9450.0,-9650.0,-9376.0,-9650.0,74.0,
+row_-6_1,-9376.0,-9650.0,-9350.0,-9650.0,26.0,
+row_-6_1,-9350.0,-9650.0,-9250.0,-9650.0,100.0,
+row_-6_1,-9250.0,-9650.0,-9150.0,-9650.0,100.0,
+row_-6_1,-9150.0,-9650.0,-9050.0,-9650.0,100.0,"plan Rural lot [-89,-96]"
+row_-6_1,-9050.0,-9650.0,-8950.0,-9650.0,100.0,"plan Rural lot [-89,-96]"
+row_-6_1,-8950.0,-9650.0,-8850.0,-9650.0,100.0,"plan Rural lot [-89,-96]"
+row_-6_1,-8850.0,-9650.0,-8750.0,-9650.0,100.0,"plan Rural lot [-89,-96]"
+row_-6_1,-8750.0,-9650.0,-8650.0,-9650.0,100.0,"plan Rural lot [-89,-96]"
+row_-6_1,-8650.0,-9650.0,-8550.0,-9650.0,100.0,
+row_-6_1,-8550.0,-9650.0,-8450.0,-9650.0,100.0,
+row_-6_1,-8450.0,-9650.0,-8350.0,-9650.0,100.0,
+row_-6_1,-8350.0,-9650.0,-8250.0,-9650.0,100.0,
+row_-6_1,-8250.0,-9650.0,-8150.0,-9650.0,100.0,
+row_-6_1,-8150.0,-9650.0,-8050.0,-9650.0,100.0,
+row_-6_1,-8050.0,-9650.0,-7950.0,-9650.0,100.0,
+row_-6_1,-7950.0,-9650.0,-7850.0,-9650.0,100.0,
+row_-6_1,-7850.0,-9650.0,-7750.0,-9650.0,100.0,
+row_-6_1,-7750.0,-9650.0,-7650.0,-9650.0,100.0,"plan Rural lot [-75,-96]"
+row_-6_1,-7650.0,-9650.0,-7550.0,-9650.0,100.0,"plan Rural lot [-75,-96]"
+row_-6_1,-7550.0,-9650.0,-7450.0,-9650.0,100.0,"plan Rural lot [-75,-96]"
+row_-6_1,-7450.0,-9650.0,-7350.0,-9650.0,100.0,"plan Rural lot [-75,-96]"
+row_-6_1,-7350.0,-9650.0,-7250.0,-9650.0,100.0,"plan Rural lot [-75,-96]"
+row_-6_1,-7250.0,-9650.0,-7150.0,-9650.0,100.0,
+row_-6_1,-7150.0,-9650.0,-7050.0,-9650.0,100.0,
+row_-6_1,-7050.0,-9650.0,-6950.0,-9650.0,100.0,
+row_-6_1,-6950.0,-9650.0,-6850.0,-9650.0,100.0,
+row_-6_1,-6850.0,-9650.0,-6750.0,-9650.0,100.0,
+row_-6_1,-6750.0,-9650.0,-6650.0,-9650.0,100.0,
+row_-6_1,-6650.0,-9650.0,-6550.0,-9650.0,100.0,
+row_-6_1,-6550.0,-9650.0,-6450.0,-9650.0,100.0,
+row_-6_1,-6450.0,-9650.0,-6350.0,-9650.0,100.0,
+row_-6_1,-6350.0,-9650.0,-6250.0,-9650.0,100.0,
+row_-6_1,-6250.0,-9650.0,-6150.0,-9650.0,100.0,
+row_-6_1,-6150.0,-9650.0,-6050.0,-9650.0,100.0,
+row_-6_1,-6050.0,-9650.0,-5950.0,-9650.0,100.0,
+row_-6_1,-5950.0,-9650.0,-5850.0,-9650.0,100.0,
+row_-6_1,-5850.0,-9650.0,-5750.0,-9650.0,100.0,
+row_-6_1,-5750.0,-9650.0,-5650.0,-9650.0,100.0,
+row_-6_1,-5650.0,-9650.0,-5550.0,-9650.0,100.0,"plan Rural lot [-54,-96]"
+row_-6_1,-5550.0,-9650.0,-5450.0,-9650.0,100.0,"plan Rural lot [-54,-96]"
+row_-6_1,-5450.0,-9650.0,-5350.0,-9650.0,100.0,"plan Rural lot [-54,-96]"
+row_-6_1,-5350.0,-9650.0,-5250.0,-9650.0,100.0,"plan Rural lot [-54,-96]"
+row_-6_1,-5250.0,-9650.0,-5150.0,-9650.0,100.0,"plan Rural lot [-54,-96]"
+row_-6_1,-5150.0,-9650.0,-5050.0,-9650.0,100.0,
+row_-6_1,-5050.0,-9650.0,-4950.0,-9650.0,100.0,
+row_-6_1,-4950.0,-9650.0,-4850.0,-9650.0,100.0,
+row_-6_1,2950.0,-9650.0,3050.0,-9650.0,100.0,
+row_-6_1,3050.0,-9650.0,3150.0,-9650.0,100.0,
+row_-6_1,3150.0,-9650.0,3250.0,-9650.0,100.0,
+row_-6_1,3250.0,-9650.0,3350.0,-9650.0,100.0,
+row_-6_1,3350.0,-9650.0,3450.0,-9650.0,100.0,
+row_-6_1,3450.0,-9650.0,3550.0,-9650.0,100.0,
+row_-6_1,3550.0,-9650.0,3650.0,-9650.0,100.0,
+row_-6_1,3650.0,-9650.0,3750.0,-9650.0,100.0,
+row_-6_1,3750.0,-9650.0,3850.0,-9650.0,100.0,
+row_-6_1,3850.0,-9650.0,3950.0,-9650.0,100.0,
+row_-6_1,3950.0,-9650.0,4050.0,-9650.0,100.0,
+row_-6_1,4050.0,-9650.0,4150.0,-9650.0,100.0,
+row_-6_1,4150.0,-9650.0,4250.0,-9650.0,100.0,
+row_-6_1,4250.0,-9650.0,4350.0,-9650.0,100.0,
+row_-6_1,4350.0,-9650.0,4450.0,-9650.0,100.0,
+row_-6_1,4450.0,-9650.0,4550.0,-9650.0,100.0,
+row_-6_1,4550.0,-9650.0,4650.0,-9650.0,100.0,
+row_-6_1,4650.0,-9650.0,4750.0,-9650.0,100.0,
+row_-6_1,4750.0,-9650.0,4850.0,-9650.0,100.0,
+row_-6_1,4850.0,-9650.0,4950.0,-9650.0,100.0,
+row_-6_1,4950.0,-9650.0,5050.0,-9650.0,100.0,
+row_-6_1,5050.0,-9650.0,5150.0,-9650.0,100.0,
+row_-6_1,5150.0,-9650.0,5250.0,-9650.0,100.0,
+row_-6_1,5250.0,-9650.0,5350.0,-9650.0,100.0,
+row_-6_1,5350.0,-9650.0,5450.0,-9650.0,100.0,
+row_-6_1,5450.0,-9650.0,5550.0,-9650.0,100.0,
+row_-6_1,5550.0,-9650.0,5650.0,-9650.0,100.0,
+row_-6_1,5650.0,-9650.0,5750.0,-9650.0,100.0,
+row_-6_1,5750.0,-9650.0,5850.0,-9650.0,100.0,
+row_-6_1,5850.0,-9650.0,5950.0,-9650.0,100.0,
+row_-6_1,5950.0,-9650.0,6050.0,-9650.0,100.0,
+row_-6_1,6050.0,-9650.0,6150.0,-9650.0,100.0,
+row_-6_1,6150.0,-9650.0,6250.0,-9650.0,100.0,
+row_-6_1,6250.0,-9650.0,6350.0,-9650.0,100.0,
+row_-6_1,6350.0,-9650.0,6450.0,-9650.0,100.0,
+row_-6_1,6450.0,-9650.0,6550.0,-9650.0,100.0,
+row_-6_1,6550.0,-9650.0,6650.0,-9650.0,100.0,
+row_-6_1,6650.0,-9650.0,6750.0,-9650.0,100.0,
+row_-6_1,6750.0,-9650.0,6850.0,-9650.0,100.0,
+row_-6_1,6850.0,-9650.0,6950.0,-9650.0,100.0,
+row_-6_1,6950.0,-9650.0,7050.0,-9650.0,100.0,
+row_-6_1,7050.0,-9650.0,7150.0,-9650.0,100.0,
+row_-6_1,7150.0,-9650.0,7250.0,-9650.0,100.0,
+row_-6_1,7250.0,-9650.0,7350.0,-9650.0,100.0,
+row_-6_1,7350.0,-9650.0,7450.0,-9650.0,100.0,
+row_-6_1,7450.0,-9650.0,7550.0,-9650.0,100.0,
+row_-6_1,7550.0,-9650.0,7650.0,-9650.0,100.0,
+row_-6_1,7650.0,-9650.0,7750.0,-9650.0,100.0,
+row_-6_1,7750.0,-9650.0,7850.0,-9650.0,100.0,
+row_-6_1,7850.0,-9650.0,7950.0,-9650.0,100.0,
+row_-6_1,7950.0,-9650.0,8050.0,-9650.0,100.0,
+row_-6_1,8050.0,-9650.0,8150.0,-9650.0,100.0,
+row_-6_1,8150.0,-9650.0,8250.0,-9650.0,100.0,
+row_-6_1,8250.0,-9650.0,8350.0,-9650.0,100.0,
+row_-6_1,8350.0,-9650.0,8450.0,-9650.0,100.0,
+row_-6_1,8450.0,-9650.0,8550.0,-9650.0,100.0,
+row_-6_1,8550.0,-9650.0,8650.0,-9650.0,100.0,
+row_-6_1,8650.0,-9650.0,8750.0,-9650.0,100.0,
+row_-6_1,8750.0,-9650.0,8850.0,-9650.0,100.0,
+row_-6_1,8850.0,-9650.0,8950.0,-9650.0,100.0,
+row_-6_1,8950.0,-9650.0,9050.0,-9650.0,100.0,
+row_-6_1,9050.0,-9650.0,9150.0,-9650.0,100.0,
+row_-6_1,9150.0,-9650.0,9250.0,-9650.0,100.0,
+row_-6_1,9250.0,-9650.0,9350.0,-9650.0,100.0,
+row_-6_1,9350.0,-9650.0,9450.0,-9650.0,100.0,
+row_-6_1,9450.0,-9650.0,9550.0,-9650.0,100.0,
+row_-5_1,-6450.0,-8050.0,-6350.0,-8050.0,100.0,
+row_-5_1,-6350.0,-8050.0,-6250.0,-8050.0,100.0,
+row_-5_1,-6250.0,-8050.0,-6150.0,-8050.0,100.0,
+row_-5_1,-6150.0,-8050.0,-6050.0,-8050.0,100.0,
+row_-5_1,-6050.0,-8050.0,-5950.0,-8050.0,100.0,
+row_-5_1,-5950.0,-8050.0,-5850.0,-8050.0,100.0,
+row_-5_1,-5850.0,-8050.0,-5750.0,-8050.0,100.0,
+row_-5_1,-5750.0,-8050.0,-5650.0,-8050.0,100.0,
+row_-5_1,-5650.0,-8050.0,-5550.0,-8050.0,100.0,
+row_-5_1,-5550.0,-8050.0,-5450.0,-8050.0,100.0,
+row_-5_1,-5450.0,-8050.0,-5350.0,-8050.0,100.0,
+row_-5_1,-5350.0,-8050.0,-5250.0,-8050.0,100.0,
+row_-5_1,-5250.0,-8050.0,-5150.0,-8050.0,100.0,
+row_-5_1,-5150.0,-8050.0,-5050.0,-8050.0,100.0,
+row_-5_1,-5050.0,-8050.0,-4950.0,-8050.0,100.0,
+row_-5_1,-4950.0,-8050.0,-4850.0,-8050.0,100.0,
+row_-5_1,-4850.0,-8050.0,-4750.0,-8050.0,100.0,
+row_-5_1,-4750.0,-8050.0,-4650.0,-8050.0,100.0,
+row_-5_1,-4650.0,-8050.0,-4550.0,-8050.0,100.0,
+row_-5_1,-4550.0,-8050.0,-4450.0,-8050.0,100.0,
+row_-5_1,-4450.0,-8050.0,-4350.0,-8050.0,100.0,
+row_-5_1,-4350.0,-8050.0,-4250.0,-8050.0,100.0,
+row_-5_1,-4250.0,-8050.0,-4150.0,-8050.0,100.0,
+row_-5_1,-4150.0,-8050.0,-4050.0,-8050.0,100.0,
+row_-5_1,-4050.0,-8050.0,-3950.0,-8050.0,100.0,
+row_-5_1,-3950.0,-8050.0,-3850.0,-8050.0,100.0,
+row_-5_1,-3850.0,-8050.0,-3796.82492,-8050.0,53.175,
+row_-5_1,4750.0,-8050.0,4850.0,-8050.0,100.0,
+row_-5_1,4850.0,-8050.0,4950.0,-8050.0,100.0,
+row_-5_1,4950.0,-8050.0,5050.0,-8050.0,100.0,
+row_-5_1,5050.0,-8050.0,5150.0,-8050.0,100.0,
+row_-5_1,5150.0,-8050.0,5250.0,-8050.0,100.0,
+row_-5_1,5250.0,-8050.0,5350.0,-8050.0,100.0,
+row_-5_1,5350.0,-8050.0,5450.0,-8050.0,100.0,
+row_-5_1,5450.0,-8050.0,5550.0,-8050.0,100.0,
+row_-5_1,5550.0,-8050.0,5650.0,-8050.0,100.0,
+row_-5_1,5650.0,-8050.0,5750.0,-8050.0,100.0,
+row_-5_1,5750.0,-8050.0,5850.0,-8050.0,100.0,
+row_-5_1,5850.0,-8050.0,5950.0,-8050.0,100.0,
+row_-5_1,5950.0,-8050.0,6050.0,-8050.0,100.0,
+row_-5_1,6050.0,-8050.0,6150.0,-8050.0,100.0,
+row_-5_1,6150.0,-8050.0,6250.0,-8050.0,100.0,
+row_-5_1,6250.0,-8050.0,6350.0,-8050.0,100.0,
+row_-5_1,6350.0,-8050.0,6450.0,-8050.0,100.0,
+row_-5_1,6450.0,-8050.0,6550.0,-8050.0,100.0,
+row_-5_1,6550.0,-8050.0,6650.0,-8050.0,100.0,
+row_-5_1,6650.0,-8050.0,6750.0,-8050.0,100.0,
+row_-5_1,6750.0,-8050.0,6850.0,-8050.0,100.0,
+row_-5_1,6850.0,-8050.0,6950.0,-8050.0,100.0,
+row_-5_1,6950.0,-8050.0,7050.0,-8050.0,100.0,
+row_-5_1,7050.0,-8050.0,7150.0,-8050.0,100.0,
+row_-5_1,7150.0,-8050.0,7250.0,-8050.0,100.0,
+row_-5_1,7250.0,-8050.0,7350.0,-8050.0,100.0,"plan Damhead [75,-81] | plan Damhead [75,-80]"
+row_-5_1,7350.0,-8050.0,7450.0,-8050.0,100.0,"plan Damhead [75,-81] | plan Damhead [75,-80] | plan Damhead [75,-79] | plan Damhead [76,-81] | plan Damhead [76,-80]"
+row_-5_1,7450.0,-8050.0,7550.0,-8050.0,100.0,"plan Damhead [75,-81] | plan Damhead [75,-80] | plan Damhead [75,-79] | plan Damhead [76,-81] | plan Damhead [76,-80] | plan Damhead [76,-79] | plan Damhead [77,-81] | plan Damhead [77,-80]"
+row_-5_1,7550.0,-8050.0,7650.0,-8050.0,100.0,"plan Damhead [75,-81] | plan Damhead [75,-80] | plan Damhead [75,-79] | plan Damhead [76,-81] | plan Damhead [76,-80] | plan Damhead [76,-79] | plan Damhead [77,-81] | plan Damhead [77,-80] | plan Damhead [77,-79] | plan Damhead [78,-81] | plan Damhead [78,-80]"
+row_-5_1,7650.0,-8050.0,7750.0,-8050.0,100.0,"plan Damhead [75,-81] | plan Damhead [75,-80] | plan Damhead [76,-81] | plan Damhead [76,-80] | plan Damhead [76,-79] | plan Damhead [77,-81] | plan Damhead [77,-80] | plan Damhead [77,-79] | plan Damhead [78,-81] | plan Damhead [78,-80] | plan Damhead [78,-79] | plan Damhead [79,-81] | plan Damhead [79,-80]"
+row_-5_1,7750.0,-8050.0,7850.0,-8050.0,100.0,"plan Damhead [76,-81] | plan Damhead [76,-80] | plan Damhead [77,-81] | plan Damhead [77,-80] | plan Damhead [77,-79] | plan Damhead [78,-81] | plan Damhead [78,-80] | plan Damhead [78,-79] | plan Damhead [79,-81] | plan Damhead [79,-80] | plan Damhead [79,-79] | plan Damhead [80,-81] | plan Damhead [80,-80]"
+row_-5_1,7850.0,-8050.0,7950.0,-8050.0,100.0,"plan Damhead [77,-81] | plan Damhead [77,-80] | plan Damhead [78,-81] | plan Damhead [78,-80] | plan Damhead [78,-79] | plan Damhead [79,-81] | plan Damhead [79,-80] | plan Damhead [79,-79] | plan Damhead [80,-81] | plan Damhead [80,-80] | plan Damhead [80,-79] | plan Damhead [81,-81] | plan Damhead [81,-80]"
+row_-5_1,7950.0,-8050.0,8050.0,-8050.0,100.0,"plan Damhead [78,-81] | plan Damhead [78,-80] | plan Damhead [79,-81] | plan Damhead [79,-80] | plan Damhead [79,-79] | plan Damhead [80,-81] | plan Damhead [80,-80] | plan Damhead [80,-79] | plan Damhead [81,-81] | plan Damhead [81,-80] | plan Damhead [81,-79] | plan Damhead [82,-81] | plan Damhead [82,-80]"
+row_-5_1,8050.0,-8050.0,8150.0,-8050.0,100.0,"plan Damhead [79,-81] | plan Damhead [79,-80] | plan Damhead [80,-81] | plan Damhead [80,-80] | plan Damhead [80,-79] | plan Damhead [81,-81] | plan Damhead [81,-80] | plan Damhead [81,-79] | plan Damhead [82,-81] | plan Damhead [82,-80] | plan Damhead [82,-79] | plan Damhead [83,-81] | plan Damhead [83,-80]"
+row_-5_1,8150.0,-8050.0,8250.0,-8050.0,100.0,"plan Damhead [80,-81] | plan Damhead [80,-80] | plan Damhead [81,-81] | plan Damhead [81,-80] | plan Damhead [81,-79] | plan Damhead [82,-81] | plan Damhead [82,-80] | plan Damhead [82,-79] | plan Damhead [83,-81] | plan Damhead [83,-80] | plan Damhead [83,-79] | plan Damhead [84,-81] | plan Damhead [84,-80]"
+row_-5_1,8250.0,-8050.0,8350.0,-8050.0,100.0,"plan Damhead [81,-81] | plan Damhead [81,-80] | plan Damhead [82,-81] | plan Damhead [82,-80] | plan Damhead [82,-79] | plan Damhead [83,-81] | plan Damhead [83,-80] | plan Damhead [83,-79] | plan Damhead [84,-81] | plan Damhead [84,-80] | plan Damhead [84,-79] | plan Damhead [85,-81] | plan Damhead [85,-80]"
+row_-5_1,8350.0,-8050.0,8450.0,-8050.0,100.0,"plan Damhead [82,-81] | plan Damhead [82,-80] | plan Damhead [83,-81] | plan Damhead [83,-80] | plan Damhead [83,-79] | plan Damhead [84,-81] | plan Damhead [84,-80] | plan Damhead [84,-79] | plan Damhead [85,-81] | plan Damhead [85,-80] | plan Damhead [85,-79] | plan Damhead [86,-81] | plan Damhead [86,-80]"
+row_-5_1,8450.0,-8050.0,8550.0,-8050.0,100.0,"plan Damhead [83,-81] | plan Damhead [83,-80] | plan Damhead [84,-81] | plan Damhead [84,-80] | plan Damhead [84,-79] | plan Damhead [85,-81] | plan Damhead [85,-80] | plan Damhead [85,-79] | plan Damhead [86,-81] | plan Damhead [86,-80] | plan Damhead [86,-79] | plan Damhead [87,-81] | plan Damhead [87,-80]"
+row_-5_1,8550.0,-8050.0,8650.0,-8050.0,100.0,"plan Damhead [84,-81] | plan Damhead [84,-80] | plan Damhead [85,-81] | plan Damhead [85,-80] | plan Damhead [85,-79] | plan Damhead [86,-81] | plan Damhead [86,-80] | plan Damhead [86,-79] | plan Damhead [87,-81] | plan Damhead [87,-80] | plan Damhead [87,-79] | plan Damhead [88,-81] | plan Damhead [88,-80]"
+row_-5_1,8650.0,-8050.0,8750.0,-8050.0,100.0,"plan Damhead [85,-81] | plan Damhead [85,-80] | plan Damhead [86,-81] | plan Damhead [86,-80] | plan Damhead [86,-79] | plan Damhead [87,-81] | plan Damhead [87,-80] | plan Damhead [87,-79] | plan Damhead [88,-81] | plan Damhead [88,-80] | plan Damhead [88,-79] | plan Damhead [89,-81] | plan Damhead [89,-80]"
+row_-5_1,8750.0,-8050.0,8850.0,-8050.0,100.0,"plan Damhead [86,-81] | plan Damhead [86,-80] | plan Damhead [87,-81] | plan Damhead [87,-80] | plan Damhead [87,-79] | plan Damhead [88,-81] | plan Damhead [88,-80] | plan Damhead [88,-79] | plan Damhead [89,-81] | plan Damhead [89,-80] | plan Damhead [89,-79] | plan Damhead [90,-81] | plan Damhead [90,-80]"
+row_-5_1,8850.0,-8050.0,8950.0,-8050.0,100.0,"plan Damhead [87,-81] | plan Damhead [87,-80] | plan Damhead [88,-81] | plan Damhead [88,-80] | plan Damhead [88,-79] | plan Damhead [89,-81] | plan Damhead [89,-80] | plan Damhead [89,-79] | plan Damhead [90,-81] | plan Damhead [90,-80] | plan Damhead [90,-79] | plan Damhead [91,-81] | plan Damhead [91,-80]"
+row_-5_1,8950.0,-8050.0,9050.0,-8050.0,100.0,"plan Damhead [88,-81] | plan Damhead [88,-80] | plan Damhead [89,-81] | plan Damhead [89,-80] | plan Damhead [89,-79] | plan Damhead [90,-81] | plan Damhead [90,-80] | plan Damhead [90,-79] | plan Damhead [91,-81] | plan Damhead [91,-80] | plan Damhead [91,-79] | plan Damhead [92,-81] | plan Damhead [92,-80]"
+row_-5_1,9050.0,-8050.0,9150.0,-8050.0,100.0,"plan Damhead [89,-81] | plan Damhead [89,-80] | plan Damhead [90,-81] | plan Damhead [90,-80] | plan Damhead [90,-79] | plan Damhead [91,-81] | plan Damhead [91,-80] | plan Damhead [91,-79] | plan Damhead [92,-81] | plan Damhead [92,-80] | plan Damhead [92,-79] | plan Damhead [93,-81] | plan Damhead [93,-80]"
+row_-5_1,9150.0,-8050.0,9250.0,-8050.0,100.0,"plan Damhead [90,-81] | plan Damhead [90,-80] | plan Damhead [91,-81] | plan Damhead [91,-80] | plan Damhead [91,-79] | plan Damhead [92,-81] | plan Damhead [92,-80] | plan Damhead [92,-79] | plan Damhead [93,-81] | plan Damhead [93,-80] | plan Damhead [93,-79] | plan Damhead [94,-81] | plan Damhead [94,-80]"
+row_-5_1,9250.0,-8050.0,9350.0,-8050.0,100.0,"plan Damhead [91,-81] | plan Damhead [91,-80] | plan Damhead [92,-81] | plan Damhead [92,-80] | plan Damhead [92,-79] | plan Damhead [93,-81] | plan Damhead [93,-80] | plan Damhead [93,-79] | plan Damhead [94,-81] | plan Damhead [94,-80] | plan Damhead [94,-79] | plan Damhead [95,-81] | plan Damhead [95,-80]"
+row_-5_1,9350.0,-8050.0,9450.0,-8050.0,100.0,"plan Damhead [92,-81] | plan Damhead [92,-80] | plan Damhead [93,-81] | plan Damhead [93,-80] | plan Damhead [93,-79] | plan Damhead [94,-81] | plan Damhead [94,-80] | plan Damhead [94,-79] | plan Damhead [95,-81] | plan Damhead [95,-80] | plan Damhead [95,-79] | plan Damhead [96,-81] | plan Damhead [96,-80]"
+row_-5_1,9450.0,-8050.0,9550.0,-8050.0,100.0,"plan Damhead [93,-81] | plan Damhead [93,-80] | plan Damhead [94,-81] | plan Damhead [94,-80] | plan Damhead [94,-79] | plan Damhead [95,-81] | plan Damhead [95,-80] | plan Damhead [95,-79] | plan Damhead [96,-81] | plan Damhead [96,-80] | plan Damhead [96,-79] | plan Damhead [97,-81] | plan Damhead [97,-80]"
+row_-4_2,-4850.0,-6450.0,-4750.0,-6450.0,100.0,
+row_-4_2,-4750.0,-6450.0,-4710.947939,-6450.0,39.052,
+col_-6_1,-9650.0,-9650.0,-9650.0,-9550.0,100.0,
+col_-6_1,-9650.0,-9550.0,-9650.0,-9450.0,100.0,
+col_-6_1,-9650.0,-9450.0,-9650.0,-9350.0,100.0,
+col_-6_1,-9650.0,-9350.0,-9650.0,-9250.0,100.0,
+col_-6_1,-9650.0,-3870.356398,-9650.0,-3850.0,20.356,
+col_-6_1,-9650.0,-3850.0,-9650.0,-3750.0,100.0,
+col_-6_1,-9650.0,-3750.0,-9650.0,-3650.0,100.0,
+col_-6_1,-9650.0,-3650.0,-9650.0,-3550.0,100.0,
+col_-6_1,-9650.0,-3550.0,-9650.0,-3450.0,100.0,
+col_-6_1,-9650.0,-3450.0,-9650.0,-3350.0,100.0,
+col_-6_1,-9650.0,-3350.0,-9650.0,-3250.0,100.0,
+col_-6_1,-9650.0,-3250.0,-9650.0,-3150.0,100.0,
+col_-6_1,-9650.0,-3150.0,-9650.0,-3050.0,100.0,
+col_-6_1,-9650.0,-3050.0,-9650.0,-2950.0,100.0,
+col_-6_1,-9650.0,-2950.0,-9650.0,-2850.0,100.0,
+col_-6_1,-9650.0,-2850.0,-9650.0,-2750.0,100.0,
+col_-6_1,-9650.0,-2750.0,-9650.0,-2650.0,100.0,
+col_-6_1,-9650.0,-2650.0,-9650.0,-2550.0,100.0,
+col_-6_1,-9650.0,-2550.0,-9650.0,-2450.0,100.0,
+col_-6_1,-9650.0,-2450.0,-9650.0,-2350.0,100.0,
+col_-6_1,-9650.0,-2350.0,-9650.0,-2250.0,100.0,
+col_-6_1,-9650.0,-2250.0,-9650.0,-2150.0,100.0,
+col_-6_1,-9650.0,-2150.0,-9650.0,-2050.0,100.0,
+col_-6_1,-9650.0,-2050.0,-9650.0,-1950.0,100.0,
+col_-6_1,-9650.0,-1950.0,-9650.0,-1850.0,100.0,
+col_-6_1,-9650.0,-1850.0,-9650.0,-1750.0,100.0,
+col_-6_1,-9650.0,-1750.0,-9650.0,-1650.0,100.0,
+col_-6_1,-9650.0,-1650.0,-9650.0,-1550.0,100.0,
+col_-6_1,-9650.0,-1550.0,-9650.0,-1450.0,100.0,
+col_-6_1,-9650.0,-1450.0,-9650.0,-1350.0,100.0,
+col_-6_1,-9650.0,-1350.0,-9650.0,-1250.0,100.0,
+col_-6_1,-9650.0,-1250.0,-9650.0,-1150.0,100.0,
+col_-6_1,-9650.0,-1150.0,-9650.0,-1050.0,100.0,
+col_-6_1,-9650.0,-1050.0,-9650.0,-950.0,100.0,
+col_-6_1,-9650.0,-950.0,-9650.0,-850.0,100.0,
+col_-6_1,-9650.0,-850.0,-9650.0,-750.0,100.0,
+col_-6_1,-9650.0,-750.0,-9650.0,-650.0,100.0,
+col_-6_1,-9650.0,-650.0,-9650.0,-550.0,100.0,
+col_-6_1,-9650.0,-550.0,-9650.0,-450.0,100.0,
+col_-6_1,-9650.0,-450.0,-9650.0,-350.0,100.0,
+col_-6_1,-9650.0,-350.0,-9650.0,-250.0,100.0,
+col_-6_1,-9650.0,-250.0,-9650.0,-150.0,100.0,
+col_-6_1,-9650.0,-150.0,-9650.0,-50.0,100.0,
+mill_town_bridge,-7750.0,-6520.6,-7850.0,-6497.1,102.724,"plan Farm [-78,-64]"
+mill_town_bridge,-7850.0,-6497.1,-7950.0,-6473.5,102.747,"plan Farm [-78,-64]"
+mill_town_bridge,-7950.0,-6473.5,-8050.0,-6450.0,102.724,"plan Farm [-78,-64]"
+col_-5_1,-8050.0,-6450.0,-8050.0,-6350.0,100.0,
+col_-5_1,-8050.0,-6350.0,-8050.0,-6283.683271,66.317,"plan Farm [-82,-62]"
+col_-5_1,-8050.0,-4324.734113,-8050.0,-4250.0,74.734,
+col_-5_1,-8050.0,-4250.0,-8050.0,-4150.0,100.0,
+col_-5_1,-8050.0,-4150.0,-8050.0,-4050.0,100.0,
+col_-5_1,-8050.0,-4050.0,-8050.0,-3950.0,100.0,
+col_-5_1,-8050.0,-3950.0,-8050.0,-3850.0,100.0,
+col_-5_1,-8050.0,-3850.0,-8050.0,-3750.0,100.0,
+col_-5_1,-8050.0,-3750.0,-8050.0,-3650.0,100.0,
+col_-5_1,-8050.0,-3650.0,-8050.0,-3550.0,100.0,
+col_-5_1,-8050.0,-3550.0,-8050.0,-3450.0,100.0,
+col_-5_1,-8050.0,-3450.0,-8050.0,-3350.0,100.0,
+col_-5_1,-8050.0,-3350.0,-8050.0,-3250.0,100.0,
+col_-5_1,-8050.0,-3250.0,-8050.0,-3150.0,100.0,
+col_-5_1,-8050.0,-3150.0,-8050.0,-3050.0,100.0,
+col_-5_1,-8050.0,-3050.0,-8050.0,-2950.0,100.0,
+col_-5_1,-8050.0,-2950.0,-8050.0,-2850.0,100.0,
+col_-5_1,-8050.0,-2850.0,-8050.0,-2750.0,100.0,
+col_-5_1,-8050.0,-2750.0,-8050.0,-2650.0,100.0,
+col_-5_1,-8050.0,-2650.0,-8050.0,-2550.0,100.0,
+col_-5_1,-8050.0,-2550.0,-8050.0,-2450.0,100.0,
+col_-5_1,-8050.0,-2450.0,-8050.0,-2350.0,100.0,
+col_-5_1,-8050.0,-2350.0,-8050.0,-2250.0,100.0,
+col_-5_1,-8050.0,-2250.0,-8050.0,-2150.0,100.0,
+col_-5_1,-8050.0,-2150.0,-8050.0,-2050.0,100.0,
+col_-5_1,-8050.0,-2050.0,-8050.0,-1950.0,100.0,
+col_-5_1,-8050.0,-1950.0,-8050.0,-1850.0,100.0,
+col_-5_1,-8050.0,-1850.0,-8050.0,-1844.421287,5.579,
+col_-3_1,-4850.0,-9650.0,-4850.0,-9550.0,100.0,
+col_-3_1,-4850.0,-9550.0,-4850.0,-9450.0,100.0,
+col_-3_1,-4850.0,-9450.0,-4850.0,-9350.0,100.0,
+col_-3_1,-4850.0,-9350.0,-4850.0,-9250.0,100.0,
+col_-3_1,-4850.0,-9250.0,-4850.0,-9150.0,100.0,
+col_-3_1,-4850.0,-9150.0,-4850.0,-9050.0,100.0,
+col_-3_1,-4850.0,-9050.0,-4850.0,-8950.0,100.0,
+col_-3_1,-4850.0,-8950.0,-4850.0,-8850.0,100.0,
+col_-3_1,-4850.0,-8850.0,-4850.0,-8750.0,100.0,
+col_-3_1,-4850.0,-8750.0,-4850.0,-8650.0,100.0,
+col_-3_1,-4850.0,-8650.0,-4850.0,-8550.0,100.0,
+col_-3_1,-4850.0,-8550.0,-4850.0,-8450.0,100.0,
+col_-3_1,-4850.0,-8450.0,-4850.0,-8350.0,100.0,
+col_-3_1,-4850.0,-8350.0,-4850.0,-8250.0,100.0,
+col_-3_1,-4850.0,-8250.0,-4850.0,-8150.0,100.0,
+col_-3_1,-4850.0,-8150.0,-4850.0,-8050.0,100.0,
+col_-3_1,-4850.0,-8050.0,-4850.0,-7950.0,100.0,
+col_-3_1,-4850.0,-7950.0,-4850.0,-7850.0,100.0,
+col_-3_1,-4850.0,-7850.0,-4850.0,-7750.0,100.0,
+col_-3_1,-4850.0,-7750.0,-4850.0,-7650.0,100.0,
+col_-3_1,-4850.0,-7650.0,-4850.0,-7550.0,100.0,
+col_-3_1,-4850.0,-7550.0,-4850.0,-7450.0,100.0,
+col_-3_1,-4850.0,-7450.0,-4850.0,-7350.0,100.0,
+col_-3_1,-4850.0,-7350.0,-4850.0,-7250.0,100.0,
+col_-3_1,-4850.0,-7250.0,-4850.0,-7150.0,100.0,
+col_-3_1,-4850.0,-7150.0,-4850.0,-7050.0,100.0,
+col_-3_1,-4850.0,-7050.0,-4850.0,-6950.0,100.0,
+col_-3_1,-4850.0,-6950.0,-4850.0,-6850.0,100.0,
+col_-3_1,-4850.0,-6850.0,-4850.0,-6750.0,100.0,
+col_-3_1,-4850.0,-6750.0,-4850.0,-6650.0,100.0,
+col_-3_1,-4850.0,-6650.0,-4850.0,-6550.0,100.0,
+col_-3_1,-4850.0,-6550.0,-4850.0,-6450.0,100.0,
+col_-3_1,-4850.0,-6450.0,-4850.0,-6409.4,40.6,
+col_-3_1,-4850.0,-6409.4,-4850.0,-6350.0,59.4,
+col_-3_1,-4850.0,-6350.0,-4850.0,-6250.0,100.0,
+col_-3_1,-4850.0,-6250.0,-4850.0,-6150.0,100.0,
+col_-3_1,-4850.0,-6150.0,-4850.0,-6050.0,100.0,
+col_-3_1,-4850.0,-6050.0,-4850.0,-5950.0,100.0,
+col_-3_1,-4850.0,-5950.0,-4850.0,-5850.0,100.0,
+col_-3_1,-4850.0,-5850.0,-4850.0,-5750.0,100.0,
+col_-3_1,-4850.0,-5750.0,-4850.0,-5650.0,100.0,
+col_-3_1,-4850.0,-5650.0,-4850.0,-5565.0,85.0,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5565.0,-4850.0,-5540.0,25.0,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5540.0,-4850.0,-5515.0,25.0,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5515.0,-4850.0,-5475.4,39.6,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5475.4,-4850.0,-5435.8,39.6,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5435.8,-4850.0,-5396.2,39.6,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5396.2,-4850.0,-5356.7,39.5,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5356.7,-4850.0,-5317.1,39.6,"plan River home [-49,-54]"
+col_-3_1,-4850.0,-5317.1,-4850.0,-5277.5,39.6,"plan River home [-49,-54] | plan River home [-47,-52]"
+col_-3_1,-4850.0,-5277.5,-4850.0,-5252.8,24.7,"plan River home [-49,-54] | plan River home [-47,-52]"
+col_-3_1,-4850.0,-5252.8,-4850.0,-5225.0,27.8,"plan River home [-49,-54] | plan River home [-47,-52]"
+col_-3_1,-4850.0,-5225.0,-4850.0,-5150.0,75.0,"plan River home [-47,-52]"
+col_-3_1,-4850.0,-5150.0,-4850.0,-5050.0,100.0,"plan Lower crossroads [-49,-49] | plan Lower crossroads [-48,-49] | plan River home [-47,-52]"
+col_-3_1,-4850.0,-5050.0,-4850.0,-4950.0,100.0,"plan Lower crossroads [-49,-49] | plan Lower crossroads [-49,-48] | plan Lower crossroads [-48,-49] | plan Lower crossroads [-48,-48]"
+col_-3_1,-4850.0,-4950.0,-4850.0,-4850.0,100.0,"plan Lower crossroads [-49,-49] | plan Lower crossroads [-49,-48] | plan Lower crossroads [-48,-49] | plan Lower crossroads [-48,-48]"
+col_-2_1,-3250.0,-6450.0,-3250.0,-6350.0,100.0,
+col_-2_1,-3250.0,-6350.0,-3250.0,-6250.0,100.0,
+col_-2_1,-3250.0,-6250.0,-3250.0,-6150.0,100.0,
+col_-2_1,-3250.0,-6150.0,-3250.0,-6050.0,100.0,
+col_-2_1,-3250.0,-6050.0,-3250.0,-5950.0,100.0,
+col_-2_1,-3250.0,-5950.0,-3250.0,-5850.0,100.0,
+col_-2_1,-3250.0,-5850.0,-3250.0,-5750.0,100.0,
+col_-2_1,-3250.0,-5750.0,-3250.0,-5650.0,100.0,
+col_-2_1,-3250.0,-5650.0,-3250.0,-5550.0,100.0,
+col_-2_1,-3250.0,-5550.0,-3250.0,-5450.0,100.0,
+col_-2_1,-3250.0,-5450.0,-3250.0,-5350.0,100.0,
+col_-2_1,-3250.0,-5350.0,-3250.0,-5250.0,100.0,
+col_-2_1,-3250.0,-5250.0,-3250.0,-5150.0,100.0,
+col_-2_1,-3250.0,-5150.0,-3250.0,-5080.4,69.6,
+col_-2_1,-3250.0,-5080.4,-3250.0,-5050.0,30.4,
+col_-2_1,-3250.0,-5050.0,-3250.0,-4950.0,100.0,
+col_-2_1,-3250.0,-4950.0,-3250.0,-4850.0,100.0,
+col_-2_1,-3250.0,-4850.0,-3250.0,-4750.0,100.0,
+col_-2_1,-3250.0,-4750.0,-3250.0,-4650.0,100.0,
+col_-2_1,-3250.0,-4650.0,-3250.0,-4550.0,100.0,
+col_-2_1,-3250.0,-4550.0,-3250.0,-4450.0,100.0,
+col_-2_1,-3250.0,-4450.0,-3250.0,-4350.0,100.0,
+col_-2_1,-3250.0,-4350.0,-3250.0,-4250.0,100.0,
+col_-2_1,-3250.0,-4250.0,-3250.0,-4150.0,100.0,
+col_-2_1,-3250.0,-4150.0,-3250.0,-4050.0,100.0,
+col_-2_1,-3250.0,-4050.0,-3250.0,-3970.0,80.0,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3970.0,-3250.0,-3945.0,25.0,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3945.0,-3250.0,-3920.0,25.0,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3920.0,-3250.0,-3879.6,40.4,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3879.6,-3250.0,-3839.2,40.4,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3839.2,-3250.0,-3798.8,40.4,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3798.8,-3250.0,-3758.3,40.5,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3758.3,-3250.0,-3717.9,40.4,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3717.9,-3250.0,-3677.5,40.4,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3677.5,-3250.0,-3652.8,24.7,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3652.8,-3250.0,-3625.0,27.8,"plan River home [-33,-38]"
+col_-2_1,-3250.0,-3625.0,-3250.0,-3550.0,75.0,"plan River home [-31,-35]"
+col_-2_1,-3250.0,-3550.0,-3250.0,-3450.0,100.0,"plan River home [-31,-35]"
+col_-2_1,-3250.0,-3450.0,-3250.0,-3350.0,100.0,"plan River home [-31,-35]"
+col_-2_1,-3250.0,-3350.0,-3250.0,-3250.0,100.0,
+col_-1_1,-1650.0,-9650.0,-1650.0,-9550.0,100.0,
+col_-1_1,-1650.0,-9550.0,-1650.0,-9450.0,100.0,
+col_-1_1,-1650.0,-9450.0,-1650.0,-9350.0,100.0,
+col_-1_1,-1650.0,-9350.0,-1650.0,-9250.0,100.0,
+col_-1_1,-1650.0,-9250.0,-1650.0,-9150.0,100.0,
+col_-1_1,-1650.0,-9150.0,-1650.0,-9050.0,100.0,
+col_-1_1,-1650.0,-9050.0,-1650.0,-8950.0,100.0,
+col_-1_1,-1650.0,-8950.0,-1650.0,-8850.0,100.0,
+col_-1_1,-1650.0,-8850.0,-1650.0,-8750.0,100.0,
+col_-1_1,-1650.0,-8750.0,-1650.0,-8650.0,100.0,
+col_-1_1,-1650.0,-8650.0,-1650.0,-8550.0,100.0,"plan Machine farms [-18,-85]"
+col_-1_1,-1650.0,-8550.0,-1650.0,-8450.0,100.0,"plan Machine farms [-18,-85] | plan Machine farms [-18,-84]"
+col_-1_1,-1650.0,-8450.0,-1650.0,-8350.0,100.0,"plan Greenhouse [-16,-82] | plan Machine farms [-18,-85] | plan Machine farms [-18,-84] | plan Machine farms [-18,-83]"
+col_-1_1,-1650.0,-8350.0,-1650.0,-8250.0,100.0,"plan Greenhouse [-16,-82] | plan Greenhouse [-15,-82] | plan Machine farms [-18,-84] | plan Machine farms [-18,-83] | plan Machine farms [-18,-82]"
+col_-1_1,-1650.0,-8250.0,-1650.0,-8150.0,100.0,"plan Greenhouse [-16,-82] | plan Greenhouse [-16,-80] | plan Greenhouse [-15,-82] | plan Machine farms [-18,-83] | plan Machine farms [-18,-82] | plan Machine farms [-18,-81]"
+col_-1_1,-1650.0,-8150.0,-1650.0,-8050.0,100.0,"plan Greenhouse [-16,-82] | plan Greenhouse [-16,-80] | plan Greenhouse [-15,-82] | plan Greenhouse [-15,-80] | plan Machine farms [-18,-82] | plan Machine farms [-18,-81] | plan Machine farms [-18,-80]"
+col_-1_1,-1650.0,-8050.0,-1650.0,-7950.0,100.0,"plan Greenhouse [-16,-82] | plan Greenhouse [-16,-80] | plan Greenhouse [-15,-80] | plan Machine farms [-18,-81] | plan Machine farms [-18,-80] | plan Machine farms [-18,-79]"
+col_-1_1,-1650.0,-7950.0,-1650.0,-7850.0,100.0,"plan Greenhouse [-16,-80] | plan Greenhouse [-15,-80] | plan Machine farms [-18,-80] | plan Machine farms [-18,-79] | plan Machine farms [-18,-78]"
+col_-1_1,-1650.0,-7850.0,-1650.0,-7750.0,100.0,"plan Greenhouse [-16,-80] | plan Machine farms [-18,-79] | plan Machine farms [-18,-78]"
+col_-1_1,-1650.0,-7750.0,-1650.0,-7650.0,100.0,"plan Machine farms [-18,-78]"
+col_-1_1,-1650.0,-7650.0,-1650.0,-7550.0,100.0,
+col_-1_1,-1650.0,-7550.0,-1650.0,-7450.0,100.0,
+col_-1_1,-1650.0,-7450.0,-1650.0,-7350.0,100.0,
+col_-1_1,-1650.0,-7350.0,-1650.0,-7250.0,100.0,
+col_-1_1,-1650.0,-7250.0,-1650.0,-7150.0,100.0,
+col_-1_1,-1650.0,-7150.0,-1650.0,-7050.0,100.0,
+col_-1_1,-1650.0,-7050.0,-1650.0,-6950.0,100.0,
+col_-1_1,-1650.0,-6950.0,-1650.0,-6850.0,100.0,
+col_-1_1,-1650.0,-6850.0,-1650.0,-6750.0,100.0,
+col_-1_1,-1650.0,-6750.0,-1650.0,-6650.0,100.0,
+col_-1_1,-1650.0,-6650.0,-1650.0,-6550.0,100.0,
+col_-1_1,-1650.0,-6550.0,-1650.0,-6450.0,100.0,
+col_-1_1,-1650.0,-6450.0,-1650.0,-6350.0,100.0,
+col_-1_1,-1650.0,-6350.0,-1650.0,-6250.0,100.0,
+col_-1_1,-1650.0,-6250.0,-1650.0,-6150.0,100.0,
+col_-1_1,-1650.0,-6150.0,-1650.0,-6050.0,100.0,
+col_-1_1,-1650.0,-6050.0,-1650.0,-5950.0,100.0,
+col_-1_1,-1650.0,-5950.0,-1650.0,-5850.0,100.0,
+col_-1_1,-1650.0,-5850.0,-1650.0,-5750.0,100.0,
+col_-1_1,-1650.0,-5750.0,-1650.0,-5650.0,100.0,
+col_-1_1,-1650.0,-5650.0,-1650.0,-5550.0,100.0,
+col_-1_1,-1650.0,-5550.0,-1650.0,-5450.0,100.0,
+col_-1_1,-1650.0,-5450.0,-1650.0,-5350.0,100.0,
+col_-1_1,-1650.0,-5350.0,-1650.0,-5250.0,100.0,
+col_-1_1,-1650.0,-5250.0,-1650.0,-5150.0,100.0,
+col_-1_1,-1650.0,-5150.0,-1650.0,-5050.0,100.0,
+col_-1_1,-1650.0,-5050.0,-1650.0,-4950.0,100.0,
+col_-1_1,-1650.0,-4950.0,-1650.0,-4850.0,100.0,
+col_0_1,-50.0,-6450.0,-50.0,-6350.0,100.0,
+col_0_1,-50.0,-6350.0,-50.0,-6250.0,100.0,
+col_0_1,-50.0,-6250.0,-50.0,-6150.0,100.0,
+col_0_1,-50.0,-6150.0,-50.0,-6050.0,100.0,
+col_0_1,-50.0,-6050.0,-50.0,-5950.0,100.0,
+col_0_1,-50.0,-5950.0,-50.0,-5850.0,100.0,
+col_0_1,-50.0,-5850.0,-50.0,-5750.0,100.0,
+col_0_1,-50.0,-5750.0,-50.0,-5650.0,100.0,
+col_0_1,-50.0,-5650.0,-50.0,-5550.0,100.0,
+col_0_1,-50.0,-5550.0,-50.0,-5450.0,100.0,
+col_0_1,-50.0,-5450.0,-50.0,-5350.0,100.0,
+col_0_1,-50.0,-5350.0,-50.0,-5250.0,100.0,
+col_0_1,-50.0,-5250.0,-50.0,-5150.0,100.0,
+col_0_1,-50.0,-5150.0,-50.0,-5050.0,100.0,
+col_0_1,-50.0,-5050.0,-50.0,-4950.0,100.0,
+col_0_1,-50.0,-4950.0,-50.0,-4850.0,100.0,
+row_-2_1,-9650.0,-3250.0,-9550.0,-3250.0,100.0,
+row_-2_1,-9550.0,-3250.0,-9450.0,-3250.0,100.0,
+row_-2_1,-9450.0,-3250.0,-9350.0,-3250.0,100.0,
+row_-2_1,-9350.0,-3250.0,-9250.0,-3250.0,100.0,
+row_-2_1,-9250.0,-3250.0,-9150.0,-3250.0,100.0,
+row_-2_1,-9150.0,-3250.0,-9050.0,-3250.0,100.0,"plan Rural lot [-89,-32]"
+row_-2_1,-9050.0,-3250.0,-8950.0,-3250.0,100.0,"plan Rural lot [-89,-32]"
+row_-2_1,-8950.0,-3250.0,-8850.0,-3250.0,100.0,"plan Rural lot [-89,-32]"
+row_-2_1,-8850.0,-3250.0,-8750.0,-3250.0,100.0,"plan Rural lot [-89,-32]"
+row_-2_1,-8750.0,-3250.0,-8650.0,-3250.0,100.0,"plan Rural lot [-89,-32]"
+row_-2_1,-8650.0,-3250.0,-8550.0,-3250.0,100.0,
+row_-2_1,-8550.0,-3250.0,-8450.0,-3250.0,100.0,
+row_-2_1,-8450.0,-3250.0,-8350.0,-3250.0,100.0,
+row_-2_1,-8350.0,-3250.0,-8250.0,-3250.0,100.0,
+row_-2_1,-8250.0,-3250.0,-8150.0,-3250.0,100.0,
+row_-2_1,-8150.0,-3250.0,-8050.0,-3250.0,100.0,
+row_-2_1,-8050.0,-3250.0,-7950.0,-3250.0,100.0,
+row_-2_1,-7950.0,-3250.0,-7850.0,-3250.0,100.0,
+row_-2_1,-7850.0,-3250.0,-7750.0,-3250.0,100.0,
+row_-2_1,-7750.0,-3250.0,-7650.0,-3250.0,100.0,
+row_-2_1,-7650.0,-3250.0,-7550.0,-3250.0,100.0,
+row_-2_1,-7550.0,-3250.0,-7450.0,-3250.0,100.0,
+row_-2_1,-7450.0,-3250.0,-7350.0,-3250.0,100.0,"plan Rural lot [-72,-32]"
+row_-2_1,-7350.0,-3250.0,-7250.0,-3250.0,100.0,"plan Rural lot [-72,-32]"
+row_-2_1,-7250.0,-3250.0,-7150.0,-3250.0,100.0,"plan Rural lot [-72,-32]"
+row_-2_1,-7150.0,-3250.0,-7050.0,-3250.0,100.0,"plan Rural lot [-72,-32]"
+row_-2_1,-7050.0,-3250.0,-6950.0,-3250.0,100.0,"plan Rural lot [-72,-32]"
+row_-2_1,-6950.0,-3250.0,-6850.0,-3250.0,100.0,
+row_-2_1,-6850.0,-3250.0,-6750.0,-3250.0,100.0,
+row_-2_1,-6750.0,-3250.0,-6650.0,-3250.0,100.0,
+row_-2_1,-6650.0,-3250.0,-6550.0,-3250.0,100.0,
+row_-2_1,-6550.0,-3250.0,-6450.0,-3250.0,100.0,
+row_-2_1,-6450.0,-3250.0,-6350.0,-3250.0,100.0,
+row_-2_1,-6350.0,-3250.0,-6250.0,-3250.0,100.0,
+row_-2_1,-6250.0,-3250.0,-6150.0,-3250.0,100.0,
+row_-2_1,-6150.0,-3250.0,-6050.0,-3250.0,100.0,
+row_-2_1,-6050.0,-3250.0,-5950.0,-3250.0,100.0,
+row_-2_1,-5950.0,-3250.0,-5850.0,-3250.0,100.0,
+row_-2_1,-5850.0,-3250.0,-5750.0,-3250.0,100.0,"plan Rural lot [-56,-32]"
+row_-2_1,-5750.0,-3250.0,-5650.0,-3250.0,100.0,"plan Rural lot [-56,-32]"
+row_-2_1,-5650.0,-3250.0,-5550.0,-3250.0,100.0,"plan Rural lot [-56,-32]"
+row_-2_1,-5550.0,-3250.0,-5450.0,-3250.0,100.0,"plan Rural lot [-56,-32]"
+row_-2_1,-5450.0,-3250.0,-5350.0,-3250.0,100.0,"plan Rural lot [-56,-32]"
+row_-2_1,-5350.0,-3250.0,-5250.0,-3250.0,100.0,
+row_-2_1,-5250.0,-3250.0,-5150.0,-3250.0,100.0,
+row_-2_1,-5150.0,-3250.0,-5050.0,-3250.0,100.0,
+row_-2_1,-5050.0,-3250.0,-4950.0,-3250.0,100.0,
+row_-2_1,-4950.0,-3250.0,-4850.0,-3250.0,100.0,
+row_-2_1,-4850.0,-3250.0,-4750.0,-3250.0,100.0,
+row_-2_1,-4750.0,-3250.0,-4650.0,-3250.0,100.0,
+row_-2_1,-4650.0,-3250.0,-4550.0,-3250.0,100.0,
+row_-2_1,-4550.0,-3250.0,-4450.0,-3250.0,100.0,
+row_-2_1,-4450.0,-3250.0,-4350.0,-3250.0,100.0,
+row_-2_1,-4350.0,-3250.0,-4250.0,-3250.0,100.0,"plan Rural lot [-41,-32]"
+row_-2_1,-4250.0,-3250.0,-4150.0,-3250.0,100.0,"plan Rural lot [-41,-32]"
+row_-2_1,-4150.0,-3250.0,-4050.0,-3250.0,100.0,"plan Rural lot [-41,-32]"
+row_-2_1,-4050.0,-3250.0,-3950.0,-3250.0,100.0,"plan Rural lot [-41,-32]"
+row_-2_1,-3950.0,-3250.0,-3850.0,-3250.0,100.0,"plan Rural lot [-41,-32]"
+row_-2_1,-3850.0,-3250.0,-3750.0,-3250.0,100.0,
+row_-2_1,-3750.0,-3250.0,-3650.0,-3250.0,100.0,
+row_-2_1,-3650.0,-3250.0,-3550.0,-3250.0,100.0,
+row_-2_1,-3550.0,-3250.0,-3450.0,-3250.0,100.0,
+row_-2_1,-3450.0,-3250.0,-3350.0,-3250.0,100.0,
+row_-2_1,-3350.0,-3250.0,-3250.0,-3250.0,100.0,
+row_-1_1,-9650.0,-1650.0,-9550.0,-1650.0,100.0,
+row_-1_1,-9550.0,-1650.0,-9450.0,-1650.0,100.0,
+row_-1_1,-9450.0,-1650.0,-9350.0,-1650.0,100.0,
+row_-1_1,-9350.0,-1650.0,-9250.0,-1650.0,100.0,
+row_-1_1,-9250.0,-1650.0,-9150.0,-1650.0,100.0,
+row_-1_1,-9150.0,-1650.0,-9050.0,-1650.0,100.0,
+row_-1_1,-9050.0,-1650.0,-8950.0,-1650.0,100.0,"plan Rural lot [-88,-16]"
+row_-1_1,-8950.0,-1650.0,-8850.0,-1650.0,100.0,"plan Rural lot [-88,-16]"
+row_-1_1,-8850.0,-1650.0,-8750.0,-1650.0,100.0,"plan Rural lot [-88,-16]"
+row_-1_1,-8750.0,-1650.0,-8650.0,-1650.0,100.0,"plan Rural lot [-88,-16]"
+row_-1_1,-8650.0,-1650.0,-8550.0,-1650.0,100.0,"plan Rural lot [-88,-16]"
+row_-1_1,-8550.0,-1650.0,-8450.0,-1650.0,100.0,
+row_-1_1,-8450.0,-1650.0,-8350.0,-1650.0,100.0,
+row_-1_1,-8350.0,-1650.0,-8250.0,-1650.0,100.0,
+row_-1_1,-8250.0,-1650.0,-8150.0,-1650.0,100.0,
+row_-1_1,-8150.0,-1650.0,-8050.0,-1650.0,100.0,
+mill_town_link,-6330.1,-7390.8,-6340.9,-7450.0,60.177,"plan Tolvermill [-65,-75] | plan Tolvermill [-65,-74] | plan Tolvermill [-64,-76] | plan Tolvermill [-64,-75] | plan Tolvermill [-64,-74] | plan Tolvermill [-64,-73] | plan Tolvermill [-63,-76] | plan Tolvermill [-63,-75] | plan Tolvermill [-63,-74] | plan Tolvermill [-63,-73] | plan Tolvermill [-62,-75] | plan Tolvermill [-62,-74] | plan Tolvermill [-62,-73]"
+mill_town_link,-6340.9,-7450.0,-6359.1,-7550.0,101.643,"plan Tolvermill [-65,-76] | plan Tolvermill [-65,-75] | plan Tolvermill [-65,-74] | plan Tolvermill [-64,-77] | plan Tolvermill [-64,-76] | plan Tolvermill [-64,-75] | plan Tolvermill [-64,-74] | plan Tolvermill [-64,-73] | plan Tolvermill [-63,-77] | plan Tolvermill [-63,-76] | plan Tolvermill [-63,-75] | plan Tolvermill [-63,-74] | plan Tolvermill [-63,-73] | plan Tolvermill [-62,-76] | plan Tolvermill [-62,-75] | plan Tolvermill [-62,-74]"
+mill_town_link,-6359.1,-7550.0,-6377.3,-7650.0,101.643,"plan Tolvermill [-65,-77] | plan Tolvermill [-65,-76] | plan Tolvermill [-65,-75] | plan Tolvermill [-64,-77] | plan Tolvermill [-64,-76] | plan Tolvermill [-64,-75] | plan Tolvermill [-64,-74] | plan Tolvermill [-63,-77] | plan Tolvermill [-63,-76] | plan Tolvermill [-63,-75] | plan Tolvermill [-63,-74] | plan Tolvermill [-62,-76] | plan Tolvermill [-62,-75]"
+mill_town_link,-6377.3,-7650.0,-6395.5,-7750.0,101.643,"plan Tolvermill [-65,-77] | plan Tolvermill [-65,-76] | plan Tolvermill [-64,-77] | plan Tolvermill [-64,-76] | plan Tolvermill [-64,-75] | plan Tolvermill [-63,-77] | plan Tolvermill [-63,-76] | plan Tolvermill [-63,-75]"
+mill_town_link,-6395.5,-7750.0,-6413.6,-7850.0,101.625,"plan Tolvermill [-65,-77] | plan Tolvermill [-65,-76] | plan Tolvermill [-64,-77] | plan Tolvermill [-64,-76] | plan Tolvermill [-63,-77] | plan Tolvermill [-63,-76]"
+mill_town_link,-6413.6,-7850.0,-6431.8,-7950.0,101.643,"plan Tolvermill [-65,-77] | plan Tolvermill [-64,-77] | plan Tolvermill [-63,-77]"
+mill_town_link,-6431.8,-7950.0,-6450.0,-8050.0,101.643,
+col_1_1,1550.0,-9650.0,1550.0,-9550.0,100.0,
+col_1_1,1550.0,-9550.0,1550.0,-9450.0,100.0,
+col_1_1,1550.0,-9450.0,1550.0,-9350.0,100.0,
+col_1_1,1550.0,-9350.0,1550.0,-9250.0,100.0,
+col_1_1,1550.0,-9250.0,1550.0,-9150.0,100.0,
+col_1_1,1550.0,-9150.0,1550.0,-9050.0,100.0,
+col_1_1,1550.0,-9050.0,1550.0,-8950.0,100.0,
+col_1_1,1550.0,-8950.0,1550.0,-8850.0,100.0,
+col_1_1,1550.0,-8850.0,1550.0,-8750.0,100.0,
+col_1_1,1550.0,-8750.0,1550.0,-8650.0,100.0,
+col_1_1,1550.0,-8650.0,1550.0,-8550.0,100.0,
+col_1_1,1550.0,-8550.0,1550.0,-8450.0,100.0,
+col_1_1,1550.0,-8450.0,1550.0,-8350.0,100.0,
+col_1_1,1550.0,-8350.0,1550.0,-8250.0,100.0,
+col_1_1,1550.0,-8250.0,1550.0,-8150.0,100.0,
+col_1_1,1550.0,-8150.0,1550.0,-8050.0,100.0,
+col_1_1,1550.0,-6450.0,1550.0,-6350.0,100.0,
+col_1_1,1550.0,-6350.0,1550.0,-6250.0,100.0,
+col_1_1,1550.0,-6250.0,1550.0,-6150.0,100.0,
+col_1_1,1550.0,-6150.0,1550.0,-6050.0,100.0,
+col_1_1,1550.0,-6050.0,1550.0,-5950.0,100.0,
+col_1_1,1550.0,-5950.0,1550.0,-5850.0,100.0,
+col_1_1,1550.0,-5850.0,1550.0,-5750.0,100.0,
+col_1_1,1550.0,-5750.0,1550.0,-5650.0,100.0,
+col_1_1,1550.0,-5650.0,1550.0,-5550.0,100.0,
+col_1_1,1550.0,-5550.0,1550.0,-5450.0,100.0,
+col_1_1,1550.0,-5450.0,1550.0,-5350.0,100.0,
+col_1_1,1550.0,-5350.0,1550.0,-5250.0,100.0,
+col_1_1,1550.0,-5250.0,1550.0,-5150.0,100.0,
+col_1_1,1550.0,-5150.0,1550.0,-5050.0,100.0,
+col_1_1,1550.0,-5050.0,1550.0,-4950.0,100.0,
+col_1_1,1550.0,-4950.0,1550.0,-4850.0,100.0,
+col_2_1,3150.0,-9650.0,3150.0,-9550.0,100.0,
+col_2_1,3150.0,-9550.0,3150.0,-9450.0,100.0,
+col_2_1,3150.0,-9316.753798,3150.0,-9250.0,66.754,
+col_2_1,3150.0,-9250.0,3150.0,-9150.0,100.0,
+col_2_1,3150.0,-9150.0,3150.0,-9050.0,100.0,
+col_2_1,3150.0,-9050.0,3150.0,-8950.0,100.0,
+col_2_1,3150.0,-8950.0,3150.0,-8850.0,100.0,
+col_2_1,3150.0,-8850.0,3150.0,-8750.0,100.0,
+col_2_1,3150.0,-8750.0,3150.0,-8650.0,100.0,
+col_2_1,3150.0,-8650.0,3150.0,-8550.0,100.0,
+col_2_1,3150.0,-8550.0,3150.0,-8450.0,100.0,
+col_2_1,3150.0,-8450.0,3150.0,-8350.0,100.0,
+col_2_1,3150.0,-8350.0,3150.0,-8250.0,100.0,
+col_2_1,3150.0,-8250.0,3150.0,-8210.247506,39.752,
+col_2_1,3150.0,-6450.0,3150.0,-6350.0,100.0,
+col_2_1,3150.0,-6350.0,3150.0,-6250.0,100.0,
+col_2_1,3150.0,-6250.0,3150.0,-6150.0,100.0,
+col_2_1,3150.0,-6150.0,3150.0,-6050.0,100.0,
+col_2_1,3150.0,-6050.0,3150.0,-5950.0,100.0,
+col_2_1,3150.0,-5950.0,3150.0,-5850.0,100.0,
+col_2_1,3150.0,-5850.0,3150.0,-5750.0,100.0,
+col_2_1,3150.0,-5750.0,3150.0,-5650.0,100.0,
+col_2_1,3150.0,-5650.0,3150.0,-5550.0,100.0,
+col_2_1,3150.0,-5550.0,3150.0,-5450.0,100.0,
+col_2_1,3150.0,-5450.0,3150.0,-5350.0,100.0,
+col_2_1,3150.0,-5350.0,3150.0,-5250.0,100.0,
+col_2_1,3150.0,-5250.0,3150.0,-5150.0,100.0,
+col_2_1,3150.0,-5150.0,3150.0,-5050.0,100.0,
+col_2_1,3150.0,-5050.0,3150.0,-4950.0,100.0,
+col_2_1,3150.0,-4950.0,3150.0,-4850.0,100.0,
+col_2_1,3150.0,-4850.0,3150.0,-4750.0,100.0,
+col_2_1,3150.0,-4750.0,3150.0,-4650.0,100.0,
+col_2_1,3150.0,-4650.0,3150.0,-4550.0,100.0,
+col_2_1,3150.0,-4550.0,3150.0,-4450.0,100.0,
+col_2_1,3150.0,-4450.0,3150.0,-4350.0,100.0,
+col_2_1,3150.0,-4350.0,3150.0,-4250.0,100.0,
+col_2_1,3150.0,-4250.0,3150.0,-4150.0,100.0,
+col_2_1,3150.0,-4150.0,3150.0,-4050.0,100.0,
+col_2_1,3150.0,-4050.0,3150.0,-3950.0,100.0,
+col_2_1,3150.0,-3950.0,3150.0,-3850.0,100.0,
+col_2_1,3150.0,-3850.0,3150.0,-3750.0,100.0,
+col_2_1,3150.0,-3750.0,3150.0,-3650.0,100.0,
+col_2_1,3150.0,-3650.0,3150.0,-3550.0,100.0,
+col_2_1,3150.0,-3550.0,3150.0,-3450.0,100.0,
+col_2_1,3150.0,-3450.0,3150.0,-3350.0,100.0,
+col_2_1,3150.0,-3350.0,3150.0,-3250.0,100.0,
+col_3_1,4750.0,-9650.0,4750.0,-9550.0,100.0,
+col_3_1,4750.0,-9550.0,4750.0,-9450.0,100.0,
+col_3_1,4750.0,-9450.0,4750.0,-9350.0,100.0,
+col_3_1,4750.0,-9350.0,4750.0,-9250.0,100.0,
+col_3_1,4750.0,-9250.0,4750.0,-9150.0,100.0,
+col_3_1,4750.0,-9150.0,4750.0,-9050.0,100.0,
+col_3_1,4750.0,-9050.0,4750.0,-8950.0,100.0,
+col_3_1,4750.0,-8950.0,4750.0,-8850.0,100.0,
+col_3_1,4750.0,-8850.0,4750.0,-8750.0,100.0,
+col_3_1,4750.0,-8750.0,4750.0,-8650.0,100.0,
+col_3_1,4750.0,-8650.0,4750.0,-8550.0,100.0,
+col_3_1,4750.0,-8550.0,4750.0,-8450.0,100.0,
+col_3_1,4750.0,-8450.0,4750.0,-8350.0,100.0,
+col_3_1,4750.0,-8350.0,4750.0,-8250.0,100.0,
+col_3_1,4750.0,-8250.0,4750.0,-8150.0,100.0,
+col_3_1,4750.0,-8150.0,4750.0,-8050.0,100.0,
+col_3_1,4750.0,-7926.891984,4750.0,-7850.0,76.892,
+col_3_1,4750.0,-7850.0,4750.0,-7750.0,100.0,
+col_3_1,4750.0,-7750.0,4750.0,-7650.0,100.0,
+col_3_1,4750.0,-7650.0,4750.0,-7550.0,100.0,
+col_3_1,4750.0,-7550.0,4750.0,-7450.0,100.0,
+col_3_1,4750.0,-7450.0,4750.0,-7350.0,100.0,
+col_3_1,4750.0,-7350.0,4750.0,-7250.0,100.0,
+col_3_1,4750.0,-7250.0,4750.0,-7150.0,100.0,
+col_3_1,4750.0,-7150.0,4750.0,-7050.0,100.0,
+col_3_1,4750.0,-7050.0,4750.0,-6950.0,100.0,
+col_3_1,4750.0,-6950.0,4750.0,-6850.0,100.0,
+col_3_1,4750.0,-6850.0,4750.0,-6750.0,100.0,
+col_3_1,4750.0,-6750.0,4750.0,-6650.0,100.0,
+col_3_1,4750.0,-6650.0,4750.0,-6571.555898,78.444,
+col_3_1,4750.0,-4850.0,4750.0,-4750.0,100.0,"plan Foothills [46,-49] | plan Foothills [46,-48] | plan Foothills [46,-47] | plan Foothills [47,-50] | plan Foothills [47,-49] | plan Foothills [47,-48] | plan Foothills [47,-47] | plan Foothills [47,-46] | plan Foothills [48,-50] | plan Foothills [48,-49] | plan Foothills [48,-48] | plan Foothills [48,-47] | plan Foothills [48,-46] | plan Foothills [49,-49] | plan Foothills [49,-48] | plan Foothills [49,-47]"
+col_3_1,4750.0,-4750.0,4750.0,-4650.0,100.0,"plan Foothills [46,-48] | plan Foothills [46,-47] | plan Foothills [46,-46] | plan Foothills [47,-49] | plan Foothills [47,-48] | plan Foothills [47,-47] | plan Foothills [47,-46] | plan Foothills [47,-45] | plan Foothills [48,-49] | plan Foothills [48,-48] | plan Foothills [48,-47] | plan Foothills [48,-46] | plan Foothills [48,-45] | plan Foothills [49,-48] | plan Foothills [49,-47] | plan Foothills [49,-46]"
+col_3_1,4750.0,-4650.0,4750.0,-4550.0,100.0,"plan Foothills [46,-47] | plan Foothills [46,-46] | plan Foothills [46,-45] | plan Foothills [47,-48] | plan Foothills [47,-47] | plan Foothills [47,-46] | plan Foothills [47,-45] | plan Foothills [47,-44] | plan Foothills [48,-48] | plan Foothills [48,-47] | plan Foothills [48,-46] | plan Foothills [48,-45] | plan Foothills [48,-44] | plan Foothills [49,-47] | plan Foothills [49,-46] | plan Foothills [49,-45]"
+col_3_1,4750.0,-4550.0,4750.0,-4450.0,100.0,"plan Foothills [46,-46] | plan Foothills [46,-45] | plan Foothills [46,-44] | plan Foothills [47,-47] | plan Foothills [47,-46] | plan Foothills [47,-45] | plan Foothills [47,-44] | plan Foothills [47,-43] | plan Foothills [48,-47] | plan Foothills [48,-46] | plan Foothills [48,-45] | plan Foothills [48,-44] | plan Foothills [48,-43] | plan Foothills [49,-46] | plan Foothills [49,-45] | plan Foothills [49,-44]"
+col_3_1,4750.0,-4450.0,4750.0,-4350.0,100.0,"plan Foothills [46,-45] | plan Foothills [46,-44] | plan Foothills [46,-43] | plan Foothills [47,-46] | plan Foothills [47,-45] | plan Foothills [47,-44] | plan Foothills [47,-43] | plan Foothills [47,-42] | plan Foothills [48,-46] | plan Foothills [48,-45] | plan Foothills [48,-44] | plan Foothills [48,-43] | plan Foothills [48,-42] | plan Foothills [49,-45] | plan Foothills [49,-44] | plan Foothills [49,-43]"
+col_3_1,4750.0,-4350.0,4750.0,-4250.0,100.0,"plan Foothills [46,-44] | plan Foothills [46,-43] | plan Foothills [46,-42] | plan Foothills [47,-45] | plan Foothills [47,-44] | plan Foothills [47,-43] | plan Foothills [47,-42] | plan Foothills [47,-41] | plan Foothills [48,-45] | plan Foothills [48,-44] | plan Foothills [48,-43] | plan Foothills [48,-42] | plan Foothills [48,-41] | plan Foothills [49,-44] | plan Foothills [49,-43] | plan Foothills [49,-42]"
+col_3_1,4750.0,-4250.0,4750.0,-4150.0,100.0,"plan Foothills [46,-43] | plan Foothills [46,-42] | plan Foothills [46,-41] | plan Foothills [47,-44] | plan Foothills [47,-43] | plan Foothills [47,-42] | plan Foothills [47,-41] | plan Foothills [47,-40] | plan Foothills [48,-44] | plan Foothills [48,-43] | plan Foothills [48,-42] | plan Foothills [48,-41] | plan Foothills [48,-40] | plan Foothills [49,-43] | plan Foothills [49,-42] | plan Foothills [49,-41]"
+col_3_1,4750.0,-4150.0,4750.0,-4050.0,100.0,"plan Foothills [46,-42] | plan Foothills [46,-41] | plan Foothills [46,-40] | plan Foothills [47,-43] | plan Foothills [47,-42] | plan Foothills [47,-41] | plan Foothills [47,-40] | plan Foothills [47,-39] | plan Foothills [48,-43] | plan Foothills [48,-42] | plan Foothills [48,-41] | plan Foothills [48,-40] | plan Foothills [48,-39] | plan Foothills [49,-42] | plan Foothills [49,-41] | plan Foothills [49,-40]"
+col_3_1,4750.0,-4050.0,4750.0,-3950.0,100.0,"plan Foothills [46,-41] | plan Foothills [46,-40] | plan Foothills [46,-39] | plan Foothills [47,-42] | plan Foothills [47,-41] | plan Foothills [47,-40] | plan Foothills [47,-39] | plan Foothills [47,-38] | plan Foothills [48,-42] | plan Foothills [48,-41] | plan Foothills [48,-40] | plan Foothills [48,-39] | plan Foothills [48,-38] | plan Foothills [49,-41] | plan Foothills [49,-40] | plan Foothills [49,-39]"
+col_3_1,4750.0,-3950.0,4750.0,-3850.0,100.0,"plan Foothills [46,-40] | plan Foothills [46,-39] | plan Foothills [46,-38] | plan Foothills [47,-41] | plan Foothills [47,-40] | plan Foothills [47,-39] | plan Foothills [47,-38] | plan Foothills [47,-37] | plan Foothills [48,-41] | plan Foothills [48,-40] | plan Foothills [48,-39] | plan Foothills [48,-38] | plan Foothills [48,-37] | plan Foothills [49,-40] | plan Foothills [49,-39] | plan Foothills [49,-38]"
+col_3_1,4750.0,-3850.0,4750.0,-3750.0,100.0,"plan Foothills [46,-39] | plan Foothills [46,-38] | plan Foothills [46,-37] | plan Foothills [47,-40] | plan Foothills [47,-39] | plan Foothills [47,-38] | plan Foothills [47,-37] | plan Foothills [47,-36] | plan Foothills [48,-40] | plan Foothills [48,-39] | plan Foothills [48,-38] | plan Foothills [48,-37] | plan Foothills [48,-36] | plan Foothills [49,-39] | plan Foothills [49,-38] | plan Foothills [49,-37]"
+col_3_1,4750.0,-3750.0,4750.0,-3650.0,100.0,"plan Foothills [46,-38] | plan Foothills [46,-37] | plan Foothills [46,-36] | plan Foothills [47,-39] | plan Foothills [47,-38] | plan Foothills [47,-37] | plan Foothills [47,-36] | plan Foothills [47,-35] | plan Foothills [48,-39] | plan Foothills [48,-38] | plan Foothills [48,-37] | plan Foothills [48,-36] | plan Foothills [48,-35] | plan Foothills [49,-38] | plan Foothills [49,-37] | plan Foothills [49,-36]"
+col_3_1,4750.0,-3650.0,4750.0,-3612.0,38.0,"plan Foothills [46,-37] | plan Foothills [46,-36] | plan Foothills [46,-35] | plan Foothills [47,-38] | plan Foothills [47,-37] | plan Foothills [47,-36] | plan Foothills [47,-35] | plan Foothills [48,-38] | plan Foothills [48,-37] | plan Foothills [48,-36] | plan Foothills [48,-35] | plan Foothills [49,-37] | plan Foothills [49,-36] | plan Foothills [49,-35]"
+col_3_1,4750.0,-3612.0,4750.0,-3550.0,62.0,"plan Foothills [46,-37] | plan Foothills [46,-36] | plan Foothills [46,-35] | plan Foothills [47,-37] | plan Foothills [47,-36] | plan Foothills [47,-35] | plan Foothills [47,-34] | plan Foothills [48,-37] | plan Foothills [48,-36] | plan Foothills [48,-35] | plan Foothills [48,-34] | plan Foothills [49,-37] | plan Foothills [49,-36] | plan Foothills [49,-35]"
+col_3_1,4750.0,-3550.0,4750.0,-3450.0,100.0,"plan Foothills [46,-36] | plan Foothills [46,-35] | plan Foothills [46,-34] | plan Foothills [47,-37] | plan Foothills [47,-36] | plan Foothills [47,-35] | plan Foothills [47,-34] | plan Foothills [47,-33] | plan Foothills [48,-37] | plan Foothills [48,-36] | plan Foothills [48,-35] | plan Foothills [48,-34] | plan Foothills [48,-33] | plan Foothills [49,-36] | plan Foothills [49,-35] | plan Foothills [49,-34]"
+col_3_1,4750.0,-3450.0,4750.0,-3350.0,100.0,"plan Foothills [46,-35] | plan Foothills [46,-34] | plan Foothills [46,-33] | plan Foothills [47,-36] | plan Foothills [47,-35] | plan Foothills [47,-34] | plan Foothills [47,-33] | plan Foothills [47,-32] | plan Foothills [48,-36] | plan Foothills [48,-35] | plan Foothills [48,-34] | plan Foothills [48,-33] | plan Foothills [48,-32] | plan Foothills [49,-35] | plan Foothills [49,-34] | plan Foothills [49,-33]"
+col_3_1,4750.0,-3350.0,4750.0,-3250.0,100.0,"plan Foothills [46,-34] | plan Foothills [46,-33] | plan Foothills [46,-32] | plan Foothills [47,-35] | plan Foothills [47,-34] | plan Foothills [47,-33] | plan Foothills [47,-32] | plan Foothills [47,-31] | plan Foothills [48,-35] | plan Foothills [48,-34] | plan Foothills [48,-33] | plan Foothills [48,-32] | plan Foothills [48,-31] | plan Foothills [49,-34] | plan Foothills [49,-33] | plan Foothills [49,-32]"
+col_5_1,7950.0,-9650.0,7950.0,-9550.0,100.0,
+col_5_1,7950.0,-9550.0,7950.0,-9450.0,100.0,
+col_5_1,7950.0,-9450.0,7950.0,-9350.0,100.0,
+col_5_1,7950.0,-9350.0,7950.0,-9250.0,100.0,
+col_5_1,7950.0,-9250.0,7950.0,-9150.0,100.0,
+col_5_1,7950.0,-9150.0,7950.0,-9050.0,100.0,
+col_5_1,7950.0,-9050.0,7950.0,-8950.0,100.0,
+col_5_1,7950.0,-8950.0,7950.0,-8850.0,100.0,
+col_5_1,7950.0,-8850.0,7950.0,-8750.0,100.0,
+col_5_1,7950.0,-8750.0,7950.0,-8650.0,100.0,
+col_5_1,7950.0,-8650.0,7950.0,-8550.0,100.0,
+col_5_1,7950.0,-8550.0,7950.0,-8450.0,100.0,
+col_5_1,7950.0,-8450.0,7950.0,-8350.0,100.0,
+col_5_1,7950.0,-8350.0,7950.0,-8250.0,100.0,"plan Damhead [79,-81] | plan Damhead [80,-81]"
+col_5_1,7950.0,-8250.0,7950.0,-8150.0,100.0,"plan Damhead [78,-81] | plan Damhead [79,-81] | plan Damhead [79,-80] | plan Damhead [80,-81] | plan Damhead [80,-80] | plan Damhead [81,-81]"
+col_5_1,7950.0,-8150.0,7950.0,-8064.682709,85.317,"plan Damhead [78,-81] | plan Damhead [78,-80] | plan Damhead [79,-81] | plan Damhead [79,-80] | plan Damhead [79,-79] | plan Damhead [80,-81] | plan Damhead [80,-80] | plan Damhead [80,-79] | plan Damhead [81,-81] | plan Damhead [81,-80]"
+col_4_2,6350.0,-3250.0,6350.0,-3150.0,100.0,"plan Foothills [62,-33] | plan Foothills [62,-32] | plan Foothills [62,-31] | plan Foothills [63,-34] | plan Foothills [63,-33] | plan Foothills [63,-32] | plan Foothills [63,-31] | plan Foothills [63,-30] | plan Foothills [64,-34] | plan Foothills [64,-33] | plan Foothills [64,-32] | plan Foothills [64,-31] | plan Foothills [64,-30] | plan Foothills [65,-33] | plan Foothills [65,-32] | plan Foothills [65,-31]"
+col_4_2,6350.0,-3150.0,6350.0,-3050.0,100.0,"plan Foothills [62,-32] | plan Foothills [62,-31] | plan Foothills [62,-30] | plan Foothills [63,-33] | plan Foothills [63,-32] | plan Foothills [63,-31] | plan Foothills [63,-30] | plan Foothills [64,-33] | plan Foothills [64,-32] | plan Foothills [64,-31] | plan Foothills [64,-30] | plan Foothills [65,-32] | plan Foothills [65,-31] | plan Foothills [65,-30]"
+col_4_2,6350.0,-3050.0,6350.0,-2950.0,100.0,"plan Foothills [62,-31] | plan Foothills [62,-30] | plan Foothills [63,-32] | plan Foothills [63,-31] | plan Foothills [63,-30] | plan Foothills [64,-32] | plan Foothills [64,-31] | plan Foothills [64,-30] | plan Foothills [65,-31] | plan Foothills [65,-30]"
+col_4_2,6350.0,-2950.0,6350.0,-2850.0,100.0,"plan Foothills [62,-30] | plan Foothills [63,-31] | plan Foothills [63,-30] | plan Foothills [64,-31] | plan Foothills [64,-30] | plan Foothills [65,-30]"
+col_4_2,6350.0,-2850.0,6350.0,-2750.0,100.0,"plan Foothills [63,-30] | plan Foothills [64,-30]"
+col_4_2,6350.0,-2750.0,6350.0,-2687.888911,62.111,
+col_4_2,6350.0,-2220.0,6350.0,-2150.0,70.0,
+col_4_2,6350.0,-2150.0,6350.0,-2050.0,100.0,
+col_4_2,6350.0,-2050.0,6350.0,-1950.0,100.0,
+col_4_2,6350.0,-1950.0,6350.0,-1850.0,100.0,
+col_4_2,6350.0,-1850.0,6350.0,-1750.0,100.0,
+col_4_2,6350.0,-1750.0,6350.0,-1650.0,100.0,
+row_-2_2_east,4068.8,-3244.7,4150.0,-3250.0,81.373,"plan Foothills [41,-34] | plan Foothills [41,-33] | plan Foothills [41,-32] | plan Foothills [41,-31] | plan Foothills [42,-34] | plan Foothills [42,-33] | plan Foothills [42,-32] | plan Foothills [42,-31] | plan Foothills [43,-33] | plan Foothills [43,-32]"
+row_-2_2_east,4150.0,-3250.0,4250.0,-3250.0,100.0,"plan Foothills [41,-34] | plan Foothills [41,-33] | plan Foothills [41,-32] | plan Foothills [41,-31] | plan Foothills [42,-34] | plan Foothills [42,-33] | plan Foothills [42,-32] | plan Foothills [42,-31] | plan Foothills [43,-34] | plan Foothills [43,-33] | plan Foothills [43,-32] | plan Foothills [43,-31] | plan Foothills [44,-33] | plan Foothills [44,-32]"
+row_-2_2_east,4250.0,-3250.0,4350.0,-3250.0,100.0,"plan Foothills [41,-33] | plan Foothills [41,-32] | plan Foothills [42,-34] | plan Foothills [42,-33] | plan Foothills [42,-32] | plan Foothills [42,-31] | plan Foothills [43,-34] | plan Foothills [43,-33] | plan Foothills [43,-32] | plan Foothills [43,-31] | plan Foothills [44,-34] | plan Foothills [44,-33] | plan Foothills [44,-32] | plan Foothills [44,-31] | plan Foothills [45,-33] | plan Foothills [45,-32]"
+row_-2_2_east,4350.0,-3250.0,4450.0,-3250.0,100.0,"plan Foothills [42,-33] | plan Foothills [42,-32] | plan Foothills [43,-34] | plan Foothills [43,-33] | plan Foothills [43,-32] | plan Foothills [43,-31] | plan Foothills [44,-34] | plan Foothills [44,-33] | plan Foothills [44,-32] | plan Foothills [44,-31] | plan Foothills [45,-34] | plan Foothills [45,-33] | plan Foothills [45,-32] | plan Foothills [45,-31] | plan Foothills [46,-33] | plan Foothills [46,-32]"
+row_-2_2_east,4450.0,-3250.0,4550.0,-3250.0,100.0,"plan Foothills [43,-33] | plan Foothills [43,-32] | plan Foothills [44,-34] | plan Foothills [44,-33] | plan Foothills [44,-32] | plan Foothills [44,-31] | plan Foothills [45,-34] | plan Foothills [45,-33] | plan Foothills [45,-32] | plan Foothills [45,-31] | plan Foothills [46,-34] | plan Foothills [46,-33] | plan Foothills [46,-32] | plan Foothills [46,-31] | plan Foothills [47,-33] | plan Foothills [47,-32]"
+row_-2_2_east,4550.0,-3250.0,4650.0,-3250.0,100.0,"plan Foothills [44,-33] | plan Foothills [44,-32] | plan Foothills [45,-34] | plan Foothills [45,-33] | plan Foothills [45,-32] | plan Foothills [45,-31] | plan Foothills [46,-34] | plan Foothills [46,-33] | plan Foothills [46,-32] | plan Foothills [46,-31] | plan Foothills [47,-34] | plan Foothills [47,-33] | plan Foothills [47,-32] | plan Foothills [47,-31] | plan Foothills [48,-33] | plan Foothills [48,-32]"
+row_-2_2_east,4650.0,-3250.0,4750.0,-3250.0,100.0,"plan Foothills [45,-33] | plan Foothills [45,-32] | plan Foothills [46,-34] | plan Foothills [46,-33] | plan Foothills [46,-32] | plan Foothills [46,-31] | plan Foothills [47,-34] | plan Foothills [47,-33] | plan Foothills [47,-32] | plan Foothills [47,-31] | plan Foothills [48,-34] | plan Foothills [48,-33] | plan Foothills [48,-32] | plan Foothills [48,-31] | plan Foothills [49,-33] | plan Foothills [49,-32]"
+row_-2_2_east,4750.0,-3250.0,4850.0,-3250.0,100.0,"plan Foothills [46,-33] | plan Foothills [46,-32] | plan Foothills [47,-34] | plan Foothills [47,-33] | plan Foothills [47,-32] | plan Foothills [47,-31] | plan Foothills [48,-34] | plan Foothills [48,-33] | plan Foothills [48,-32] | plan Foothills [48,-31] | plan Foothills [49,-34] | plan Foothills [49,-33] | plan Foothills [49,-32] | plan Foothills [49,-31] | plan Foothills [50,-33] | plan Foothills [50,-32]"
+row_-2_2_east,4850.0,-3250.0,4950.0,-3250.0,100.0,"plan Foothills [47,-33] | plan Foothills [47,-32] | plan Foothills [48,-34] | plan Foothills [48,-33] | plan Foothills [48,-32] | plan Foothills [48,-31] | plan Foothills [49,-34] | plan Foothills [49,-33] | plan Foothills [49,-32] | plan Foothills [49,-31] | plan Foothills [50,-34] | plan Foothills [50,-33] | plan Foothills [50,-32] | plan Foothills [50,-31] | plan Foothills [51,-33] | plan Foothills [51,-32]"
+row_-2_2_east,4950.0,-3250.0,5050.0,-3250.0,100.0,"plan Foothills [48,-33] | plan Foothills [48,-32] | plan Foothills [49,-34] | plan Foothills [49,-33] | plan Foothills [49,-32] | plan Foothills [49,-31] | plan Foothills [50,-34] | plan Foothills [50,-33] | plan Foothills [50,-32] | plan Foothills [50,-31] | plan Foothills [51,-34] | plan Foothills [51,-33] | plan Foothills [51,-32] | plan Foothills [51,-31] | plan Foothills [52,-33] | plan Foothills [52,-32]"
+row_-2_2_east,5050.0,-3250.0,5150.0,-3250.0,100.0,"plan Foothills [49,-33] | plan Foothills [49,-32] | plan Foothills [50,-34] | plan Foothills [50,-33] | plan Foothills [50,-32] | plan Foothills [50,-31] | plan Foothills [51,-34] | plan Foothills [51,-33] | plan Foothills [51,-32] | plan Foothills [51,-31] | plan Foothills [52,-34] | plan Foothills [52,-33] | plan Foothills [52,-32] | plan Foothills [52,-31] | plan Foothills [53,-33] | plan Foothills [53,-32]"
+row_-2_2_east,5150.0,-3250.0,5250.0,-3250.0,100.0,"plan Foothills [50,-33] | plan Foothills [50,-32] | plan Foothills [51,-34] | plan Foothills [51,-33] | plan Foothills [51,-32] | plan Foothills [51,-31] | plan Foothills [52,-34] | plan Foothills [52,-33] | plan Foothills [52,-32] | plan Foothills [52,-31] | plan Foothills [53,-34] | plan Foothills [53,-33] | plan Foothills [53,-32] | plan Foothills [53,-31] | plan Foothills [54,-33] | plan Foothills [54,-32]"
+row_-2_2_east,5250.0,-3250.0,5350.0,-3250.0,100.0,"plan Foothills [51,-33] | plan Foothills [51,-32] | plan Foothills [52,-34] | plan Foothills [52,-33] | plan Foothills [52,-32] | plan Foothills [52,-31] | plan Foothills [53,-34] | plan Foothills [53,-33] | plan Foothills [53,-32] | plan Foothills [53,-31] | plan Foothills [54,-34] | plan Foothills [54,-33] | plan Foothills [54,-32] | plan Foothills [54,-31] | plan Foothills [55,-33] | plan Foothills [55,-32]"
+row_-2_2_east,5350.0,-3250.0,5450.0,-3250.0,100.0,"plan Foothills [52,-33] | plan Foothills [52,-32] | plan Foothills [53,-34] | plan Foothills [53,-33] | plan Foothills [53,-32] | plan Foothills [53,-31] | plan Foothills [54,-34] | plan Foothills [54,-33] | plan Foothills [54,-32] | plan Foothills [54,-31] | plan Foothills [55,-34] | plan Foothills [55,-33] | plan Foothills [55,-32] | plan Foothills [55,-31] | plan Foothills [56,-33] | plan Foothills [56,-32]"
+row_-2_2_east,5450.0,-3250.0,5550.0,-3250.0,100.0,"plan Foothills [53,-33] | plan Foothills [53,-32] | plan Foothills [54,-34] | plan Foothills [54,-33] | plan Foothills [54,-32] | plan Foothills [54,-31] | plan Foothills [55,-34] | plan Foothills [55,-33] | plan Foothills [55,-32] | plan Foothills [55,-31] | plan Foothills [56,-34] | plan Foothills [56,-33] | plan Foothills [56,-32] | plan Foothills [56,-31] | plan Foothills [57,-33] | plan Foothills [57,-32]"
+row_-2_2_east,5550.0,-3250.0,5650.0,-3250.0,100.0,"plan Foothills [54,-33] | plan Foothills [54,-32] | plan Foothills [55,-34] | plan Foothills [55,-33] | plan Foothills [55,-32] | plan Foothills [55,-31] | plan Foothills [56,-34] | plan Foothills [56,-33] | plan Foothills [56,-32] | plan Foothills [56,-31] | plan Foothills [57,-34] | plan Foothills [57,-33] | plan Foothills [57,-32] | plan Foothills [57,-31] | plan Foothills [58,-33] | plan Foothills [58,-32]"
+row_-2_2_east,5650.0,-3250.0,5750.0,-3250.0,100.0,"plan Foothills [55,-33] | plan Foothills [55,-32] | plan Foothills [56,-34] | plan Foothills [56,-33] | plan Foothills [56,-32] | plan Foothills [56,-31] | plan Foothills [57,-34] | plan Foothills [57,-33] | plan Foothills [57,-32] | plan Foothills [57,-31] | plan Foothills [58,-34] | plan Foothills [58,-33] | plan Foothills [58,-32] | plan Foothills [58,-31] | plan Foothills [59,-33] | plan Foothills [59,-32]"
+row_-2_2_east,5750.0,-3250.0,5850.0,-3250.0,100.0,"plan Foothills [56,-33] | plan Foothills [56,-32] | plan Foothills [57,-34] | plan Foothills [57,-33] | plan Foothills [57,-32] | plan Foothills [57,-31] | plan Foothills [58,-34] | plan Foothills [58,-33] | plan Foothills [58,-32] | plan Foothills [58,-31] | plan Foothills [59,-34] | plan Foothills [59,-33] | plan Foothills [59,-32] | plan Foothills [59,-31] | plan Foothills [60,-33] | plan Foothills [60,-32]"
+row_-2_2_east,5850.0,-3250.0,5950.0,-3250.0,100.0,"plan Foothills [57,-33] | plan Foothills [57,-32] | plan Foothills [58,-34] | plan Foothills [58,-33] | plan Foothills [58,-32] | plan Foothills [58,-31] | plan Foothills [59,-34] | plan Foothills [59,-33] | plan Foothills [59,-32] | plan Foothills [59,-31] | plan Foothills [60,-34] | plan Foothills [60,-33] | plan Foothills [60,-32] | plan Foothills [60,-31] | plan Foothills [61,-33] | plan Foothills [61,-32]"
+row_-2_2_east,5950.0,-3250.0,6050.0,-3250.0,100.0,"plan Foothills [58,-33] | plan Foothills [58,-32] | plan Foothills [59,-34] | plan Foothills [59,-33] | plan Foothills [59,-32] | plan Foothills [59,-31] | plan Foothills [60,-34] | plan Foothills [60,-33] | plan Foothills [60,-32] | plan Foothills [60,-31] | plan Foothills [61,-34] | plan Foothills [61,-33] | plan Foothills [61,-32] | plan Foothills [61,-31] | plan Foothills [62,-33] | plan Foothills [62,-32]"
+row_-2_2_east,6050.0,-3250.0,6150.0,-3250.0,100.0,"plan Foothills [59,-33] | plan Foothills [59,-32] | plan Foothills [60,-34] | plan Foothills [60,-33] | plan Foothills [60,-32] | plan Foothills [60,-31] | plan Foothills [61,-34] | plan Foothills [61,-33] | plan Foothills [61,-32] | plan Foothills [61,-31] | plan Foothills [62,-34] | plan Foothills [62,-33] | plan Foothills [62,-32] | plan Foothills [62,-31] | plan Foothills [63,-33] | plan Foothills [63,-32]"
+row_-2_2_east,6150.0,-3250.0,6250.0,-3250.0,100.0,"plan Foothills [60,-33] | plan Foothills [60,-32] | plan Foothills [61,-34] | plan Foothills [61,-33] | plan Foothills [61,-32] | plan Foothills [61,-31] | plan Foothills [62,-34] | plan Foothills [62,-33] | plan Foothills [62,-32] | plan Foothills [62,-31] | plan Foothills [63,-34] | plan Foothills [63,-33] | plan Foothills [63,-32] | plan Foothills [63,-31] | plan Foothills [64,-33] | plan Foothills [64,-32]"
+row_-2_2_east,6250.0,-3250.0,6350.0,-3250.0,100.0,"plan Foothills [61,-33] | plan Foothills [61,-32] | plan Foothills [62,-34] | plan Foothills [62,-33] | plan Foothills [62,-32] | plan Foothills [62,-31] | plan Foothills [63,-34] | plan Foothills [63,-33] | plan Foothills [63,-32] | plan Foothills [63,-31] | plan Foothills [64,-34] | plan Foothills [64,-33] | plan Foothills [64,-32] | plan Foothills [64,-31] | plan Foothills [65,-33] | plan Foothills [65,-32]"
+row_-2_2_east,6350.0,-3250.0,6450.0,-3250.0,100.0,"plan Foothills [62,-33] | plan Foothills [62,-32] | plan Foothills [63,-34] | plan Foothills [63,-33] | plan Foothills [63,-32] | plan Foothills [63,-31] | plan Foothills [64,-34] | plan Foothills [64,-33] | plan Foothills [64,-32] | plan Foothills [64,-31] | plan Foothills [65,-34] | plan Foothills [65,-33] | plan Foothills [65,-32] | plan Foothills [65,-31] | plan Foothills [66,-33] | plan Foothills [66,-32]"
+row_-2_2_east,6450.0,-3250.0,6550.0,-3250.0,100.0,"plan Foothills [63,-33] | plan Foothills [63,-32] | plan Foothills [64,-34] | plan Foothills [64,-33] | plan Foothills [64,-32] | plan Foothills [64,-31] | plan Foothills [65,-34] | plan Foothills [65,-33] | plan Foothills [65,-32] | plan Foothills [65,-31] | plan Foothills [66,-34] | plan Foothills [66,-33] | plan Foothills [66,-32] | plan Foothills [66,-31] | plan Foothills [67,-33] | plan Foothills [67,-32]"
+row_-2_2_east,6550.0,-3250.0,6630.0,-3250.0,80.0,"plan Foothills [64,-33] | plan Foothills [64,-32] | plan Foothills [65,-34] | plan Foothills [65,-33] | plan Foothills [65,-32] | plan Foothills [65,-31] | plan Foothills [66,-34] | plan Foothills [66,-33] | plan Foothills [66,-32] | plan Foothills [66,-31] | plan Foothills [67,-34] | plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [67,-31] | plan Foothills [68,-33] | plan Foothills [68,-32]"
+row_-2_2_east,6630.0,-3250.0,6655.0,-3250.0,25.0,"plan Foothills [65,-33] | plan Foothills [65,-32] | plan Foothills [66,-34] | plan Foothills [66,-33] | plan Foothills [66,-32] | plan Foothills [66,-31] | plan Foothills [67,-34] | plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [67,-31] | plan Foothills [68,-33] | plan Foothills [68,-32]"
+row_-2_2_east,6655.0,-3250.0,6680.0,-3250.0,25.0,"plan Foothills [65,-33] | plan Foothills [65,-32] | plan Foothills [66,-34] | plan Foothills [66,-33] | plan Foothills [66,-32] | plan Foothills [66,-31] | plan Foothills [67,-34] | plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [67,-31] | plan Foothills [68,-33] | plan Foothills [68,-32]"
+row_-2_2_east,6680.0,-3250.0,6715.6,-3250.0,35.6,"plan Foothills [66,-34] | plan Foothills [66,-33] | plan Foothills [66,-32] | plan Foothills [66,-31] | plan Foothills [67,-34] | plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [67,-31] | plan Foothills [68,-34] | plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [68,-31]"
+row_-2_2_east,6715.6,-3250.0,6752.8,-3250.0,37.2,"plan Foothills [66,-34] | plan Foothills [66,-33] | plan Foothills [66,-32] | plan Foothills [66,-31] | plan Foothills [67,-34] | plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [67,-31] | plan Foothills [68,-34] | plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [68,-31] | plan Foothills [69,-33] | plan Foothills [69,-32]"
+row_-2_2_east,6752.8,-3250.0,6786.9,-3250.0,34.1,"plan Foothills [66,-33] | plan Foothills [66,-32] | plan Foothills [67,-34] | plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [67,-31] | plan Foothills [68,-34] | plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [68,-31] | plan Foothills [69,-34] | plan Foothills [69,-33] | plan Foothills [69,-32] | plan Foothills [69,-31]"
+row_-2_2_east,6786.9,-3250.0,6822.5,-3250.0,35.6,"plan Foothills [67,-34] | plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [67,-31] | plan Foothills [68,-34] | plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [68,-31] | plan Foothills [69,-34] | plan Foothills [69,-33] | plan Foothills [69,-32] | plan Foothills [69,-31]"
+row_-2_2_east,6822.5,-3250.0,6847.2,-3250.0,24.7,"plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [68,-34] | plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [68,-31] | plan Foothills [69,-34] | plan Foothills [69,-33] | plan Foothills [69,-32] | plan Foothills [69,-31] | plan Foothills [70,-33] | plan Foothills [70,-32]"
+row_-2_2_east,6847.2,-3250.0,6875.0,-3250.0,27.8,"plan Foothills [67,-33] | plan Foothills [67,-32] | plan Foothills [68,-34] | plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [68,-31] | plan Foothills [69,-34] | plan Foothills [69,-33] | plan Foothills [69,-32] | plan Foothills [69,-31] | plan Foothills [70,-33] | plan Foothills [70,-32]"
+row_-2_2_east,6875.0,-3250.0,6950.0,-3250.0,75.0,"plan Foothills [68,-34] | plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [68,-31] | plan Foothills [69,-34] | plan Foothills [69,-33] | plan Foothills [69,-32] | plan Foothills [69,-31] | plan Foothills [70,-34] | plan Foothills [70,-33] | plan Foothills [70,-32] | plan Foothills [70,-31] | plan Foothills [71,-33] | plan Foothills [71,-32]"
+row_-2_2_east,6950.0,-3250.0,7050.0,-3250.0,100.0,"plan Foothills [68,-33] | plan Foothills [68,-32] | plan Foothills [69,-34] | plan Foothills [69,-33] | plan Foothills [69,-32] | plan Foothills [69,-31] | plan Foothills [70,-34] | plan Foothills [70,-33] | plan Foothills [70,-32] | plan Foothills [70,-31] | plan Foothills [71,-34] | plan Foothills [71,-33] | plan Foothills [71,-32] | plan Foothills [71,-31] | plan Foothills [72,-33] | plan Foothills [72,-32]"
+row_-2_2_east,7050.0,-3250.0,7150.0,-3250.0,100.0,"plan Foothills [69,-33] | plan Foothills [69,-32] | plan Foothills [70,-34] | plan Foothills [70,-33] | plan Foothills [70,-32] | plan Foothills [70,-31] | plan Foothills [71,-34] | plan Foothills [71,-33] | plan Foothills [71,-32] | plan Foothills [71,-31] | plan Foothills [72,-34] | plan Foothills [72,-33] | plan Foothills [72,-32] | plan Foothills [72,-31] | plan Foothills [73,-33] | plan Foothills [73,-32]"
+row_-2_2_east,7150.0,-3250.0,7250.0,-3250.0,100.0,"plan Foothills [70,-33] | plan Foothills [70,-32] | plan Foothills [71,-34] | plan Foothills [71,-33] | plan Foothills [71,-32] | plan Foothills [71,-31] | plan Foothills [72,-34] | plan Foothills [72,-33] | plan Foothills [72,-32] | plan Foothills [72,-31] | plan Foothills [73,-34] | plan Foothills [73,-33] | plan Foothills [73,-32] | plan Foothills [73,-31] | plan Foothills [74,-33] | plan Foothills [74,-32]"
+row_-2_2_east,7250.0,-3250.0,7350.0,-3250.0,100.0,"plan Damhead/Foothills [75,-33] | plan Damhead/Foothills [75,-32] | plan Foothills [71,-33] | plan Foothills [71,-32] | plan Foothills [72,-34] | plan Foothills [72,-33] | plan Foothills [72,-32] | plan Foothills [72,-31] | plan Foothills [73,-34] | plan Foothills [73,-33] | plan Foothills [73,-32] | plan Foothills [73,-31] | plan Foothills [74,-34] | plan Foothills [74,-33] | plan Foothills [74,-32] | plan Foothills [74,-31]"
+row_-2_2_east,7350.0,-3250.0,7450.0,-3250.0,100.0,"plan Damhead/Foothills [75,-34] | plan Damhead/Foothills [75,-33] | plan Damhead/Foothills [75,-32] | plan Damhead/Foothills [75,-31] | plan Damhead/Foothills [76,-33] | plan Damhead/Foothills [76,-32] | plan Foothills [72,-33] | plan Foothills [72,-32] | plan Foothills [73,-34] | plan Foothills [73,-33] | plan Foothills [73,-32] | plan Foothills [73,-31] | plan Foothills [74,-34] | plan Foothills [74,-33] | plan Foothills [74,-32] | plan Foothills [74,-31]"
+row_-2_2_east,7450.0,-3250.0,7550.0,-3250.0,100.0,"plan Damhead/Foothills [75,-34] | plan Damhead/Foothills [75,-33] | plan Damhead/Foothills [75,-32] | plan Damhead/Foothills [75,-31] | plan Damhead/Foothills [76,-34] | plan Damhead/Foothills [76,-33] | plan Damhead/Foothills [76,-32] | plan Damhead/Foothills [76,-31] | plan Damhead/Foothills [77,-33] | plan Damhead/Foothills [77,-32] | plan Foothills [73,-33] | plan Foothills [73,-32] | plan Foothills [74,-34] | plan Foothills [74,-33] | plan Foothills [74,-32] | plan Foothills [74,-31]"
+row_-2_2_east,7550.0,-3250.0,7650.0,-3250.0,100.0,"plan Damhead/Foothills [75,-34] | plan Damhead/Foothills [75,-33] | plan Damhead/Foothills [75,-32] | plan Damhead/Foothills [75,-31] | plan Damhead/Foothills [76,-34] | plan Damhead/Foothills [76,-33] | plan Damhead/Foothills [76,-32] | plan Damhead/Foothills [76,-31] | plan Damhead/Foothills [77,-34] | plan Damhead/Foothills [77,-33] | plan Damhead/Foothills [77,-32] | plan Damhead/Foothills [77,-31] | plan Damhead/Foothills [78,-33] | plan Damhead/Foothills [78,-32] | plan Foothills [74,-33] | plan Foothills [74,-32]"
+row_-2_2_east,7650.0,-3250.0,7750.0,-3250.0,100.0,"plan Damhead/Foothills [75,-33] | plan Damhead/Foothills [75,-32] | plan Damhead/Foothills [76,-34] | plan Damhead/Foothills [76,-33] | plan Damhead/Foothills [76,-32] | plan Damhead/Foothills [76,-31] | plan Damhead/Foothills [77,-34] | plan Damhead/Foothills [77,-33] | plan Damhead/Foothills [77,-32] | plan Damhead/Foothills [77,-31] | plan Damhead/Foothills [78,-34] | plan Damhead/Foothills [78,-33] | plan Damhead/Foothills [78,-32] | plan Damhead/Foothills [78,-31] | plan Damhead/Foothills [79,-33] | plan Damhead/Foothills [79,-32]"
+row_-2_2_east,7750.0,-3250.0,7850.0,-3250.0,100.0,"plan Damhead/Foothills [76,-33] | plan Damhead/Foothills [76,-32] | plan Damhead/Foothills [77,-34] | plan Damhead/Foothills [77,-33] | plan Damhead/Foothills [77,-32] | plan Damhead/Foothills [77,-31] | plan Damhead/Foothills [78,-34] | plan Damhead/Foothills [78,-33] | plan Damhead/Foothills [78,-32] | plan Damhead/Foothills [78,-31] | plan Damhead/Foothills [79,-34] | plan Damhead/Foothills [79,-33] | plan Damhead/Foothills [79,-32] | plan Damhead/Foothills [79,-31] | plan Damhead/Foothills [80,-33] | plan Damhead/Foothills [80,-32]"
+row_-2_2_east,7850.0,-3250.0,7950.0,-3250.0,100.0,"plan Damhead/Foothills [77,-33] | plan Damhead/Foothills [77,-32] | plan Damhead/Foothills [78,-34] | plan Damhead/Foothills [78,-33] | plan Damhead/Foothills [78,-32] | plan Damhead/Foothills [78,-31] | plan Damhead/Foothills [79,-34] | plan Damhead/Foothills [79,-33] | plan Damhead/Foothills [79,-32] | plan Damhead/Foothills [79,-31] | plan Damhead/Foothills [80,-34] | plan Damhead/Foothills [80,-33] | plan Damhead/Foothills [80,-32] | plan Damhead/Foothills [80,-31] | plan Damhead/Foothills [81,-33] | plan Damhead/Foothills [81,-32]"
+row_1_2,4750.0,1550.0,4850.0,1550.0,100.0,
+row_1_2,4850.0,1550.0,4950.0,1550.0,100.0,
+row_1_2,4950.0,1550.0,5050.0,1550.0,100.0,
+row_1_2,5050.0,1550.0,5150.0,1550.0,100.0,
+row_1_2,5150.0,1550.0,5250.0,1550.0,100.0,
+row_1_2,5250.0,1550.0,5350.0,1550.0,100.0,
+row_1_2,5350.0,1550.0,5450.0,1550.0,100.0,
+row_1_2,5450.0,1550.0,5550.0,1550.0,100.0,
+row_1_2,5550.0,1550.0,5650.0,1550.0,100.0,
+row_1_2,5650.0,1550.0,5750.0,1550.0,100.0,
+row_1_2,5750.0,1550.0,5850.0,1550.0,100.0,
+row_1_2,5850.0,1550.0,5950.0,1550.0,100.0,
+row_1_2,5950.0,1550.0,6050.0,1550.0,100.0,
+row_1_2,6050.0,1550.0,6150.0,1550.0,100.0,
+row_1_2,6150.0,1550.0,6250.0,1550.0,100.0,
+row_1_2,6250.0,1550.0,6350.0,1550.0,100.0,
+row_1_2,6350.0,1550.0,6450.0,1550.0,100.0,
+row_1_2,6450.0,1550.0,6550.0,1550.0,100.0,
+row_1_2,6550.0,1550.0,6590.0,1550.0,40.0,
+row_2_2,3150.0,3150.0,3250.0,3150.0,100.0,
+row_2_2,3250.0,3150.0,3350.0,3150.0,100.0,
+row_2_2,3350.0,3150.0,3450.0,3150.0,100.0,
+row_2_2,3450.0,3150.0,3550.0,3150.0,100.0,
+row_2_2,3550.0,3150.0,3650.0,3150.0,100.0,
+row_2_2,3650.0,3150.0,3750.0,3150.0,100.0,
+row_2_2,3750.0,3150.0,3850.0,3150.0,100.0,
+row_2_2,3850.0,3150.0,3950.0,3150.0,100.0,
+row_2_2,3950.0,3150.0,4050.0,3150.0,100.0,
+row_2_2,4050.0,3150.0,4150.0,3150.0,100.0,
+row_2_2,4150.0,3150.0,4250.0,3150.0,100.0,
+row_2_2,4250.0,3150.0,4350.0,3150.0,100.0,
+row_2_2,4350.0,3150.0,4450.0,3150.0,100.0,
+row_2_2,4450.0,3150.0,4550.0,3150.0,100.0,
+row_2_2,4550.0,3150.0,4650.1,3150.0,100.1,
+row_2_2,4650.1,3150.0,4750.0,3150.0,99.9,
+row_2_2,4750.0,3150.0,4850.0,3150.0,100.0,
+row_2_2,4850.0,3150.0,4950.0,3150.0,100.0,
+row_2_2,4950.0,3150.0,5050.0,3150.0,100.0,
+row_2_2,5050.0,3150.0,5115.7,3150.0,65.7,
+row_5_2,-50.0,7950.0,50.0,7950.0,100.0,
+row_5_2,50.0,7950.0,100.0,7950.0,50.0,
+row_5_2,1874.748175,7950.0,1950.0,7950.0,75.252,
+row_5_2,1950.0,7950.0,2050.0,7950.0,100.0,
+row_5_2,2050.0,7950.0,2150.0,7950.0,100.0,
+row_5_2,2150.0,7950.0,2250.0,7950.0,100.0,
+row_5_2,2250.0,7950.0,2350.0,7950.0,100.0,
+row_5_2,2350.0,7950.0,2450.0,7950.0,100.0,
+row_5_2,2450.0,7950.0,2550.0,7950.0,100.0,
+row_5_2,2550.0,7950.0,2650.0,7950.0,100.0,
+row_5_2,2650.0,7950.0,2750.0,7950.0,100.0,
+row_5_2,2750.0,7950.0,2850.0,7950.0,100.0,
+row_5_2,2850.0,7950.0,2950.0,7950.0,100.0,
+row_5_2,2950.0,7950.0,3050.0,7950.0,100.0,
+row_5_2,3050.0,7950.0,3150.0,7950.0,100.0,
+row_5_2,3150.0,7950.0,3250.0,7950.0,100.0,
+row_5_2,3250.0,7950.0,3350.0,7950.0,100.0,
+row_5_2,3350.0,7950.0,3450.0,7950.0,100.0,
+row_5_2,3450.0,7950.0,3550.0,7950.0,100.0,
+row_5_2,3550.0,7950.0,3650.0,7950.0,100.0,
+row_5_2,3650.0,7950.0,3750.0,7950.0,100.0,
+row_5_2,3750.0,7950.0,3850.0,7950.0,100.0,
+row_5_2,3850.0,7950.0,3950.0,7950.0,100.0,
+row_5_2,3950.0,7950.0,4050.0,7950.0,100.0,
+row_5_2,4050.0,7950.0,4150.0,7950.0,100.0,
+row_5_2,4150.0,7950.0,4250.0,7950.0,100.0,
+row_5_2,4250.0,7950.0,4350.0,7950.0,100.0,
+row_5_2,4350.0,7950.0,4450.0,7950.0,100.0,
+row_5_2,4450.0,7950.0,4550.0,7950.0,100.0,
+row_5_2,4550.0,7950.0,4650.0,7950.0,100.0,
+row_5_2,4650.0,7950.0,4750.0,7950.0,100.0,
+row_5_2,7765.0,7950.0,7850.0,7950.0,85.0,
+row_5_2,7850.0,7950.0,7950.0,7950.0,100.0,
+row_5_2,7950.0,7950.0,8050.0,7950.0,100.0,
+row_5_2,8050.0,7950.0,8150.0,7950.0,100.0,
+row_5_2,8150.0,7950.0,8250.0,7950.0,100.0,
+row_5_2,8250.0,7950.0,8350.0,7950.0,100.0,
+row_5_2,8350.0,7950.0,8450.0,7950.0,100.0,
+row_5_2,8450.0,7950.0,8550.0,7950.0,100.0,
+row_5_2,8550.0,7950.0,8650.0,7950.0,100.0,
+row_5_2,8650.0,7950.0,8750.0,7950.0,100.0,
+row_5_2,8750.0,7950.0,8850.0,7950.0,100.0,
+row_5_2,8850.0,7950.0,8950.0,7950.0,100.0,
+row_5_2,8950.0,7950.0,9050.0,7950.0,100.0,
+row_5_2,9050.0,7950.0,9150.0,7950.0,100.0,
+row_5_2,9150.0,7950.0,9250.0,7950.0,100.0,
+row_5_2,9250.0,7950.0,9350.0,7950.0,100.0,
+row_5_2,9350.0,7950.0,9450.0,7950.0,100.0,
+row_5_2,9450.0,7950.0,9550.0,7950.0,100.0,
+row_4_2,-50.0,6350.0,50.0,6350.0,100.0,
+row_4_2,50.0,6350.0,146.7,6350.0,96.7,
+row_4_2,146.7,6350.0,191.7,6350.0,45.0,
+row_4_2,191.7,6350.0,236.7,6350.0,45.0,
+row_4_2,236.7,6350.0,281.7,6350.0,45.0,
+row_4_2,281.7,6350.0,326.7,6350.0,45.0,
+row_4_2,326.7,6350.0,371.7,6350.0,45.0,
+row_4_2,371.7,6350.0,416.7,6350.0,45.0,
+row_4_2,416.7,6350.0,461.7,6350.0,45.0,
+row_4_2,461.7,6350.0,506.7,6350.0,45.0,
+row_4_2,506.7,6350.0,550.0,6350.0,43.3,
+row_4_2,550.0,6350.0,650.0,6350.0,100.0,
+row_4_2,650.0,6350.0,750.0,6350.0,100.0,
+row_4_2,750.0,6350.0,850.0,6350.0,100.0,
+row_4_2,850.0,6350.0,950.0,6350.0,100.0,
+row_4_2,950.0,6350.0,1050.0,6350.0,100.0,
+row_4_2,1050.0,6350.0,1150.0,6350.0,100.0,
+row_4_2,1150.0,6350.0,1250.0,6350.0,100.0,
+row_4_2,1250.0,6350.0,1350.0,6350.0,100.0,
+row_4_2,1350.0,6350.0,1450.0,6350.0,100.0,
+row_4_2,1450.0,6350.0,1550.0,6350.0,100.0,
+row_4_2,1550.0,6350.0,1650.0,6350.0,100.0,
+row_4_2,1650.0,6350.0,1750.0,6350.0,100.0,
+row_4_2,1750.0,6350.0,1850.0,6350.0,100.0,
+row_4_2,1850.0,6350.0,1950.0,6350.0,100.0,
+row_4_2,1950.0,6350.0,2050.0,6350.0,100.0,
+row_4_2,2050.0,6350.0,2150.0,6350.0,100.0,
+row_4_2,2150.0,6350.0,2250.0,6350.0,100.0,
+row_4_2,2250.0,6350.0,2350.0,6350.0,100.0,
+row_4_2,2350.0,6350.0,2450.0,6350.0,100.0,
+row_4_2,2450.0,6350.0,2550.0,6350.0,100.0,
+row_4_2,2550.0,6350.0,2650.0,6350.0,100.0,
+row_4_2,2650.0,6350.0,2750.0,6350.0,100.0,
+row_4_2,2750.0,6350.0,2850.0,6350.0,100.0,
+row_4_2,2850.0,6350.0,2950.0,6350.0,100.0,
+row_4_2,2950.0,6350.0,3050.0,6350.0,100.0,
+row_4_2,3050.0,6350.0,3150.0,6350.0,100.0,
+row_4_2,3150.0,6350.0,3250.0,6350.0,100.0,
+row_4_2,3250.0,6350.0,3350.0,6350.0,100.0,
+row_4_2,3350.0,6350.0,3450.0,6350.0,100.0,
+row_4_2,3450.0,6350.0,3550.0,6350.0,100.0,
+row_4_2,3550.0,6350.0,3650.0,6350.0,100.0,
+row_4_2,3650.0,6350.0,3750.0,6350.0,100.0,
+row_4_2,3750.0,6350.0,3850.0,6350.0,100.0,
+row_4_2,3850.0,6350.0,3950.0,6350.0,100.0,
+row_4_2,3950.0,6350.0,4050.0,6350.0,100.0,
+row_4_2,4050.0,6350.0,4150.0,6350.0,100.0,
+row_4_2,4150.0,6350.0,4250.0,6350.0,100.0,
+row_4_2,4250.0,6350.0,4350.0,6350.0,100.0,
+row_4_2,4350.0,6350.0,4450.0,6350.0,100.0,
+row_4_2,4450.0,6350.0,4550.0,6350.0,100.0,
+row_4_2,4550.0,6350.0,4650.0,6350.0,100.0,
+row_4_2,4650.0,6350.0,4750.0,6350.0,100.0,
+row_4_2,4750.0,6350.0,4850.0,6350.0,100.0,
+row_4_2,4850.0,6350.0,4950.0,6350.0,100.0,
+row_4_2,4950.0,6350.0,5050.0,6350.0,100.0,
+row_4_2,5050.0,6350.0,5150.0,6350.0,100.0,
+row_4_2,5150.0,6350.0,5250.0,6350.0,100.0,
+row_4_2,5250.0,6350.0,5350.0,6350.0,100.0,"plan Stanehollow [55,63] | plan Stanehollow [55,64]"
+row_4_2,5350.0,6350.0,5450.0,6350.0,100.0,"plan Stanehollow [55,62] | plan Stanehollow [55,63] | plan Stanehollow [55,64] | plan Stanehollow [56,63] | plan Stanehollow [56,64]"
+row_4_2,5450.0,6350.0,5550.0,6350.0,100.0,"plan Stanehollow [55,62] | plan Stanehollow [55,63] | plan Stanehollow [55,64] | plan Stanehollow [56,62] | plan Stanehollow [56,63] | plan Stanehollow [56,64] | plan Stanehollow [57,63] | plan Stanehollow [57,64]"
+row_4_2,5550.0,6350.0,5650.0,6350.0,100.0,"plan Stanehollow [55,62] | plan Stanehollow [55,63] | plan Stanehollow [55,64] | plan Stanehollow [56,62] | plan Stanehollow [56,63] | plan Stanehollow [56,64] | plan Stanehollow [57,62] | plan Stanehollow [57,63] | plan Stanehollow [57,64] | plan Stanehollow [58,63] | plan Stanehollow [58,64]"
+row_4_2,5650.0,6350.0,5750.0,6350.0,100.0,"plan Stanehollow [55,63] | plan Stanehollow [55,64] | plan Stanehollow [56,62] | plan Stanehollow [56,63] | plan Stanehollow [56,64] | plan Stanehollow [57,62] | plan Stanehollow [57,63] | plan Stanehollow [57,64] | plan Stanehollow [58,62] | plan Stanehollow [58,63] | plan Stanehollow [58,64] | plan Stanehollow [59,63] | plan Stanehollow [59,64]"
+row_4_2,5750.0,6350.0,5850.0,6350.0,100.0,"plan Stanehollow [56,63] | plan Stanehollow [56,64] | plan Stanehollow [57,62] | plan Stanehollow [57,63] | plan Stanehollow [57,64] | plan Stanehollow [58,62] | plan Stanehollow [58,63] | plan Stanehollow [58,64] | plan Stanehollow [59,62] | plan Stanehollow [59,63] | plan Stanehollow [59,64] | plan Stanehollow [60,63] | plan Stanehollow [60,64]"
+row_4_2,5850.0,6350.0,5950.0,6350.0,100.0,"plan Stanehollow [57,63] | plan Stanehollow [57,64] | plan Stanehollow [58,62] | plan Stanehollow [58,63] | plan Stanehollow [58,64] | plan Stanehollow [59,62] | plan Stanehollow [59,63] | plan Stanehollow [59,64] | plan Stanehollow [60,62] | plan Stanehollow [60,63] | plan Stanehollow [60,64] | plan Stanehollow [61,63] | plan Stanehollow [61,64]"
+row_4_2,5950.0,6350.0,6050.0,6350.0,100.0,"plan Stanehollow [58,63] | plan Stanehollow [58,64] | plan Stanehollow [59,62] | plan Stanehollow [59,63] | plan Stanehollow [59,64] | plan Stanehollow [60,62] | plan Stanehollow [60,63] | plan Stanehollow [60,64] | plan Stanehollow [61,62] | plan Stanehollow [61,63] | plan Stanehollow [61,64] | plan Stanehollow [62,63] | plan Stanehollow [62,64]"
+row_4_2,6050.0,6350.0,6150.0,6350.0,100.0,"plan Stanehollow [59,63] | plan Stanehollow [59,64] | plan Stanehollow [60,62] | plan Stanehollow [60,63] | plan Stanehollow [60,64] | plan Stanehollow [61,62] | plan Stanehollow [61,63] | plan Stanehollow [61,64] | plan Stanehollow [62,62] | plan Stanehollow [62,63] | plan Stanehollow [62,64] | plan Stanehollow [63,63] | plan Stanehollow [63,64]"
+row_4_2,6150.0,6350.0,6250.0,6350.0,100.0,"plan Stanehollow [60,63] | plan Stanehollow [60,64] | plan Stanehollow [61,62] | plan Stanehollow [61,63] | plan Stanehollow [61,64] | plan Stanehollow [62,62] | plan Stanehollow [62,63] | plan Stanehollow [62,64] | plan Stanehollow [63,62] | plan Stanehollow [63,63] | plan Stanehollow [63,64] | plan Stanehollow [64,63] | plan Stanehollow [64,64]"
+row_4_2,6250.0,6350.0,6350.0,6350.0,100.0,"plan Stanehollow [61,63] | plan Stanehollow [61,64] | plan Stanehollow [62,62] | plan Stanehollow [62,63] | plan Stanehollow [62,64] | plan Stanehollow [63,62] | plan Stanehollow [63,63] | plan Stanehollow [63,64] | plan Stanehollow [64,62] | plan Stanehollow [64,63] | plan Stanehollow [64,64] | plan Stanehollow [65,63] | plan Stanehollow [65,64]"
+row_4_2,7950.0,6350.0,8050.0,6350.0,100.0,"plan Stanehollow [78,63] | plan Stanehollow [78,64] | plan Stanehollow [79,62] | plan Stanehollow [79,63] | plan Stanehollow [79,64] | plan Stanehollow [80,62] | plan Stanehollow [80,63] | plan Stanehollow [80,64] | plan Stanehollow [81,62] | plan Stanehollow [81,63] | plan Stanehollow [81,64] | plan Stanehollow [82,63] | plan Stanehollow [82,64]"
+row_4_2,8050.0,6350.0,8150.0,6350.0,100.0,"plan Stanehollow [79,63] | plan Stanehollow [79,64] | plan Stanehollow [80,62] | plan Stanehollow [80,63] | plan Stanehollow [80,64] | plan Stanehollow [81,62] | plan Stanehollow [81,63] | plan Stanehollow [81,64] | plan Stanehollow [82,62] | plan Stanehollow [82,63] | plan Stanehollow [82,64] | plan Stanehollow [83,63] | plan Stanehollow [83,64]"
+row_4_2,8150.0,6350.0,8250.0,6350.0,100.0,"plan Stanehollow [80,63] | plan Stanehollow [80,64] | plan Stanehollow [81,62] | plan Stanehollow [81,63] | plan Stanehollow [81,64] | plan Stanehollow [82,62] | plan Stanehollow [82,63] | plan Stanehollow [82,64] | plan Stanehollow [83,62] | plan Stanehollow [83,63] | plan Stanehollow [83,64]"
+row_4_2,8250.0,6350.0,8350.0,6350.0,100.0,"plan Stanehollow [81,63] | plan Stanehollow [81,64] | plan Stanehollow [82,62] | plan Stanehollow [82,63] | plan Stanehollow [82,64] | plan Stanehollow [83,62] | plan Stanehollow [83,63] | plan Stanehollow [83,64]"
+row_4_2,8350.0,6350.0,8450.0,6350.0,100.0,"plan Stanehollow [82,63] | plan Stanehollow [82,64] | plan Stanehollow [83,62] | plan Stanehollow [83,63] | plan Stanehollow [83,64]"
+row_4_2,8450.0,6350.0,8550.0,6350.0,100.0,"plan Stanehollow [83,63] | plan Stanehollow [83,64]"
+row_4_2,8550.0,6350.0,8650.0,6350.0,100.0,
+row_4_2,8650.0,6350.0,8750.0,6350.0,100.0,
+row_4_2,8750.0,6350.0,8850.0,6350.0,100.0,
+row_4_2,8850.0,6350.0,8950.0,6350.0,100.0,
+row_4_2,8950.0,6350.0,9050.0,6350.0,100.0,
+row_4_2,9050.0,6350.0,9150.0,6350.0,100.0,
+row_4_2,9150.0,6350.0,9250.0,6350.0,100.0,
+row_4_2,9250.0,6350.0,9350.0,6350.0,100.0,
+row_4_2,9350.0,6350.0,9450.0,6350.0,100.0,
+row_4_2,9450.0,6350.0,9550.0,6350.0,100.0,
+col_3_2,4750.0,1550.0,4750.0,1650.0,100.0,
+col_3_2,4750.0,1650.0,4750.0,1750.0,100.0,
+col_3_2,4750.0,1750.0,4750.0,1850.0,100.0,
+col_3_2,4750.0,1850.0,4750.0,1950.0,100.0,
+col_3_2,4750.0,1950.0,4750.0,2050.0,100.0,
+col_3_2,4750.0,2050.0,4750.0,2150.0,100.0,
+col_3_2,4750.0,2150.0,4750.0,2250.0,100.0,
+col_3_2,4750.0,2250.0,4750.0,2350.0,100.0,
+col_3_2,4750.0,2350.0,4750.0,2450.0,100.0,
+col_3_2,4750.0,2450.0,4750.0,2550.0,100.0,
+col_3_2,4750.0,2550.0,4750.0,2650.0,100.0,
+col_3_2,4750.0,2650.0,4750.0,2750.0,100.0,
+col_3_2,4750.0,2750.0,4750.0,2850.0,100.0,
+col_3_2,4750.0,2850.0,4750.0,2950.0,100.0,
+col_3_2,4750.0,2950.0,4750.0,3050.0,100.0,
+col_3_2,4750.0,3050.0,4750.0,3150.0,100.0,
+col_3_2,4750.0,3150.0,4750.0,3217.6,67.6,
+col_3_2,4750.0,3217.6,4750.0,3250.0,32.4,
+col_3_2,4750.0,3250.0,4750.0,3350.0,100.0,
+col_3_2,4750.0,3350.0,4750.0,3450.0,100.0,
+col_3_2,4750.0,3450.0,4750.0,3550.0,100.0,
+col_3_2,4750.0,3550.0,4750.0,3650.0,100.0,
+col_3_2,4750.0,3650.0,4750.0,3750.0,100.0,
+col_3_2,4750.0,3750.0,4750.0,3850.0,100.0,
+col_3_2,4750.0,3850.0,4750.0,3950.0,100.0,
+col_3_2,4750.0,3950.0,4750.0,4050.0,100.0,
+col_3_2,4750.0,4050.0,4750.0,4150.0,100.0,
+col_3_2,4750.0,4150.0,4750.0,4250.0,100.0,
+col_3_2,4750.0,4250.0,4750.0,4350.0,100.0,
+col_3_2,4750.0,4350.0,4750.0,4450.0,100.0,
+col_3_2,4750.0,4450.0,4750.0,4550.0,100.0,
+col_3_2,4750.0,4550.0,4750.0,4650.0,100.0,
+col_3_2,4750.0,4650.0,4750.0,4750.0,100.0,
+col_3_2,4750.0,7178.823529,4750.0,7250.0,71.176,
+col_3_2,4750.0,7250.0,4750.0,7350.0,100.0,
+col_3_2,4750.0,7350.0,4750.0,7450.0,100.0,
+col_3_2,4750.0,7450.0,4750.0,7550.0,100.0,
+col_3_2,4750.0,7550.0,4750.0,7650.0,100.0,
+col_3_2,4750.0,7650.0,4750.0,7750.0,100.0,
+col_3_2,4750.0,7750.0,4750.0,7850.0,100.0,
+col_3_2,4750.0,7850.0,4750.0,7950.0,100.0,
+col_3_2,4750.0,7950.0,4750.0,8050.0,100.0,
+col_3_2,4750.0,8050.0,4750.0,8150.0,100.0,
+col_3_2,4750.0,8150.0,4750.0,8250.0,100.0,
+col_3_2,4750.0,8250.0,4750.0,8350.0,100.0,
+col_3_2,4750.0,8350.0,4750.0,8450.0,100.0,
+col_3_2,4750.0,8450.0,4750.0,8550.0,100.0,
+col_3_2,4750.0,8550.0,4750.0,8650.0,100.0,
+col_3_2,4750.0,8650.0,4750.0,8750.0,100.0,
+col_3_2,4750.0,8750.0,4750.0,8850.0,100.0,
+col_3_2,4750.0,8850.0,4750.0,8950.0,100.0,
+col_3_2,4750.0,8950.0,4750.0,9050.0,100.0,
+col_3_2,4750.0,9050.0,4750.0,9150.0,100.0,
+col_3_2,4750.0,9150.0,4750.0,9250.0,100.0,
+col_3_2,4750.0,9250.0,4750.0,9350.0,100.0,
+col_3_2,4750.0,9350.0,4750.0,9450.0,100.0,
+col_3_2,4750.0,9450.0,4750.0,9550.0,100.0,
+row_6_2,-50.0,9550.0,50.0,9550.0,100.0,
+row_6_2,50.0,9550.0,135.0,9550.0,85.0,
+row_6_2,4940.0,9550.0,4950.0,9550.0,10.0,
+row_6_2,4950.0,9550.0,5050.0,9550.0,100.0,
+row_6_2,5050.0,9550.0,5150.0,9550.0,100.0,
+row_6_2,5150.0,9550.0,5250.0,9550.0,100.0,
+row_6_2,5250.0,9550.0,5350.0,9550.0,100.0,
+row_6_2,5350.0,9550.0,5450.0,9550.0,100.0,
+row_6_2,5450.0,9550.0,5550.0,9550.0,100.0,
+row_6_2,5550.0,9550.0,5650.0,9550.0,100.0,
+row_6_2,5650.0,9550.0,5750.0,9550.0,100.0,
+row_6_2,5750.0,9550.0,5850.0,9550.0,100.0,
+row_6_2,5850.0,9550.0,5950.0,9550.0,100.0,
+row_6_2,5950.0,9550.0,6050.0,9550.0,100.0,
+row_6_2,6050.0,9550.0,6150.0,9550.0,100.0,
+row_6_2,6150.0,9550.0,6250.0,9550.0,100.0,
+row_6_2,6250.0,9550.0,6350.0,9550.0,100.0,
+row_6_2,6350.0,9550.0,6450.0,9550.0,100.0,
+row_6_2,6450.0,9550.0,6550.0,9550.0,100.0,
+row_6_2,6550.0,9550.0,6650.0,9550.0,100.0,
+row_6_2,6650.0,9550.0,6750.0,9550.0,100.0,
+row_6_2,6750.0,9550.0,6850.0,9550.0,100.0,
+row_6_2,6850.0,9550.0,6950.0,9550.0,100.0,
+row_6_2,6950.0,9550.0,7050.0,9550.0,100.0,
+row_6_2,7050.0,9550.0,7150.0,9550.0,100.0,
+row_6_2,7150.0,9550.0,7250.0,9550.0,100.0,
+row_6_2,7250.0,9550.0,7350.0,9550.0,100.0,
+row_6_2,7350.0,9550.0,7450.0,9550.0,100.0,
+row_6_2,7450.0,9550.0,7550.0,9550.0,100.0,
+row_6_2,7550.0,9550.0,7650.0,9550.0,100.0,
+row_6_2,7650.0,9550.0,7750.0,9550.0,100.0,
+row_6_2,7750.0,9550.0,7850.0,9550.0,100.0,
+row_6_2,7850.0,9550.0,7950.0,9550.0,100.0,
+row_6_2,7950.0,9550.0,8050.0,9550.0,100.0,
+row_6_2,8050.0,9550.0,8150.0,9550.0,100.0,
+row_6_2,8150.0,9550.0,8250.0,9550.0,100.0,
+row_6_2,8250.0,9550.0,8350.0,9550.0,100.0,
+row_6_2,8350.0,9550.0,8450.0,9550.0,100.0,
+row_6_2,8450.0,9550.0,8550.0,9550.0,100.0,
+row_6_2,8550.0,9550.0,8650.0,9550.0,100.0,
+row_6_2,8650.0,9550.0,8750.0,9550.0,100.0,
+row_6_2,8750.0,9550.0,8850.0,9550.0,100.0,
+row_6_2,8850.0,9550.0,8950.0,9550.0,100.0,
+row_6_2,8950.0,9550.0,9050.0,9550.0,100.0,
+row_6_2,9050.0,9550.0,9150.0,9550.0,100.0,
+row_6_2,9150.0,9550.0,9250.0,9550.0,100.0,
+row_6_2,9250.0,9550.0,9350.0,9550.0,100.0,
+row_6_2,9350.0,9550.0,9450.0,9550.0,100.0,
+row_6_2,9450.0,9550.0,9550.0,9550.0,100.0,
+col_0_2,-50.0,4750.0,-50.0,4850.0,100.0,
+col_0_2,-50.0,4850.0,-50.0,4950.0,100.0,
+col_0_2,-50.0,4950.0,-50.0,5050.0,100.0,
+col_0_2,-50.0,5050.0,-50.0,5150.0,100.0,
+col_0_2,-50.0,5150.0,-50.0,5250.0,100.0,
+col_0_2,-50.0,5250.0,-50.0,5350.0,100.0,
+col_0_2,-50.0,5350.0,-50.0,5450.0,100.0,
+col_0_2,-50.0,5450.0,-50.0,5550.0,100.0,
+col_0_2,-50.0,5550.0,-50.0,5650.0,100.0,
+col_0_2,-50.0,5650.0,-50.0,5750.0,100.0,
+col_0_2,-50.0,5750.0,-50.0,5850.0,100.0,
+col_0_2,-50.0,5850.0,-50.0,5950.0,100.0,
+col_0_2,-50.0,5950.0,-50.0,6050.0,100.0,
+col_0_2,-50.0,6050.0,-50.0,6150.0,100.0,
+col_0_2,-50.0,6150.0,-50.0,6250.0,100.0,
+col_0_2,-50.0,6250.0,-50.0,6350.0,100.0,
+col_0_2,-50.0,6350.0,-50.0,6450.0,100.0,
+col_0_2,-50.0,6450.0,-50.0,6550.0,100.0,
+col_0_2,-50.0,6550.0,-50.0,6650.0,100.0,
+col_0_2,-50.0,6650.0,-50.0,6750.0,100.0,
+col_0_2,-50.0,6750.0,-50.0,6850.0,100.0,
+col_0_2,-50.0,6850.0,-50.0,6950.0,100.0,
+col_0_2,-50.0,6950.0,-50.0,7050.0,100.0,
+col_0_2,-50.0,7050.0,-50.0,7150.0,100.0,
+col_0_2,-50.0,7150.0,-50.0,7250.0,100.0,
+col_0_2,-50.0,7250.0,-50.0,7350.0,100.0,
+col_0_2,-50.0,7350.0,-50.0,7450.0,100.0,
+col_0_2,-50.0,7450.0,-50.0,7550.0,100.0,
+col_0_2,-50.0,7550.0,-50.0,7650.0,100.0,
+col_0_2,-50.0,7650.0,-50.0,7750.0,100.0,
+col_0_2,-50.0,7750.0,-50.0,7850.0,100.0,
+col_0_2,-50.0,7850.0,-50.0,7950.0,100.0,
+col_0_2,-50.0,7950.0,-50.0,8050.0,100.0,
+col_0_2,-50.0,8050.0,-50.0,8100.0,50.0,
+col_0_2,-50.0,9365.0,-50.0,9450.0,85.0,
+col_0_2,-50.0,9450.0,-50.0,9550.0,100.0,
+col_1_2,1550.0,7950.0,1550.0,8050.0,100.0,
+col_1_2,1550.0,8050.0,1550.0,8150.0,100.0,
+col_1_2,1550.0,8150.0,1550.0,8250.0,100.0,
+col_1_2,1550.0,8250.0,1550.0,8350.0,100.0,
+col_1_2,1550.0,8350.0,1550.0,8450.0,100.0,
+col_1_2,1550.0,8450.0,1550.0,8550.0,100.0,
+col_1_2,1550.0,8550.0,1550.0,8650.0,100.0,
+col_1_2,1550.0,8650.0,1550.0,8750.0,100.0,
+col_1_2,1550.0,8750.0,1550.0,8850.0,100.0,
+col_1_2,1550.0,8850.0,1550.0,8950.0,100.0,
+col_1_2,1550.0,8950.0,1550.0,9050.0,100.0,
+col_1_2,1550.0,9050.0,1550.0,9150.0,100.0,
+col_1_2,1550.0,9150.0,1550.0,9250.0,100.0,
+col_1_2,1550.0,9250.0,1550.0,9350.0,100.0,
+col_1_2,1550.0,9350.0,1550.0,9450.0,100.0,
+col_1_2,1550.0,9450.0,1550.0,9550.0,100.0,
+col_2_2,3150.0,3150.0,3150.0,3250.0,100.0,
+col_2_2,3150.0,3250.0,3150.0,3350.0,100.0,
+col_2_2,3150.0,3350.0,3150.0,3450.0,100.0,
+col_2_2,3150.0,3450.0,3150.0,3550.0,100.0,
+col_2_2,3150.0,3550.0,3150.0,3650.0,100.0,
+col_2_2,3150.0,3650.0,3150.0,3750.0,100.0,
+col_2_2,3150.0,3750.0,3150.0,3850.0,100.0,
+col_2_2,3150.0,3850.0,3150.0,3950.0,100.0,
+col_2_2,3150.0,3950.0,3150.0,4050.0,100.0,
+col_2_2,3150.0,4050.0,3150.0,4150.0,100.0,
+col_2_2,3150.0,4150.0,3150.0,4250.0,100.0,
+col_2_2,3150.0,4250.0,3150.0,4350.0,100.0,
+col_2_2,3150.0,4350.0,3150.0,4450.0,100.0,
+col_2_2,3150.0,4450.0,3150.0,4550.0,100.0,
+col_2_2,3150.0,4550.0,3150.0,4650.0,100.0,
+col_2_2,3150.0,4650.0,3150.0,4750.0,100.0,
+col_2_2,3150.0,7611.764706,3150.0,7650.0,38.235,
+col_2_2,3150.0,7650.0,3150.0,7750.0,100.0,
+col_2_2,3150.0,7750.0,3150.0,7850.0,100.0,
+col_2_2,3150.0,7850.0,3150.0,7950.0,100.0,
+col_2_2,3150.0,7950.0,3150.0,8050.0,100.0,
+col_2_2,3150.0,8050.0,3150.0,8150.0,100.0,
+col_2_2,3150.0,8150.0,3150.0,8250.0,100.0,
+col_2_2,3150.0,8250.0,3150.0,8350.0,100.0,
+col_2_2,3150.0,8350.0,3150.0,8450.0,100.0,
+col_2_2,3150.0,8450.0,3150.0,8550.0,100.0,
+col_2_2,3150.0,8550.0,3150.0,8650.0,100.0,
+col_2_2,3150.0,8650.0,3150.0,8750.0,100.0,
+col_2_2,3150.0,8750.0,3150.0,8850.0,100.0,
+col_2_2,3150.0,8850.0,3150.0,8950.0,100.0,
+col_2_2,3150.0,8950.0,3150.0,9050.0,100.0,
+col_2_2,3150.0,9050.0,3150.0,9150.0,100.0,
+col_2_2,3150.0,9150.0,3150.0,9250.0,100.0,
+col_2_2,3150.0,9250.0,3150.0,9350.0,100.0,
+col_2_2,3150.0,9350.0,3150.0,9450.0,100.0,
+col_2_2,3150.0,9450.0,3150.0,9550.0,100.0,
+col_4_3,6350.0,1550.0,6350.0,1650.0,100.0,
+col_4_3,6350.0,1650.0,6350.0,1750.0,100.0,
+col_4_3,6350.0,1750.0,6350.0,1790.0,40.0,
+col_4_3,6350.0,6745.882353,6350.0,6750.0,4.118,
+col_4_3,6350.0,6750.0,6350.0,6850.0,100.0,
+col_4_3,6350.0,6850.0,6350.0,6950.0,100.0,
+col_4_3,6350.0,6950.0,6350.0,7050.0,100.0,
+col_4_3,6350.0,7050.0,6350.0,7150.0,100.0,
+col_4_3,6350.0,7150.0,6350.0,7250.0,100.0,
+col_4_3,6350.0,7250.0,6350.0,7350.0,100.0,
+col_4_3,6350.0,7350.0,6350.0,7450.0,100.0,
+col_4_3,6350.0,7450.0,6350.0,7550.0,100.0,
+col_4_3,6350.0,7550.0,6350.0,7650.0,100.0,
+col_4_3,6350.0,7650.0,6350.0,7750.0,100.0,
+col_4_3,6350.0,7750.0,6350.0,7850.0,100.0,
+col_4_3,6350.0,7850.0,6350.0,7950.0,100.0,
+col_4_3,6350.0,7950.0,6350.0,8050.0,100.0,
+col_4_3,6350.0,8050.0,6350.0,8150.0,100.0,
+col_4_3,6350.0,8150.0,6350.0,8250.0,100.0,
+col_4_3,6350.0,8250.0,6350.0,8350.0,100.0,
+col_4_3,6350.0,8350.0,6350.0,8450.0,100.0,
+col_4_3,6350.0,8450.0,6350.0,8550.0,100.0,
+col_4_3,6350.0,8550.0,6350.0,8650.0,100.0,
+col_4_3,6350.0,8650.0,6350.0,8750.0,100.0,
+col_4_3,6350.0,8750.0,6350.0,8850.0,100.0,
+col_4_3,6350.0,8850.0,6350.0,8950.0,100.0,
+col_4_3,6350.0,8950.0,6350.0,9050.0,100.0,
+col_4_3,6350.0,9050.0,6350.0,9150.0,100.0,
+col_4_3,6350.0,9150.0,6350.0,9250.0,100.0,
+col_4_3,6350.0,9250.0,6350.0,9350.0,100.0,
+col_4_3,6350.0,9350.0,6350.0,9450.0,100.0,
+col_4_3,6350.0,9450.0,6350.0,9550.0,100.0,
+col_5_2,7950.0,1550.0,7950.0,1650.0,100.0,
+col_5_2,7950.0,1650.0,7950.0,1750.0,100.0,
+col_5_2,7950.0,1750.0,7950.0,1850.0,100.0,
+col_5_2,7950.0,1850.0,7950.0,1950.0,100.0,
+col_5_2,7950.0,1950.0,7950.0,2050.0,100.0,
+col_5_2,7950.0,2050.0,7950.0,2150.0,100.0,
+col_5_2,7950.0,2150.0,7950.0,2250.0,100.0,
+col_5_2,7950.0,2250.0,7950.0,2350.0,100.0,
+col_5_2,7950.0,2350.0,7950.0,2450.0,100.0,
+col_5_2,7950.0,2450.0,7950.0,2550.0,100.0,
+col_5_2,7950.0,2550.0,7950.0,2650.0,100.0,
+col_5_2,7950.0,2650.0,7950.0,2750.0,100.0,
+col_5_2,7950.0,2750.0,7950.0,2850.0,100.0,
+col_5_2,7950.0,2850.0,7950.0,2950.0,100.0,
+col_5_2,7950.0,2950.0,7950.0,3050.0,100.0,
+col_5_2,7950.0,3050.0,7950.0,3150.0,100.0,
+col_5_2,7950.0,7765.0,7950.0,7850.0,85.0,
+col_5_2,7950.0,7850.0,7950.0,7950.0,100.0,
+col_5_2,7950.0,7950.0,7950.0,8050.0,100.0,
+col_5_2,7950.0,8050.0,7950.0,8150.0,100.0,
+col_5_2,7950.0,8150.0,7950.0,8250.0,100.0,
+col_5_2,7950.0,8250.0,7950.0,8350.0,100.0,
+col_5_2,7950.0,8350.0,7950.0,8450.0,100.0,
+col_5_2,7950.0,8450.0,7950.0,8550.0,100.0,
+col_5_2,7950.0,8550.0,7950.0,8650.0,100.0,
+col_5_2,7950.0,8650.0,7950.0,8750.0,100.0,
+col_5_2,7950.0,8750.0,7950.0,8850.0,100.0,
+col_5_2,7950.0,8850.0,7950.0,8950.0,100.0,
+col_5_2,7950.0,8950.0,7950.0,9050.0,100.0,
+col_5_2,7950.0,9050.0,7950.0,9150.0,100.0,
+col_5_2,7950.0,9150.0,7950.0,9250.0,100.0,
+col_5_2,7950.0,9250.0,7950.0,9350.0,100.0,
+col_5_2,7950.0,9350.0,7950.0,9450.0,100.0,
+col_5_2,7950.0,9450.0,7950.0,9550.0,100.0,
+col_6_2_south,9550.0,4881.50087,9550.0,4950.0,68.499,
+col_6_2_south,9550.0,4950.0,9550.0,5050.0,100.0,
+col_6_2_south,9550.0,5050.0,9550.0,5150.0,100.0,
+col_6_2_south,9550.0,5150.0,9550.0,5250.0,100.0,
+col_6_2_south,9550.0,5250.0,9550.0,5350.0,100.0,
+col_6_2_south,9550.0,5350.0,9550.0,5450.0,100.0,
+col_6_2_south,9550.0,5450.0,9550.0,5550.0,100.0,
+col_6_2_south,9550.0,5550.0,9550.0,5650.0,100.0,
+col_6_2_south,9550.0,5650.0,9550.0,5750.0,100.0,
+col_6_2_south,9550.0,5750.0,9550.0,5850.0,100.0,
+col_6_2_south,9550.0,5850.0,9550.0,5950.0,100.0,
+col_6_2_south,9550.0,5950.0,9550.0,6050.0,100.0,
+col_6_2_south,9550.0,6050.0,9550.0,6150.0,100.0,
+col_6_2_south,9550.0,6150.0,9550.0,6250.0,100.0,
+col_6_2_south,9550.0,6250.0,9550.0,6350.0,100.0,
+col_6_2_south,9550.0,6350.0,9550.0,6450.0,100.0,
+col_6_2_south,9550.0,6450.0,9550.0,6550.0,100.0,
+col_6_2_south,9550.0,6550.0,9550.0,6650.0,100.0,
+col_6_2_south,9550.0,6650.0,9550.0,6750.0,100.0,
+col_6_2_south,9550.0,6750.0,9550.0,6850.0,100.0,
+col_6_2_south,9550.0,6850.0,9550.0,6950.0,100.0,
+col_6_2_south,9550.0,6950.0,9550.0,7050.0,100.0,
+col_6_2_south,9550.0,7050.0,9550.0,7150.0,100.0,
+col_6_2_south,9550.0,7150.0,9550.0,7250.0,100.0,
+col_6_2_south,9550.0,7250.0,9550.0,7350.0,100.0,
+col_6_2_south,9550.0,7350.0,9550.0,7450.0,100.0,
+col_6_2_south,9550.0,7450.0,9550.0,7550.0,100.0,
+col_6_2_south,9550.0,7550.0,9550.0,7650.0,100.0,
+col_6_2_south,9550.0,7650.0,9550.0,7750.0,100.0,
+col_6_2_south,9550.0,7750.0,9550.0,7850.0,100.0,
+col_6_2_south,9550.0,7850.0,9550.0,7950.0,100.0,
+col_6_2_south,9550.0,7950.0,9550.0,8050.0,100.0,
+col_6_2_south,9550.0,8050.0,9550.0,8150.0,100.0,
+col_6_2_south,9550.0,8150.0,9550.0,8250.0,100.0,
+col_6_2_south,9550.0,8250.0,9550.0,8350.0,100.0,
+col_6_2_south,9550.0,8350.0,9550.0,8450.0,100.0,
+col_6_2_south,9550.0,8450.0,9550.0,8550.0,100.0,
+col_6_2_south,9550.0,8550.0,9550.0,8650.0,100.0,
+col_6_2_south,9550.0,8650.0,9550.0,8750.0,100.0,
+col_6_2_south,9550.0,8750.0,9550.0,8850.0,100.0,
+col_6_2_south,9550.0,8850.0,9550.0,8950.0,100.0,
+col_6_2_south,9550.0,8950.0,9550.0,9050.0,100.0,
+col_6_2_south,9550.0,9050.0,9550.0,9150.0,100.0,
+col_6_2_south,9550.0,9150.0,9550.0,9250.0,100.0,
+col_6_2_south,9550.0,9250.0,9550.0,9350.0,100.0,
+col_6_2_south,9550.0,9350.0,9550.0,9450.0,100.0,
+col_6_2_south,9550.0,9450.0,9550.0,9550.0,100.0,
+row_0_1,-9650.0,-50.0,-9550.0,-50.0,100.0,
+row_0_1,-9550.0,-50.0,-9450.0,-50.0,100.0,
+row_0_1,-9450.0,-50.0,-9400.0,-50.0,50.0,
+col_-6_1,-9650.0,-50.0,-9650.0,50.0,100.0,
+col_-6_1,-9650.0,50.0,-9650.0,150.0,100.0,
+col_-6_1,-9650.0,150.0,-9650.0,200.0,50.0,
