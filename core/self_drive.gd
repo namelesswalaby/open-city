@@ -39,6 +39,7 @@ var _box := BoxShape3D.new()
 var _query := PhysicsShapeQueryParameters3D.new()
 # How it drives: one of the traffic's own drivers (mods/base/traffic/self_drive.json, drivers/).
 var profile_name := ""
+var _full_throttle := false
 var _speed := 1.0             # share of the road's speed
 var _gap := 1.0               # share of the 1.2 s it leaves to the car in front
 var _corner := 1.0            # share of the usual 4.5 m/s through a turn
@@ -87,6 +88,7 @@ func use_profile(i: int) -> void:
 		all = []          # (tools/self_drive_check.gd --profiles must then FAIL: every profile drives alike)
 	var p: Dictionary = all[posmod(i, all.size())] if not all.is_empty() else {}
 	profile_name = str(p.get("name", ""))
+	_full_throttle = bool(p.get("full_throttle", false))
 	_speed = _mid(p.get("speed", 1.0))
 	_gap = float(p.get("gap", 1.0))
 	_corner = float(p.get("corner", 1.0))
@@ -683,4 +685,6 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 	# Leave the braking controller and lower speed manoeuvres alone.
 	var gain := 2.0 if want > 21.0 and want == cruise else 0.55
 	decision = "brake" if speed > want + 0.25 else ("accelerate" if want > speed else "coast")
-	return Vector3(clampf((want - speed) * gain, 0, 1), steer, clampf((speed - want - 0.25) * 0.75, 0, 1))
+	# Apply the profile only after all the road, turn and obstacle limits.
+	var gas := 1.0 if _full_throttle and speed < want else clampf((want - speed) * gain, 0, 1)
+	return Vector3(gas, steer, clampf((speed - want - 0.25) * 0.75, 0, 1))

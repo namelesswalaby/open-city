@@ -1,9 +1,9 @@
 extends Node
 ## Run tools/self_drive_check.tscn -- --solo --map=base:region --no-capture --seed=716 --weather=clear --rule=base:traffic=0
 ## Add --recorder to check the local trace, pedestrian, crash, takeover and rolling minute.
-## Add --profiles to check the ways of driving (J): careful slower, in a hurry faster, as the traffic's drivers.
+## Add --profiles to check the ways of driving (J): careful slower, Fugitive faster, as the traffic's drivers.
 ## --selfdrive-break=profiles makes them all drive alike, and --profiles must FAIL.
-## Add --pass to check passing a slower moving car (item 604): in a hurry gets by and back in, careful stays behind.
+## Add --pass to check passing a slower moving car (item 604): Fugitive gets by and back in, careful stays behind.
 ## --selfdrive-break=pass turns passing off, and --pass must FAIL.
 ## Add --lead588 to check braking behind a blocked lane instead of the pin.
 ## Or run -- --solo --map=base:city --trip591 --no-capture --seed=716 --weather=clear
@@ -293,15 +293,25 @@ func _profiles(me: Node, car: Node3D, drive, steady: float) -> void:
 	j.physical_keycode = KEY_J
 	j.pressed = true
 	me._unhandled_input(j)
-	_check(drive.profile_name == "In a hurry" and drive._roll and is_equal_approx(drive._gap, 0.8), "J: in a hurry, rolls at stop signs, gap 0.8")
-	var hurried: float = await _drive_for(car, me, 16.0)
+	_check(drive.profile_name == "Fugitive" and drive._roll and is_equal_approx(drive._gap, 0.8), "J: Fugitive, rolls at stop signs, gap 0.8")
+	var recorder = me._main.drive_recorder
+	var switched_at: float = recorder.clock
+	var fugitive: float = await _drive_for(car, me, 16.0)
+	var powered := 0
+	var partial := 0
+	for frame in recorder.frames:
+		if frame.s > switched_at and frame.gas > 0.0:
+			powered += 1
+			if frame.gas < 1.0:
+				partial += 1
+	_check(powered > 0 and partial == 0, "Fugitive gas: %d powered samples, %d partial" % [powered, partial])
 	me._unhandled_input(j)
 	_check(drive.profile_name == "Careful" and is_equal_approx(drive._gap, 1.5) and is_equal_approx(drive._wet_speed, 0.8), "J again: careful, gap 1.5, 0.8 of its speed in the wet")
 	var careful: float = await _drive_for(car, me, 20.0)
 	var want := 31.3 * (0.74 + 0.9) * 0.5
-	print("SELFDRIVE speeds on the Collar: careful %.1f, steady %.1f, in a hurry %.1f m/s (careful wants %.1f)" % [careful, steady, hurried, want])
+	print("SELFDRIVE speeds on the Collar: careful %.1f, steady %.1f, Fugitive %.1f m/s (careful wants %.1f)" % [careful, steady, fugitive, want])
 	_check(absf(careful - want) < 1.5, "careful keeps to %.1f m/s, near its %.1f" % [careful, want])
-	_check(hurried > steady + 2.0, "in a hurry %.1f m/s, faster than steady %.1f" % [hurried, steady])
+	_check(fugitive > steady + 2.0, "Fugitive %.1f m/s, faster than steady %.1f" % [fugitive, steady])
 	_check(car.health >= 300 and me.self_drive == drive, "no damage, still driving (health %.0f)" % car.health)
 	me._unhandled_input(j)
 	_check(me.drive_profile == 1 and drive.profile_name == "Steady", "J round to steady again")
@@ -330,14 +340,14 @@ func _ring_ahead(main: Node, car: Node3D, drive, ring: Dictionary, distance: flo
 	return Transform3D(Basis(Vector3.UP, atan2(fwd.x, fwd.z)), pos)
 
 
-## Item 604: a car driven at 20 m/s in the same lane ahead. In a hurry goes round it and back in;
+## Item 604: a car driven at 20 m/s in the same lane ahead. Fugitive goes round it and back in;
 ## careful follows it.
 func _pass_slower(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) -> void:
 	for round in 2:
-		var hurried := round == 0
-		me.drive_profile = 1 if hurried else 2     # J once from here: in a hurry; the second time round: careful
+		var fugitive := round == 0
+		me.drive_profile = 1 if fugitive else 2     # J once from here: Fugitive; the second time round: careful
 		me.next_drive_profile()
-		_check(drive.profile_name == ("In a hurry" if hurried else "Careful"), "driving as %s" % drive.profile_name)
+		_check(drive.profile_name == ("Fugitive" if fugitive else "Careful"), "driving as %s" % drive.profile_name)
 		var lead: Node3D = main.spawn_entity({"id": "base:sedan", "xform": _ring_ahead(main, car, drive, ring, 160.0), "transient": true})
 		lead.autopilot = true
 		var other := SelfDrive.new()
@@ -366,12 +376,12 @@ func _pass_slower(main: Node, me: Node, car: Node3D, drive, ring: Dictionary) ->
 			if passed_at > 0 and drive._pass_lane == 0.0 and absf((car.global_position - lead.global_position).dot(fwd.cross(Vector3.UP))) < 1.2:
 				back_in = true
 				break
-			if not hurried and tick > 60 * 30:
+			if not fugitive and tick > 60 * 30:
 				break
 		var speed: float = lead.linear_velocity.length()
 		print("SELFDRIVE %s: slow car at %.1f m/s, states %s, passed at %.1f s, back in %s, health %d/%d" % [drive.profile_name, speed, states.keys(), passed_at, back_in, car.health, lead.health])
-		if hurried:
-			_check(passed_at > 0 and back_in and states.has("PASS") and states.has("MERGE"), "in a hurry went round the slower car and back into its lane")
+		if fugitive:
+			_check(passed_at > 0 and back_in and states.has("PASS") and states.has("MERGE"), "Fugitive went round the slower car and back into its lane")
 		else:
 			_check(passed_at < 0 and not states.has("PASS") and behind_most > 3.0, "careful stayed behind it (%.1f m at the nearest)" % behind_most)
 		_check(car.health >= 300 and lead.health >= 300 and me.self_drive == drive and speed > 15.0, "nobody touched, still driving")
