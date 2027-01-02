@@ -3251,7 +3251,7 @@ func _build_ui() -> void:
 	#                   vitals (health, stamina, breath) on the left and the weapons on the right;
 	#                   each part only while relevant, and the row gone when both are, so the
 	#                   flying instruments and the driving HUD sit at the edge (core/hud_focus.gd)
-	# (The corner map keeps the top right: core/map_view.gd.)
+	# (The corner map keeps the bottom left: core/map_view.gd.)
 	hud = Control.new()
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3274,7 +3274,12 @@ func _build_ui() -> void:
 		frame.add_theme_constant_override("margin_" + side, Ui.MARGIN)
 	hud.add_child(frame)
 
-	status_panel = Ui.place(Ui.panel(), Ui.BEGIN, Ui.BEGIN)
+	status_panel = Ui.place(Ui.panel(10, 4), Ui.BEGIN, Ui.BEGIN)
+	var strip := Ui.box(10, 4, Color(0.05, 0.06, 0.08, 0.72))
+	strip.set_corner_radius_all(0)
+	strip.set_border_width_all(1)
+	strip.border_color = Color(0.8, 0.87, 0.95, 0.65)
+	status_panel.add_theme_stylebox_override("panel", strip)
 	status_panel.name = "Status"
 	frame.add_child(status_panel)
 	status_box = VBoxContainer.new()
@@ -3287,7 +3292,12 @@ func _build_ui() -> void:
 	toast_panel = Ui.place(Ui.panel(14, 6), Ui.MID, Ui.BEGIN)
 	toast_panel.name = "Toast"
 	toast_panel.hide()
-	frame.add_child(toast_panel)
+	var toast_room := MarginContainer.new()
+	toast_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(toast_room)
+	toast_room.add_child(toast_panel)
+	status_panel.resized.connect(func() -> void:
+		toast_room.add_theme_constant_override("margin_top", int(status_panel.size.y) + 6))
 	toast_label = Ui.label()
 	toast_panel.add_child(toast_label)
 
@@ -3304,7 +3314,10 @@ func _build_ui() -> void:
 	bottom.add_theme_constant_override("separation", 8)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.size_flags_vertical = Control.SIZE_SHRINK_END
-	frame.add_child(bottom)
+	var bottom_room := MarginContainer.new()
+	bottom_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(bottom_room)
+	bottom_room.add_child(bottom)
 	help.covers = [status_panel, toast_panel, bottom]      # hidden while the list is up: the screen is its (core/help_view.gd)
 	vehicle_band = HBoxContainer.new()      # the flying instruments and the driving HUD side by side: each takes a share of the width (so they never lie over each other), and sits in it where its Ui.place puts it
 	vehicle_band.name = "Vehicle"
@@ -6763,6 +6776,9 @@ func status_line(id: String, text: String, colour: Color = Ui.TEXT, size: int = 
 		line = Ui.label("", size, colour)
 		_status_lines[id] = line
 		status_box.add_child(line)
+		if id == "play":
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			line.custom_minimum_size.x = minf(1040, frame.size.x - 2 * Ui.MARGIN - 24)
 	line.text = text
 	line.visible = text != ""
 	line.add_theme_color_override("font_color", colour)

@@ -29,6 +29,7 @@ extends Node
 ## `-- --hudfocus-break=fight` leaves it on, on foot, out of fight mode and in menus, as before
 ## item 239 (tools/hudfocus.gd must FAIL, host and guest).
 
+const Ui := preload("res://core/ui.gd")
 const DEFAULTS := {"fade_in": 0.25, "fade_out": 0.15, "linger": 1.5}
 
 var main: Node
@@ -97,22 +98,34 @@ func _process(delta: float) -> void:
 	if band.visible != band_on:
 		band.visible = band_on
 	var row: Control = main.weapons_panel.get_parent()
+	var room: MarginContainer = main.bottom.get_parent()
+	var available: float = main.hud.size.x - 2 * Ui.MARGIN
+	var map: Control = main.map_view.mini if main.map_view != null else null
+	var reserve := int(map.size.x) + Ui.MARGIN if map != null and map.visible else 0
 	if main.combat != null and main.combat._weapon_row != null:
 		var vit: float = main.vitals_panel.get_combined_minimum_size().x
 		var wide: float = main.weapons_panel.get_combined_minimum_size().x
-		var room: float = main.bottom.size.x - 24.0
-		if not main.combat.tight and vit + wide > room:
+		var width := available - reserve - 24.0
+		if not main.combat.tight and vit + wide > width:
 			_full_weapons = wide
 			main.combat.tight = true
 			if me != null:
 				main.combat.refresh_weapon_row(me)
-		elif main.combat.tight and vit + _full_weapons <= room:
+		elif main.combat.tight and vit + _full_weapons <= width:
 			main.combat.tight = false
 			if me != null:
 				main.combat.refresh_weapon_row(me)
 	var row_on: bool = main.weapons_panel.visible or main.vitals_panel.visible
 	if row.visible != row_on:
 		row.visible = row_on
+	# On narrow screens a full combat row or a long hint needs the width above the map.
+	var above: bool = reserve > 0 and main.bottom.get_combined_minimum_size().x > available - reserve
+	var left := 0 if above else reserve
+	var foot := int(map.size.y) + Ui.MARGIN if above else 0
+	if room.get_theme_constant("margin_left") != left:
+		room.add_theme_constant_override("margin_left", left)
+	if room.get_theme_constant("margin_bottom") != foot:
+		room.add_theme_constant_override("margin_bottom", foot)
 
 
 ## Test (tools/hudfocus.gd, --hudfocus-host): a guest's verdict line, printed in the host's log.

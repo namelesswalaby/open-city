@@ -3,7 +3,7 @@ extends Node
 ## gone (the node freed) the moment they are not at the wheel. It sits in the stack at the
 ## bottom of the screen, above the health and the weapons, on the right as shipped:
 ##   the speed       a number in km/h or mph (the options' "Speed in miles an hour", else
-##                   the file's "units") and a bar that fills as a needle would sweep, to
+##                   the file's "units") and a dial whose ticks light up, to
 ##                   the vehicle's own "needle_top_kmh"
 ##   the gear        R moving backwards, N standing with no throttle, else 1, 2, 3...: the
 ##                   same make-believe gearbox the engine sound runs (core/car_sound.gd rev),
@@ -60,7 +60,11 @@ var health_word := ""               # the health bar's label: the words' "kinds"
 var _speed: Label
 var _unit: Label
 var _gear: Label
-var _needle: Ui.Bar
+var _dial: Control
+var _location: Label
+var _auto: Label
+var _fraction := 0.0
+var _location_left := 0.0
 var _health: Ui.Bar
 var _warn: Label
 var _hand: Label
@@ -157,7 +161,8 @@ func _make(car: Node) -> void:
 	_top_ms = float(own.get("needle_top_kmh", float(fly["top_speed"]) * 3.6 if fly.has("top_speed") else conf["needle_top_kmh"])) / 3.6
 	_gears = _on("gear") and fly.is_empty() and bike.is_empty() and bool(own.get("gears", true))
 	var size := int(conf["font_size"])
-	panel = Ui.panel(12, 8, _colour("back"))
+	var speed_here := _on("speed") and fly.is_empty()
+	panel = Ui.panel(0, 0, Color.TRANSPARENT) if speed_here else Ui.panel(12, 8, _colour("back"))
 	panel.name = "DrivingHud"
 	panel.size_flags_horizontal = ({"begin": Ui.BEGIN, "mid": Ui.MID, "end": Ui.END}.get(str(conf["h"]), Ui.END)) | Control.SIZE_EXPAND
 	var stack := VBoxContainer.new()
@@ -181,18 +186,39 @@ func _make(car: Node) -> void:
 	_hand.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for n in [_speed, _unit, gap, _hand, _gear]:
 		top.add_child(n)
-	var speed_here := _on("speed") and fly.is_empty()       # (an aircraft's speed is the flying instruments' airspeed: one speed on the screen, item 240)
 	_speed.visible = speed_here
 	_unit.visible = speed_here
 	_gear.visible = _gears
 	_hand.visible = _on("handbrake") and car.has_method("has_handbrake") and car.has_handbrake()
-	stack.add_child(top)
+	if speed_here:
+		_location_left = 0.0
+		_dial = Control.new()
+		_dial.custom_minimum_size = Vector2(276, 180)
+		_dial.clip_contents = true
+		_dial.draw.connect(_draw_dial)
+		stack.add_child(_dial)
+		_dial.add_child(top)
+		top.position = Vector2(20, 30)
+		top.size = Vector2(236, 44)
+		gap.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		top.alignment = BoxContainer.ALIGNMENT_CENTER
+		_speed.custom_minimum_size.x = 0
+		_gear.add_theme_font_size_override("font_size", size)
+		_gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_location = Ui.label("", 19, Color("#63d6ff"))
+		_location.position = Vector2(21, 76)
+		_location.size = Vector2(234, 28)
+		_location.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_location.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_dial.add_child(_location)
+		_auto = Ui.label("", Ui.SMALL, _colour("text"))
+		_auto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stack.add_child(_auto)
+	else:
+		_dial = null
+		stack.add_child(top)
 	var ns: Array = conf["needle_size"]
-	_needle = Ui.Bar.new().setup(float(ns[0]), float(ns[1]), _colour("needle"))
-	_needle.back = _colour("needle_back")
-	_needle.value = 0.0
-	_needle.visible = speed_here
-	stack.add_child(_needle)
 	# The vehicle's health.
 	var hrow := HBoxContainer.new()
 	hrow.add_theme_constant_override("separation", 6)
@@ -245,10 +271,37 @@ func _make(car: Node) -> void:
 	radio_rows.add_child(_song)
 	radio_rows.add_child(_artist)
 	radio_rows.visible = _on("radio") and car.get("has_radio") != false and main.get("radio") != null and main.radio.enabled()
-	stack.add_child(radio_rows)
+	if speed_here:
+		radio_rows.position = Vector2(22, 107)
+		radio_rows.size = Vector2(232, 72)
+		radio_rows.custom_minimum_size.x = 0
+		radio_rows.add_theme_constant_override("separation", 0)
+		for label: Label in [_radio, _song, _artist]:
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_badge.custom_minimum_size = Vector2(18, 18)
+		_dial.add_child(radio_rows)
+		stack.move_child(_dial, stack.get_child_count() - 1)
+	else:
+		stack.add_child(radio_rows)
 	Ui.hush(panel)
 	main.vehicle_band.add_child(panel)      # in the band above the bottom row, beside the flying instruments
 	stats["made"] += 1
+
+
+# The lower edge cuts through the circle, leaving room for the radio inside the arc.
+func _draw_dial() -> void:
+	var center := Vector2(138, 136)
+	var radius := 134.0
+	var rim := Color(0.8, 0.87, 0.95, 0.85)
+	_dial.draw_circle(center, radius, _colour("back"))
+	_dial.draw_arc(center, radius, 0, TAU, 128, rim, 1.5, true)
+	for i in range(13):
+		var direction := Vector2.from_angle(PI - 0.27 + i * 0.18)
+		var length := 20.0 if i % 3 == 0 else 11.0
+		var tint := _colour("needle") if i > 0 and i / 12.0 <= _fraction else rim
+		_dial.draw_line(center + direction * radius, center + direction * (radius - length), tint, 2.0, true)
 
 
 ## What kind of vehicle it is, for the health bar's word: "helicopter", "plane", "bike",
@@ -335,9 +388,19 @@ func _refresh(car: Node, delta: float) -> void:
 	# Put it on the screen.
 	_speed.text = "%d" % roundi(shown)
 	var me: Node = main.local_player()
-	_unit.text = u + (("  AUTO " + (me.self_drive.profile_name + " · " if me.self_drive.profile_name != "" else "· ") + me.self_drive.state) if me != null and me.get("self_drive") != null else "")
+	var auto_text: String = (("  AUTO " + (me.self_drive.profile_name + " · " if me.self_drive.profile_name != "" else "· ") + me.self_drive.state) if me != null and me.get("self_drive") != null else "")
+	_unit.text = u if _dial != null else u + auto_text
 	_gear.text = gear
-	_needle.value = read["needle"]
+	if _dial != null:
+		_auto.text = auto_text.strip_edges()
+		_auto.visible = not _auto.text.is_empty()
+		_location_left -= delta
+		if _location_left <= 0.0 and main.get("play_info") != null:
+			_location_left = 0.25
+			_location.text = main.play_info.driving_location(car.global_position)
+		if _fraction != read["needle"]:
+			_fraction = read["needle"]
+			_dial.queue_redraw()
 	_health.value = health
 	_health.colour = _colour("health_low" if health <= float(conf["low_at"]) else "health")
 	_bar_seen(health, warn, delta)

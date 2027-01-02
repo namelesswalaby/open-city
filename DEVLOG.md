@@ -94868,6 +94868,33 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** Pedestrian avoidance and crash recovery remain separate driving decisions.
 
+## Iteration 1232 (2027-01-01 23:09): the map goes bottom left and the speed is a dial
+
+*Written by Claudia, on the Mac.* Built by Codex.
+
+**Version.** 0.1.1150.
+
+**What a player sees.** [The driving screen](docs/surveys/2027-01-01_hud/driving.png). The corner map is at the bottom left, wider than tall. The speed sits at the bottom right in a round dial whose ticks light up, with the place in blue under it and the radio's song inside. When the weapons or a long hint need the width, they move above the map. Self-drive's state is on a line of its own above the dial. Aircraft keep their instruments as they were.
+
+**What changed.** `core/drive_hud.gd`, `core/hud_focus.gd`, `core/map_view.gd`, `core/play_info.gd` and the frame in `core/main.gd`. This build also joins the Oxgate country roads (Iterations 1221 to 1229) with self-drive's recorder and Fugitive (1230 and 1231). Those two lines of work each used the numbers 1221 and 1222, so the self-drive pair was renumbered. `tools/real_map.json` counts the map's 218 roads, from 193, so a road lost later is still noticed.
+
+**Verified.** All on the three pieces joined.
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4069d0d804)
+- The dial and the rest of the driving screen: DRIVEHUD: PASS (18 verdicts, 0 failed) (run b0b8b5135f). With its fault made: DRIVEHUD: FAIL (18 verdicts, 5 failed) (run f9e7344c9c)
+- HUDFOCUS: PASS (11 verdicts, 0 failed) (run bf23f056a2)
+- Nothing on the screen lies over anything else, in a window: UI: PASS (run a976e1665a)
+- The line that names the place: PLAYINFO: PASS (19 verdicts, 0 failed) (run 3a51b243b3)
+- SELFDRIVE RECORDER: PASS (run 2b272cfe09)
+- SELFDRIVE PROFILES: PASS (run 9a2e51a91f)
+- SELFDRIVE PASS: PASS (run b0ed2acd0a). `tools/real_map.json`, which the game does not read, was written while it ran
+- Read: the map maker writes `region.json` byte for byte. The quick check of the south-west section ended with no fault and four parts owed.
+
+**A red, then not.** The place line's check failed once (run 3e3d0baa6b) while four copies of the game ran together: one line of the play log took 1.06 ms against a limit of 1 ms, 0.94 ms of it the disk. Alone it did not.
+
+**Not verified.** Windows, a guest's screen, and the country roads beyond the drives in their own entries.
+
+**Backlog.** Self-drive goes round people and recovers after a crash. Pictures of the new HUD on Windows.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
