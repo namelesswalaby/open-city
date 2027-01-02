@@ -1,0 +1,181 @@
+python3 tools/check_ramps.py [1] RAMPS: FAIL
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json ../hauljob/region_before.json [1] COUNTRY_ROADS: FAIL missing haul_road, missing north_field_3150, missing north_field_4750, missing north_field_6350, missing south_field_2750, missing south_field_5150, missing south_mill_road, removed row_4_2, removed row_5_2, removed row_6_2
+python3 tools/check_earth.py [1] CHECK_EARTH: FAIL (416 verdicts, 83 earthworks)
+python3 tools/check_ways.py [1] WAYS: FAIL
+python3 tools/check_section.py country_south_east --quick [0] SECTION country_south_east: PASS (4 owed: K1, S2, D2, A1)
+python3 tools/make_region.py [0] the Old Hole: 13 corners lowered ([76,54] 66.5 to 56.2, [76,55] 67.1 to 42.8, [76,56] 67.6 to 43.7, [76,57] 67.9 to 55.8, [77,54] 67.5 to 54.2, [77,55] 68.1 to 38.5, [77,56] 68.6 to 38.5, [77,57] 68.9 to 33.0, [77,58] 69.0 to 63.0, [78,54] 68.3 to 56.2, [78,55] 68.9 to 38.5, [78,56] 69.3 to 38.5, [78,57] 69.6 to 35.8); the Sump over 11 squares
+python3 tools/check_ramps.py [1] RAMPS: FAIL
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json [0] COUNTRY_ROADS: PASS
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=missing [1] COUNTRY_ROADS: FAIL access north_field_3150, access north_field_4750, access north_field_6350, access south_field_2750, access south_field_5150, missing haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=line [1] COUNTRY_ROADS: FAIL joint haul_road, line haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=removed [1] COUNTRY_ROADS: FAIL removed old
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=radius [1] COUNTRY_ROADS: FAIL joint haul_road, radius haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=joint [1] IndexError: list index out of range
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=grade [1] COUNTRY_ROADS: FAIL grade haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=rail [1] COUNTRY_ROADS: FAIL rail changed, rail clearance row_3_1_east
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=access [1] COUNTRY_ROADS: FAIL access south_field_2750
+python3 tools/check_earth.py [1] CHECK_EARTH: FAIL (416 verdicts, 83 earthworks)
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=joint [1] COUNTRY_ROADS: FAIL joint haul_road
+python3 tools/check_ways.py [1] WAYS: FAIL
+python3 tools/check_section.py country_south_east --quick [1] SECTION country_south_east: FAIL (1: R1) (4 owed: K1, S2, D2, A1)
+python3 tools/make_region.py [0] the Old Hole: 13 corners lowered ([76,54] 66.5 to 56.2, [76,55] 67.1 to 42.8, [76,56] 67.6 to 43.7, [76,57] 67.9 to 55.8, [77,54] 67.5 to 54.2, [77,55] 68.1 to 38.5, [77,56] 68.6 to 38.5, [77,57] 68.9 to 33.0, [77,58] 69.0 to 63.0, [78,54] 68.3 to 56.2, [78,55] 68.9 to 38.5, [78,56] 69.3 to 38.5, [78,57] 69.6 to 35.8); the Sump over 11 squares
+python3 tools/check_ramps.py [1] RAMPS: FAIL
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json [0] COUNTRY_ROADS: PASS
+python3 tools/check_earth.py [1] CHECK_EARTH: FAIL (416 verdicts, 83 earthworks)
+python3 tools/check_ways.py [1] WAYS: FAIL
+python3 tools/check_section.py country_south_east --quick [0] SECTION country_south_east: PASS (4 owed: K1, S2, D2, A1)
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json ../hauljob/region_before.json [1] COUNTRY_ROADS: FAIL access (1850, 7950), access (2750, 9550), access (5150, 7950), access (7150, 5650), access (7150, 6350), access (9550, 7750), missing haul_road, missing north_field_3150, missing north_field_4750, missing north_field_6350, missing south_field_2750, missing south_field_5150, missing south_mill_road, removed row_4_2, removed row_5_2, removed row_6_2, width east_field_approach, width row_4_2, width row_4_2_east, width row_5_2, width row_5_2_east
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=missing [1] COUNTRY_ROADS: FAIL access (1850, 7950), access (7150, 6350), access north_field_3150, access north_field_4750, access north_field_6350, access south_field_2750, access south_field_5150, missing haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json [0] COUNTRY_ROADS: PASS
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=line [1] COUNTRY_ROADS: FAIL joint haul_road, line haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=removed [1] COUNTRY_ROADS: FAIL removed old
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=radius [1] COUNTRY_ROADS: FAIL joint haul_road, radius haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=joint [1] COUNTRY_ROADS: FAIL joint haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=grade [1] COUNTRY_ROADS: FAIL grade haul_road
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=access [1] COUNTRY_ROADS: FAIL access south_field_2750
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json --break=rail [1] COUNTRY_ROADS: FAIL rail changed, rail clearance row_3_1_east
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --import [0]    at: save (editor/settings/editor_settings.cpp:1525)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --import [0]    at: save (editor/settings/editor_settings.cpp:1525)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . -- --solo --map=base:region --no-capture --weather=clear --dump=8 [0]        [3] _exit_tree (res://core/city.gd:4122)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . tools/way_smooth.tscn -- --solo --map=base:region --no-capture --weather=clear [0]        [3] _exit_tree (res://core/city.gd:4122)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . tools/forest_streets.tscn -- --solo --map=base:region --no-capture --weather=clear [0]        [3] _exit_tree (res://core/city.gd:4122)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path --log-file ../hauljob/godot.log . -- --jshape --jshape-alone --map=base:region --port=24601 --mod-root=../hauljob/baseline --solo --bake=off [1] Invalid project path specified: "--log-file", aborting.
+python3 tools/check_section.py country_south_east [1] SECTION country_south_east: FAIL (2: R3, R2) (4 owed: K1, S2, D2, A1)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ../hauljob/godot.log -- --solo --dump=8 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ../hauljob/godot.log -- --solo --map=base:region --no-capture --weather=clear --dump=8 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path --log-file ../hauljob/godot.log . -- --jshape --jshape-alone --map=base:region --port=24601 --solo --bake=off [1] Invalid project path specified: "--log-file", aborting.
+python3 tools/check_section.py country_south_east [1] SECTION country_south_east: FAIL (2: R3, R2) (4 owed: K1, S2, D2, A1)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log -- --jshape --jshape-alone --map=base:region --port=24601 --mod-root=../hauljob/baseline --solo --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+python3 tools/check_section.py country_south_east [1] SECTION country_south_east: FAIL (1: R2) (4 owed: K1, S2, D2, A1)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=south_mill_road,sedan,1 --bake=off [1]    at: clear (core/io/resource.cpp:822)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log -- --jshape --jshape-alone --map=base:region --port=24601 --solo --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+python3 tools/check_section.py country_south_east [1] SECTION country_south_east: FAIL (1: R2) (4 owed: K1, S2, D2, A1)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=south_mill_road,sedan,1 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=south_mill_road,sedan,-1 --bake=off [0]    at: clear (core/io/resource.cpp:822)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=south_mill_road,army_truck --bake=off [0]    at: clear (core/io/resource.cpp:822)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=haul_road,army_truck,-1 --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --profile --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+python3 tools/make_region.py [0] the Old Hole: 13 corners lowered ([76,54] 66.5 to 56.2, [76,55] 67.1 to 42.8, [76,56] 67.6 to 43.7, [76,57] 67.9 to 55.8, [77,54] 67.5 to 54.2, [77,55] 68.1 to 38.5, [77,56] 68.6 to 38.5, [77,57] 68.9 to 33.0, [77,58] 69.0 to 63.0, [78,54] 68.3 to 56.2, [78,55] 68.9 to 38.5, [78,56] 69.3 to 38.5, [78,57] 69.6 to 35.8); the Sump over 11 squares
+python3 tools/check_ramps.py [1] RAMPS: FAIL
+python3 tools/check_country_roads.py --draft ../hauljob/after.json --before ../hauljob/region_before.json [0] COUNTRY_ROADS: PASS
+python3 tools/check_earth.py [1] CHECK_EARTH: FAIL (416 verdicts, 83 earthworks)
+python3 tools/check_ways.py [1] WAYS: FAIL
+python3 tools/check_section.py country_south_east --quick [0] SECTION country_south_east: PASS (4 owed: K1, S2, D2, A1)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --profile --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log -- --solo --map=base:region --no-capture --weather=clear --dump=8 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log tools/way_smooth.tscn -- --solo --map=base:region --no-capture --weather=clear --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log tools/forest_streets.tscn -- --solo --map=base:region --no-capture --weather=clear --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=haul_road,army_truck,-1 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=haul_road,army_truck,1 --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log -- --jshape --jshape-alone --map=base:region --port=24601 --solo --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+python3 tools/check_section.py country_south_east [1] SECTION country_south_east: FAIL (1: R2) (4 owed: K1, S2, D2, A1)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=haul_road,army_truck,1 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=haul_road,sedan,-1 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=haul_road,sedan,1 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=north_field_4750,army_truck --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=north_field_4750,sedan --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=north_field_6350,army_truck --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=north_field_6350,sedan --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=north_field_3150,army_truck --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=north_field_3150,sedan --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=south_field_5150,army_truck --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=south_field_5150,sedan --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=south_field_2750,army_truck --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=south_field_2750,sedan --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --clearance --trip=north_field_4750,army_truck,-1 --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --trip=haul_road,army_truck,1 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --careful --clearance --trip=north_field_4750,army_truck,-1 --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --manual --clearance --trip=north_field_4750,army_truck,-1 --bake=off [0]    at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --manual --clearance --trip=north_field_4750,army_truck,-1 --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --manual --clearance --trip=north_field_4750,army_truck,-1 --bake=off [1]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+godot --headless --audio-driver Dummy --fixed-fps 60 --path . --log-file ./hauljob/godot.log --script ../hauljob/drive.gd -- --solo --map=base:region --no-capture --weather=clear --manual --clearance --trip=north_field_4750,army_truck,-1 --bake=off [0]    at: get_system_ca_certificates (platform/macos/os_macos.mm:1035)
+LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1
+LOAD fixed=66 roaming=29 (walkers 18, cars 11, other 0) players=1
+WAY_SMOOTH: PASS
+FOREST_STREETS: PASS
+PEAK haul_road 0.04606229232829 (6357.661, 48.08859, 6743.81)
+PEAK south_mill_road 0.03784442481797 (7150.0, 61.65388, 6342.023)
+PEAK north_field_3150 0.02426288739221 (3150.0, 26.1817, 7602.799)
+PEAK north_field_4750 0.02620696080838 (4750.0, 19.142, 4757.0)
+PEAK north_field_6350 0.05192947625203 (6350.0, 41.277, 4757.0)
+PEAK south_field_2750 0.01913519755188 (2750.0, 28.01035, 7729.946)
+PEAK south_field_5150 0.03080403653708 (5150.0, 28.75512, 7957.941)
+PEAK row_4_2 0.04888948050614 (262.1348, 27.84348, 6350.0)
+PEAK row_4_2_east 0.04639681869099 (9542.0, 56.18, 6350.0)
+PEAK row_5_2 0.05227309391017 (284.9667, 37.18666, 7950.0)
+PEAK row_5_2_east 0.02288539781269 (9547.807, 38.1469, 7779.342)
+PEAK east_field_approach 0.04654767137371 (9550.0, 56.01, 6359.0)
+MANUAL (4748.711, 7139.96) off 0 true
+TRIP ["row_4_2_east", "haul_road", "row_5_2"] haul_road base:army_truck -1 Waypoint reached gap 2.22249722480774 off 0 health 1200.0 grade 0.04606229232829 true
+TRAFFIC { "haul_road": true }
+HAUL DRIVE: PASS
+TRIP ["row_5_2", "haul_road", "row_4_2_east"] haul_road base:army_truck 1 Waypoint reached gap 2.22636651992798 junction 0 off 0 health 1200.0 grade 0.04606229232829 true
+TRAFFIC { "haul_road": true }
+HAUL DRIVE: PASS
+TRIP ["south_mill_road"] south_mill_road base:army_truck 1 Waypoint reached gap 1.86804115772247 off 0 health 1200.0 grade 0.03784442481797 true
+TRIP ["south_mill_road"] south_mill_road base:army_truck -1 Waypoint reached gap 1.85878682136536 off 0 health 1200.0 grade 0.03784442481797 true
+TRAFFIC { "south_mill_road": true }
+HAUL DRIVE: PASS
+TRIP ["south_mill_road"] south_mill_road base:sedan -1 Waypoint reached gap 2.07084584236145 off 0 health 300.0 grade 0.03784442481797 true
+TRAFFIC { "south_mill_road": true }
+HAUL DRIVE: PASS
+TRIP ["south_mill_road"] south_mill_road base:sedan 1 Waypoint reached gap 2.07127475738525 off 0 health 300.0 grade 0.03784442481797 true
+TRAFFIC { "south_mill_road": true }
+HAUL DRIVE: PASS
+TRIP ["haul_road", "north_field_4750"] north_field_4750 base:army_truck -1 Waypoint reached gap 1.85810267925262 junction 1 off 9 health 1200.0 grade 0.03219606395105 false
+TRAFFIC {  }
+HAUL DRIVE: FAIL 1
+TRIP ["row_5_2", "haul_road", "row_4_2_east"] haul_road base:army_truck 1 Waypoint reached gap 2.22606825828552 off 0 health 1200.0 grade 0.04606229232829 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["row_4_2_east", "haul_road", "row_5_2"] haul_road base:sedan -1 Waypoint reached gap 2.40725111961365 off 0 health 300.0 grade 0.04606229232829 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["row_5_2", "haul_road", "row_4_2_east"] haul_road base:sedan 1 Waypoint reached gap 2.40226769447327 off 0 health 300.0 grade 0.04606229232829 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["north_field_3150"] north_field_3150 base:army_truck 1 Waypoint reached gap 1.86916625499725 junction 0 off 0 health 1200.0 grade 0.02426288739221 true
+TRIP ["north_field_3150"] north_field_3150 base:army_truck -1 Waypoint reached gap 1.86334764957428 junction 0 off 0 health 1200.0 grade 0.02426288739221 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["north_field_3150"] north_field_3150 base:sedan 1 Waypoint reached gap 2.07550144195557 junction 0 off 0 health 300.0 grade 0.02426288739221 true
+TRIP ["north_field_3150"] north_field_3150 base:sedan -1 Waypoint reached gap 2.08369612693787 junction 0 off 0 health 300.0 grade 0.02426288739221 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["haul_road", "north_field_4750"] north_field_4750 base:army_truck -1 Waypoint reached gap 1.85631632804871 junction 1 off 8 health 1200.0 grade 0.03219606395105 false
+TRAFFIC {  }
+HAUL DRIVE: FAIL 1
+TRIP ["north_field_4750", "haul_road"] north_field_4750 base:army_truck 1 Waypoint reached gap 2.2270565032959 off 0 health 1200.0 grade 0.03219606395105 true
+TRIP ["haul_road", "north_field_4750"] north_field_4750 base:army_truck -1 Waypoint reached gap 1.85664749145508 off 9 health 1200.0 grade 0.03219606395105 false
+TRAFFIC {  }
+HAUL DRIVE: FAIL 1
+TRIP ["north_field_4750", "haul_road"] north_field_4750 base:sedan 1 Waypoint reached gap 2.40114951133728 off 0 health 300.0 grade 0.03219606395105 true
+TRIP ["haul_road", "north_field_4750"] north_field_4750 base:sedan -1 Waypoint reached gap 2.062175989151 off 0 health 300.0 grade 0.03219606395105 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["north_field_6350"] north_field_6350 base:army_truck 1 Waypoint reached gap 1.85239267349243 junction 0 off 0 health 1200.0 grade 0.05192947625203 true
+TRIP ["north_field_6350"] north_field_6350 base:army_truck -1 Waypoint reached gap 1.85343718528748 junction 0 off 0 health 1200.0 grade 0.05192947625203 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["north_field_6350"] north_field_6350 base:sedan 1 Waypoint reached gap 2.06880450248718 junction 0 off 0 health 300.0 grade 0.05192947625203 true
+TRIP ["north_field_6350"] north_field_6350 base:sedan -1 Waypoint reached gap 2.06898236274719 junction 0 off 0 health 300.0 grade 0.05192947625203 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["south_field_2750"] south_field_2750 base:army_truck 1 Waypoint reached gap 1.86558520793915 junction 0 off 0 health 1200.0 grade 0.01913519755188 true
+TRIP ["south_field_2750"] south_field_2750 base:army_truck -1 Waypoint reached gap 1.86376059055328 junction 0 off 0 health 1200.0 grade 0.01913519755188 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["south_field_2750"] south_field_2750 base:sedan 1 Waypoint reached gap 2.08435726165771 junction 0 off 0 health 300.0 grade 0.01913519755188 true
+TRIP ["south_field_2750"] south_field_2750 base:sedan -1 Waypoint reached gap 2.08195543289185 junction 0 off 0 health 300.0 grade 0.01913519755188 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["south_field_5150"] south_field_5150 base:army_truck 1 Waypoint reached gap 1.86691629886627 junction 0 off 0 health 1200.0 grade 0.03080403653708 true
+TRIP ["south_field_5150"] south_field_5150 base:army_truck -1 Waypoint reached gap 1.88036000728607 junction 0 off 0 health 1200.0 grade 0.03080403653708 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRIP ["south_field_5150"] south_field_5150 base:sedan 1 Waypoint reached gap 2.0750105381012 junction 0 off 0 health 300.0 grade 0.03080403653708 true
+TRIP ["south_field_5150"] south_field_5150 base:sedan -1 Waypoint reached gap 2.10106182098389 junction 0 off 0 health 300.0 grade 0.03080403653708 true
+TRAFFIC {  }
+HAUL DRIVE: PASS
+TRAFFIC {  }
+HAUL DRIVE: PASS

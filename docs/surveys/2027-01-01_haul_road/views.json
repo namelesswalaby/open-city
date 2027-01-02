@@ -1,0 +1,146 @@
+[
+  {
+    "name": "southwest",
+    "from": [
+      1350,
+      4350,
+      10300
+    ],
+    "at": [
+      4700,
+      35,
+      7360
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": false
+  },
+  {
+    "name": "mill_above",
+    "from": [
+      7000,
+      410,
+      6550
+    ],
+    "at": [
+      7000,
+      55,
+      6549
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": false
+  },
+  {
+    "name": "west_driver",
+    "from": [
+      1861,
+      1.4,
+      7952.1
+    ],
+    "at": [
+      1909,
+      1.3,
+      7950
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": true
+  },
+  {
+    "name": "mill_driver",
+    "from": [
+      6916,
+      1.4,
+      6595
+    ],
+    "at": [
+      6967,
+      1.3,
+      6577
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": true
+  },
+  {
+    "name": "field_driver",
+    "from": [
+      4925,
+      1.4,
+      9551.75
+    ],
+    "at": [
+      4980,
+      1.3,
+      9548
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": true
+  },
+  {
+    "name": "mill_t",
+    "from": [
+      7180,
+      5,
+      6370
+    ],
+    "at": [
+      7150,
+      0,
+      6350
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": true
+  },
+  {
+    "name": "north_t",
+    "from": [
+      4724,
+      5,
+      7200
+    ],
+    "at": [
+      4750,
+      0,
+      7178.82
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": true
+  },
+  {
+    "name": "old_row5",
+    "from": [
+      3580,
+      12,
+      8000
+    ],
+    "at": [
+      3550,
+      0,
+      7950
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": true
+  },
+  {
+    "name": "old_row4",
+    "from": [
+      4060,
+      12,
+      6390
+    ],
+    "at": [
+      4050,
+      0,
+      6350
+    ],
+    "hour": 13,
+    "settle": 6,
+    "ground": true
+  }
+]
